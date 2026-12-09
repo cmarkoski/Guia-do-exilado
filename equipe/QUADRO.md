@@ -20,6 +20,8 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - Quando houver acesso ao PC do Markoski: validar overlay por cima do jogo, Client.txt real e atualização pelo botão.
 ### aprimora
 - Comparar com Exiled Exchange 2, Exile-UI e Craft of Exile 2 e listar o que falta, em ordem de valor.
+### jogador
+- Primeira avaliação completa da versão atual, como jogador (iniciante e veterano).
 ### design
 - Validar nos prints: barra de título escura (Win 11), ilustrações largas, modo compacto transparente.
 
