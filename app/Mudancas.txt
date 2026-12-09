@@ -1,6 +1,6 @@
 GUIA DO EXILADO · MUDANÇAS
 
-Próxima versão
+1.0.5
 • Jogo em português: o guia de atos reconhece os nomes das áreas e o aviso
   de nível em português.
 • "Isso é upgrade?" e as metas comparam o item copiado em português com a
