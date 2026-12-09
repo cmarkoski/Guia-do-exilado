@@ -16,7 +16,7 @@ python app\testes.py || goto erro
 
 echo.
 echo == Executavel ==
-pyinstaller empacotamento\RotaRunica.spec --noconfirm --clean --distpath dist --workpath build || goto erro
+pyinstaller empacotamento\GuiaDoExilado.spec --noconfirm --clean --distpath dist --workpath build || goto erro
 
 set ISCC="%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
 if not exist %ISCC% set ISCC="%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
@@ -25,10 +25,10 @@ if exist %ISCC% (
     echo == Instalador ==
     %ISCC% empacotamento\instalador.iss || goto erro
     echo.
-    echo Pronto: dist\RotaRunica-Setup-1.0.0.exe
+    echo Pronto: dist\GuiaDoExilado-Setup-1.0.0.exe
 ) else (
     echo.
-    echo Pronto: dist\RotaRunica\RotaRunica.exe
+    echo Pronto: dist\GuiaDoExilado\GuiaDoExilado.exe
     echo Instale o Inno Setup 6 para gerar tambem o instalador.
 )
 exit /b 0

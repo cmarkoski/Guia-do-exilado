@@ -1,7 +1,7 @@
-ROTA RÚNICA · MUDANÇAS
+GUIA DO EXILADO · MUDANÇAS
 
 1.0.0 · Programa de verdade
-• Agora é um programa Windows (RotaRunica.exe) com instalador próprio,
+• Agora é um programa Windows (GuiaDoExilado.exe) com instalador próprio,
   ícone, atalho no menu Iniciar e desinstalação pelo Windows. Não usa mais
   PowerShell oculto nem baixa Python durante a instalação.
 • Uma só cópia aberta por vez.
@@ -22,8 +22,8 @@ Melhorias
 • Até 3 consultas de rede em paralelo: baixar o catálogo do Trade não trava
   mais a cotação do craft.
 • Texto nítido em monitores com escala acima de 100% (DPI).
-• Registro de erros em %LOCALAPPDATA%\Rota Runica\rota_runica.log.
-• Dados do usuário em %APPDATA%\Rota Runica, com migração automática.
+• Registro de erros em %LOCALAPPDATA%\Guia do Exilado\guia_do_exilado.log.
+• Dados do usuário em %APPDATA%\Guia do Exilado, com migração automática.
 • User-Agent único para todas as consultas.
 
 Organização

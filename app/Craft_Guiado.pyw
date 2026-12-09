@@ -103,7 +103,7 @@ class Overlay:
         self.skills_page = ttk.Frame(content, padding=14)
         self.page = None
         self.page_buttons = {}
-        ttk.Label(sidebar, text="ROTA RÚNICA", style="Nav.TLabel").pack(anchor="w", padx=8, pady=(0, 16))
+        ttk.Label(sidebar, text="GUIA DO EXILADO", style="Nav.TLabel").pack(anchor="w", padx=8, pady=(0, 16))
         self.navigation = (
             ("Craft", lambda: self.show_page("Craft")),
             ("Check Price", lambda: self.show_page("Check Price")),
@@ -981,7 +981,7 @@ def enable_dpi_awareness():
             pass
 
 
-MUTEX_NAME = "Local\\RotaRunica.Overlay"
+MUTEX_NAME = "Local\\GuiaDoExilado.Overlay"
 ERROR_ALREADY_EXISTS = 183
 
 
@@ -1000,7 +1000,7 @@ def claim_single_instance():
 def identify_app(root):
     """Ícone próprio na janela e agrupamento correto na barra de tarefas."""
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("RotaRunica.Overlay")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GuiaDoExilado.Overlay")
     except (AttributeError, OSError):
         pass
     try:
@@ -1017,7 +1017,7 @@ def install_error_handler(root, log_path):
         log.error("Erro não tratado:\n%s", "".join(traceback.format_exception(exc, value, tb)))
         if not shown:
             shown = True
-            messagebox.showerror("Rota Rúnica", "Ocorreu um erro inesperado. O painel continua aberto.\n\n"
+            messagebox.showerror("Guia do Exilado", "Ocorreu um erro inesperado. O painel continua aberto.\n\n"
                                  f"Detalhes salvos em:\n{log_path}", parent=root)
 
     root.report_callback_exception = report
@@ -1039,7 +1039,7 @@ if __name__ == "__main__":
         Overlay(root)
     except Exception:
         log.exception("Falha ao abrir o overlay")
-        messagebox.showerror("Rota Rúnica", f"O overlay não abriu. Detalhes em:\n{log_path}", parent=root)
+        messagebox.showerror("Guia do Exilado", f"O overlay não abriu. Detalhes em:\n{log_path}", parent=root)
         raise
     root.mainloop()
 

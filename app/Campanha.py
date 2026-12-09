@@ -78,7 +78,7 @@ class Campaign:
         except (OSError, ValueError):
             settings = {}
         self.window = tk.Toplevel(root)
-        self.window.title("Rota Rúnica · Campanha")
+        self.window.title("Guia do Exilado · Campanha")
         self.window.geometry("1040x690")
         self.window.minsize(880, 570)
         self.window.configure(bg=BG)
@@ -136,7 +136,7 @@ class Campaign:
     def show_compact(self):
         if self.mini is None:
             self.mini = tk.Toplevel(self.root)
-            self.mini.title("Rota Rúnica · Rota")
+            self.mini.title("Guia do Exilado · Rota")
             self.mini.geometry(f"350x145+{max(0, self.window.winfo_screenwidth() - 390)}+65")
             self.mini.configure(bg=BG)
             self.mini.attributes("-topmost", True)

@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Gera dist\RotaRunica\RotaRunica.exe (pasta única, sem precisar de Python instalado).
-# Uso: pyinstaller empacotamento\RotaRunica.spec --noconfirm
+# Gera dist\GuiaDoExilado\GuiaDoExilado.exe (pasta única, sem precisar de Python instalado).
+# Uso: pyinstaller empacotamento\GuiaDoExilado.spec --noconfirm
 import os
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
@@ -20,10 +20,10 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="RotaRunica",
+    name="GuiaDoExilado",
     icon=os.path.join(APP, "app.ico"),
     version=os.path.join(SPECPATH, "versao.txt"),
     console=False,
     upx=False,  # UPX aumenta os falsos positivos de antivírus
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="RotaRunica", upx=False)
+coll = COLLECT(exe, a.binaries, a.datas, name="GuiaDoExilado", upx=False)

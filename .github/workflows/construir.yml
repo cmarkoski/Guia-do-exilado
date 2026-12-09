@@ -28,7 +28,7 @@ jobs:
       - name: Executável
         run: |
           python -m pip install --upgrade pip "pyinstaller==6.*"
-          pyinstaller empacotamento/RotaRunica.spec --noconfirm --clean --distpath dist --workpath build
+          pyinstaller empacotamento/GuiaDoExilado.spec --noconfirm --clean --distpath dist --workpath build
 
       - name: Instalador
         shell: pwsh
@@ -40,11 +40,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RotaRunica-Setup
-          path: dist/RotaRunica-Setup-*.exe
+          name: GuiaDoExilado-Setup
+          path: dist/GuiaDoExilado-Setup-*.exe
 
       - name: Publicar release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/RotaRunica-Setup-*.exe
+          files: dist/GuiaDoExilado-Setup-*.exe

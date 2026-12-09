@@ -2,9 +2,9 @@ CRAFT GUIADO — GUIA DE USO
 
 1. ABRIR NO WINDOWS
 
-• Execute RotaRunica-Setup e siga o assistente. Não precisa de Python nem
+• Execute GuiaDoExilado-Setup e siga o assistente. Não precisa de Python nem
   de permissão de administrador.
-• Abra Rota Rúnica no menu Iniciar (ou pelo atalho da área de trabalho).
+• Abra o Guia do Exilado no menu Iniciar (ou pelo atalho da área de trabalho).
 • No PoE2, em Opções → Gráficos → Modo de exibição, escolha Janela sem
   bordas (Windowed Fullscreen). A tela cheia exclusiva pode ocultar o painel.
 • Para o guia durante o jogo, abra Guia de atos → Modo compacto.
@@ -61,7 +61,7 @@ prioritário. A sugestão seguinte considera o estado atual da peça.
 
 SE ALGO NÃO FUNCIONAR
 
-• O programa não abriu: reinstale pelo RotaRunica-Setup. Se ele já estiver
+• O programa não abriu: reinstale pelo GuiaDoExilado-Setup. Se ele já estiver
   aberto, a nova janela avisa e procura o ícone na barra de tarefas.
 • O Windows mostrou "O Windows protegeu o computador": clique em Mais
   informações → Executar assim mesmo. Isso acontece com programas sem
@@ -74,11 +74,11 @@ SE ALGO NÃO FUNCIONAR
   comum da página não é um arquivo de build.
 • O mercado está indisponível: confira a internet e a liga e reavalie.
 • Erro inesperado: o painel grava os detalhes em
-  %LOCALAPPDATA%\Rota Runica\rota_runica.log. Envie esse arquivo ao relatar.
+  %LOCALAPPDATA%\Guia do Exilado\guia_do_exilado.log. Envie esse arquivo ao relatar.
 
 ONDE FICAM SEUS DADOS
 Builds importadas, metas salvas e progresso dos atos ficam em
-%APPDATA%\Rota Runica. Na primeira abertura desta versão, os arquivos antigos
+%APPDATA%\Guia do Exilado. Na primeira abertura desta versão, os arquivos antigos
 da pasta pessoal (Craft_Guiado_*.json) são copiados para lá automaticamente.
 
 HABILIDADES E SUPORTES
@@ -90,9 +90,9 @@ no jogo. O overlay não mede DPS nem lê as gemas equipadas no personagem.
 Se importou a build em uma versão anterior do overlay, importe-a novamente.
 
 INSTALAÇÃO E GUIA DE ATOS
-Execute RotaRunica-Setup no Windows 64 bits. O programa já vem completo,
+Execute GuiaDoExilado-Setup no Windows 64 bits. O programa já vem completo,
 sem download adicional. Para remover, use Configurações → Aplicativos →
-Rota Rúnica. Suas builds e o progresso dos atos são mantidos.
+Guia do Exilado. Suas builds e o progresso dos atos são mantidos.
 
 Em Guia de atos, informe o nome do personagem, selecione a etapa e marque
 cada bônus após resgatá-lo. O progresso fica salvo por personagem. A rota
@@ -204,9 +204,9 @@ O resultado usa o item inteiro e mostra o preço estimado e, quando
 disponível, exemplos e mediana da amostra. A busca no Trade continua
 disponível para filtrar afixos e conferir anúncios atuais.
 
-ROTA RÚNICA
-O Craft Guiado agora se chama Rota Rúnica. O instalador remove a versão
-antiga e mantém builds e campanha. Procure Rota Rúnica no menu Iniciar.
+GUIA DO EXILADO
+O Craft Guiado agora se chama Guia do Exilado. O instalador remove a versão
+antiga e mantém builds e campanha. Procure Guia do Exilado no menu Iniciar.
 No Guia de atos, Modo compacto abre um painel menor sobre o jogo. A área
 vem do log e a instrução muda com as recompensas reconhecidas. O painel
 não calcula a direção física de uma saída.
@@ -216,4 +216,4 @@ Afixos com vários números continuam para comparação manual.
 
 AVISO
 Este produto não é afiliado nem endossado pela Grinding Gear Games.
-O Rota Rúnica não automatiza ações no jogo: cada atalho só lê o item copiado.
+O Guia do Exilado não automatiza ações no jogo: cada atalho só lê o item copiado.

@@ -1,4 +1,4 @@
-# Rota Rúnica
+# Guia do Exilado
 
 Overlay para Path of Exile 2: craft guiado, preço, importação de builds (PoB2 e Build Planner),
 habilidades e guia de campanha com leitura do log do jogo.
@@ -7,7 +7,7 @@ habilidades e guia de campanha com leitura do log do jogo.
 
 ## Para jogadores
 
-Baixe `RotaRunica-Setup-x.y.z.exe` na página **Releases** e execute. Não precisa de Python.
+Baixe `GuiaDoExilado-Setup-x.y.z.exe` na página **Releases** e execute. Não precisa de Python.
 
 ## Para quem desenvolve
 
@@ -20,7 +20,7 @@ app/                 código-fonte (Tkinter, só biblioteca padrão)
   Campanha.py        guia de atos; LogCampanha.py lê o Client.txt
   testes.py          testes das funções sem interface
 empacotamento/
-  RotaRunica.spec    receita do PyInstaller (gera a pasta com o .exe)
+  GuiaDoExilado.spec    receita do PyInstaller (gera a pasta com o .exe)
   versao.txt         metadados do .exe
   instalador.iss     instalador Inno Setup
 construir.bat        gera tudo no Windows

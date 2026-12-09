@@ -6,12 +6,12 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-APP_NAME = "Rota Runica"
-DISPLAY_NAME = "Rota Rúnica"
+APP_NAME = "Guia do Exilado"
+DISPLAY_NAME = "Guia do Exilado"
 VERSION = "1.0.0"
 # A GGG pede um contato no User-Agent. Troque pelo seu e-mail antes de publicar.
 CONTACT = "contato@exemplo.com"
-USER_AGENT = f"RotaRunica/{VERSION} (contact: {CONTACT})"
+USER_AGENT = f"GuiaDoExilado/{VERSION} (contact: {CONTACT})"
 THIRD_PARTY_NOTICE = "Este produto não é afiliado nem endossado pela Grinding Gear Games."
 
 
@@ -56,7 +56,7 @@ def write_atomic(path, text):
 
 def setup_logging():
     """Grava erros em arquivo; o pythonw não tem console para mostrar tracebacks."""
-    path = LOG_DIR / "rota_runica.log"
+    path = LOG_DIR / "guia_do_exilado.log"
     try:
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         handler = RotatingFileHandler(path, maxBytes=512_000, backupCount=2, encoding="utf-8")
