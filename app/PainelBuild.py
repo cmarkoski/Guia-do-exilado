@@ -25,6 +25,7 @@ class BuildPanel:
         self.future = None
         self.future_league = None
         self.wrapped = []
+        self.scrolled = 0
         request_leagues()
         window = self.window = tk.Toplevel(root)
         window.title(name)
@@ -32,7 +33,7 @@ class BuildPanel:
         window.minsize(520, 420)
         window.transient(root)
         window.configure(bg=BG)
-        self.canvas = tk.Canvas(window, bg=BG, highlightthickness=0)
+        self.canvas = tk.Canvas(window, bg=BG, highlightthickness=0, yscrollincrement=24)
         scroll = ttk.Scrollbar(window, command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
@@ -200,9 +201,12 @@ class BuildPanel:
             self.bind_scroll(child)
 
     def scroll(self, event):
-        # Touchpads mandam deltas menores que 120: rola pelo menos uma linha no sentido do gesto.
-        steps = -int(event.delta / 120) or (-1 if event.delta > 0 else 1 if event.delta < 0 else 0)
-        self.canvas.yview_scroll(steps, "units")
+        # Touchpads mandam muitos deltas menores que 120: acumula e rola uma linha a cada 40.
+        self.scrolled += event.delta
+        steps = int(self.scrolled / 40)
+        self.scrolled -= steps * 40
+        if steps:
+            self.canvas.yview_scroll(-steps, "units")
         return "break"
 
     # ---- preço e Trade ---------------------------------------------------------------

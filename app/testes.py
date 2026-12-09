@@ -369,6 +369,19 @@ class IssoEUpgrade(unittest.TestCase):
         relatorio = upgrade_report(copia, unico)
         self.assertEqual((relatorio["gains"], relatorio["losses"]), ([], []))
 
+    def test_variante_depois_de_tags_e_roll_negativo(self):
+        unico = {"slot": "Ring 1", "name": "Anel", "rarity": "unique",
+                 "detail": "Rarity: UNIQUE\nAnel\nGold Ring\nSelected Variant: 2\nSelected Alt Variant: 3\nImplicits: 0\n"
+                           "{tags:life}{variant:1}+50 to maximum Life\n{tags:mana}{variant:3}+20 to maximum Mana\n"
+                           "{range:0}+(-10-10)% to Fire Resistance"}
+        linhas = piece_lines(unico)
+        self.assertEqual([line_stats(linha) for linha in linhas], [{"mana": 20}, {"fire": -10}])
+
+    def test_talisman_e_arma(self):
+        copia = BOTAS.replace("Item Class: Boots", "Item Class: Talismans")
+        self.assertTrue(upgrade_report(copia, dict(PECA, slot="Weapon 1"))["slot_ok"])
+        self.assertFalse(upgrade_report(copia, dict(PECA, slot="Charm 1"))["slot_ok"])
+
     def test_slot_diferente(self):
         relatorio = upgrade_report(BOTAS, dict(PECA, slot="Ring 1"))
         self.assertFalse(relatorio["slot_ok"])

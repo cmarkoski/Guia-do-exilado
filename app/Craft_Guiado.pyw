@@ -281,8 +281,8 @@ class Overlay:
         report = upgrade_report(self.raw, piece) if self.item else None
         if report and not report["slot_ok"]:
             rows.append(("Isso é upgrade?", "title"))
-            rows.append((f"Slot diferente: o item copiado é {report['category'] or 'de outro tipo'} e a peça-alvo "
-                         f"é {piece.get('slot', '')}. Escolha a peça certa em Configurar metas.", "below"))
+            rows.append((f"Slot diferente: escolha a peça certa (item copiado: {report['category']}; "
+                         f"peça-alvo: {piece.get('slot', '')}).", "below"))
             rows.append(("", ""))
         elif report:
             rows.append(("Isso é upgrade?", "title"))

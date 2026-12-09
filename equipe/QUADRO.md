@@ -20,6 +20,8 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   - Novos módulos: `Perfis.py` (renomear/apagar/importar sem sobrescrever, cartões, total de preço),
     `Comparar.py` ("Isso é upgrade?": ganha/perde e afixos que faltam), `PainelBuild.py` (novo "Guia da build").
   - `Mercado.py`: `Market.unique_prices` e `piece_trade_link`. Botão "Gerenciar" ao lado do seletor de build.
+  - 2026-12-09 · Correções da revisão concluídas: pausa por 429 e cache de falha no mercado, faixas/variantes do PoB2
+    no "Isso é upgrade?", slot diferente, resumo só no conjunto ativo, links e redirecionamentos mais restritos.
   - Pendente: validar no Windows (layout do painel, rolagem, downloads reais dos 6 sites, preços na liga atual).
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.

@@ -112,7 +112,6 @@ class Market:
             self.cache[url] = self.clock(), None, failure
         raise ValueError(failure)
 
-
     def league_names(self):
         data = self.get("leagues")
         if not isinstance(data, list):

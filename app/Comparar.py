@@ -100,27 +100,27 @@ def resolve_ranges(line):
             result = int(result + 0.5) if result >= 0 else -int(-result + 0.5)
         return f"{result:g}"
 
-    return RANGE.sub(value, line)
+    return RANGE.sub(value, line).replace("+-", "-")  # "+(-10-10)" com roll negativo
 
 
 def piece_lines(piece):
     """Implícitos e afixos da peça da build (texto do PoB2), já com o roll das faixas.
 
-    Linhas {variant:...} só entram se incluírem a "Selected Variant" da peça.
+    Linhas {variant:...} só entram se incluírem a "Selected Variant" (ou "Alt Variant") da peça.
     """
     lines = [line.strip() for line in (piece.get("detail") or "").splitlines() if line.strip()]
     start = next((index + 1 for index, line in enumerate(lines)
                   if re.fullmatch(r"Implicits:\s*\d+", line, re.IGNORECASE)), None)
     if start is None:
         return [resolve_ranges(line) for line in piece.get("affixes") or []]
-    selected = next((match[1] for line in lines[:start]
-                     if (match := re.fullmatch(r"Selected Variant:\s*(\d+)", line, re.IGNORECASE))), None)
+    selected = {match[1] for line in lines[:start]
+                if (match := re.fullmatch(r"Selected (?:Alt )?Variant[\w ]*:\s*(\d+)", line, re.IGNORECASE))}
     result = []
     for line in lines[start:]:
         if line.startswith(("{disabled", "{custom")):
             continue
-        variant = re.match(r"\{variant:([\d,\s]+)\}", line)
-        if variant and selected not in {part.strip() for part in variant[1].split(",")}:
+        variant = re.search(r"\{variant:([\d,\s]+)\}", line)  # o PoB2 pode pôr {tags:...} antes
+        if variant and selected.isdisjoint(part.strip() for part in variant[1].split(",")):
             continue
         result.append(resolve_ranges(line))
     return result
@@ -135,9 +135,9 @@ SLOT_KINDS = (
     ("ring", ("ring", "anel", "aneis")),
     ("belt", ("belt", "cinto")),
     ("flask", ("flask", "frasco")),
-    ("charm", ("charm", "talisma")),
+    ("charm", ("charm", r"talismas?\b")),
     ("jewel", ("jewel", "joia")),
-)
+)  # "Talismans" em inglês é arma, não charm
 
 
 def slot_kind(text):
