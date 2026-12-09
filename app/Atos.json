@@ -72,11 +72,13 @@
       "zones": [
         {
           "name": "Riverbank",
+          "pt": "Margem do Rio",
           "objective": "Início da campanha. Siga para o acampamento.",
           "optional": false
         },
         {
           "name": "Clearfell Encampment",
+          "pt": "Acampamento Clearfell",
           "objective": "Cidade do ato. Entregue as missões.",
           "optional": false
         },
@@ -87,6 +89,7 @@
         },
         {
           "name": "Mud Burrow",
+          "pt": "Buraco de Lama",
           "objective": "Área lateral, fora da rota principal.",
           "optional": true
         },
@@ -97,31 +100,37 @@
         },
         {
           "name": "Red Vale",
+          "pt": "O Vale Vermelho",
           "objective": "Recolha os Runed Spikes e volte à árvore.",
           "optional": false
         },
         {
           "name": "Grim Tangle",
+          "pt": "O Emaranhado Cruel",
           "objective": "Atravesse até o cemitério.",
           "optional": false
         },
         {
           "name": "Cemetery of the Eternals",
+          "pt": "O Cemitério dos Eternos",
           "objective": "Derrote Lachlann. Junte as partes da chave.",
           "optional": false
         },
         {
           "name": "Mausoleum of the Praetor",
+          "pt": "Mausoléu do Pretor",
           "objective": "Pegue a parte da chave com Draven.",
           "optional": false
         },
         {
           "name": "Tomb of the Consort",
+          "pt": "A Tumba da Consorte",
           "objective": "Pegue a parte da chave com Asinia.",
           "optional": false
         },
         {
           "name": "Hunting Grounds",
+          "pt": "Campos de Caça",
           "objective": "Derrote Crowbell (pontos de passiva).",
           "optional": false
         },
@@ -132,21 +141,25 @@
         },
         {
           "name": "Ogham Farmlands",
+          "pt": "Glebas de Ogham",
           "objective": "Devolva o alaúde a Una e use o livro de passivas.",
           "optional": false
         },
         {
           "name": "Ogham Village",
+          "pt": "Vilarejo de Ogham",
           "objective": "Derrote o Executioner.",
           "optional": false
         },
         {
           "name": "Manor Ramparts",
+          "pt": "As Muralhas da Mansão",
           "objective": "Siga para Ogham Manor.",
           "optional": false
         },
         {
           "name": "Ogham Manor",
+          "pt": "Mansão de Ogham",
           "objective": "Derrote Count Geonor. Use a essência de Candlemass (+20 de vida).",
           "optional": false
         }
@@ -191,41 +204,49 @@
       "zones": [
         {
           "name": "Vastiri Outskirts",
+          "pt": "Arredores de Vastiri",
           "objective": "Derrote Rathbreaker e siga para a caravana.",
           "optional": false
         },
         {
           "name": "Ardura Caravan",
+          "pt": "A Caravana Ardura",
           "objective": "Cidade do ato. Use o mapa da caravana.",
           "optional": false
         },
         {
           "name": "Mawdun Quarry",
+          "pt": "Pedreira Mawdun",
           "objective": "Siga para Mawdun Mine.",
           "optional": false
         },
         {
           "name": "Mawdun Mine",
+          "pt": "Mina Mawdun",
           "objective": "Derrote Rudja e liberte Risu.",
           "optional": false
         },
         {
           "name": "Traitor's Passage",
+          "pt": "Estreito da Traidora",
           "objective": "Derrote Balbala (libera a Trial of the Sekhemas).",
           "optional": false
         },
         {
           "name": "Halani Gates",
+          "pt": "Os Portões Halani",
           "objective": "Abra a passagem de Halani.",
           "optional": false
         },
         {
           "name": "Mastodon Badlands",
+          "pt": "Sertão dos Mastodontes",
           "objective": "Missão do chifre. Siga para Bone Pits.",
           "optional": false
         },
         {
           "name": "Bone Pits",
+          "pt": "Os Fossos de Ossos",
           "objective": "Pegue a Sun Clan Relic.",
           "optional": false
         },
@@ -236,21 +257,25 @@
         },
         {
           "name": "Lost City",
+          "pt": "A Cidade Perdida",
           "objective": "Siga para Buried Shrines.",
           "optional": false
         },
         {
           "name": "Buried Shrines",
+          "pt": "Santuários Enterrados",
           "objective": "Missão do chifre.",
           "optional": false
         },
         {
           "name": "Valley of the Titans",
+          "pt": "Vale dos Titãs",
           "objective": "Leve as duas relíquias ao altar (espaço de charm).",
           "optional": false
         },
         {
           "name": "Titan Grotto",
+          "pt": "A Gruta do Titã",
           "objective": "Missão do chifre.",
           "optional": false
         },
@@ -261,16 +286,19 @@
         },
         {
           "name": "Path of Mourning",
+          "pt": "Caminho do Luto",
           "objective": "Siga para Spires of Deshar.",
           "optional": false
         },
         {
           "name": "Spires of Deshar",
+          "pt": "As Torres de Deshar",
           "objective": "Toque o santuário das Sisters of Garukhan (+10% de resistência a raio).",
           "optional": false
         },
         {
           "name": "Dreadnought",
+          "pt": "Couraçado",
           "objective": "Siga até a vanguarda.",
           "optional": false
         },
@@ -335,71 +363,85 @@
       "zones": [
         {
           "name": "Sandswept Marsh",
+          "pt": "Pântano das Areias",
           "objective": "Siga para o acampamento.",
           "optional": false
         },
         {
           "name": "Ziggurat Encampment",
+          "pt": "Acampamento Zigurate",
           "objective": "Cidade do ato. Entregue as missões.",
           "optional": false
         },
         {
           "name": "Jungle Ruins",
+          "pt": "Ruínas da Selva",
           "objective": "Derrote Mighty Silverfist (pontos de passiva).",
           "optional": false
         },
         {
           "name": "Venom Crypts",
+          "pt": "As Criptas Venenosas",
           "objective": "Pegue o veneno para Servi. A escolha é definitiva.",
           "optional": true
         },
         {
           "name": "Infested Barrens",
+          "pt": "Terras Infestadas",
           "objective": "Acesso a Chimeral Wetlands, Azak Bog e Matlan Waterways.",
           "optional": false
         },
         {
           "name": "Azak Bog",
+          "pt": "O Charco Azak",
           "objective": "Derrote Ignagduk (+30 de Espírito).",
           "optional": true
         },
         {
           "name": "Chimeral Wetlands",
+          "pt": "Pantanal Quimérico",
           "objective": "Derrote Xyclucian (acesso ao Trial of Chaos).",
           "optional": false
         },
         {
           "name": "Jiquani's Machinarium",
+          "pt": "Maquinário de Jiquani",
           "objective": "Derrote Blackjaw e use o Flame Core (+10% de resistência a fogo).",
           "optional": false
         },
         {
           "name": "Jiquani's Sanctum",
+          "pt": "Santuário de Jiquani",
           "objective": "Missões de Jiquani.",
           "optional": false
         },
         {
           "name": "Matlan Waterways",
+          "pt": "As Hidrovias de Matlan",
           "objective": "Missão dos canais.",
           "optional": false
         },
         {
           "name": "Drowned City",
+          "pt": "A Cidade Submersa",
           "objective": "Siga para Apex of Filth.",
           "optional": false
         },
         {
           "name": "Molten Vault",
+          "pt": "O Cofre Derretido",
           "objective": "Área lateral: Reforging Bench.",
           "optional": true
         },
         {
           "name": "Apex of Filth",
+          "pt": "Ápice da Imundície",
           "objective": "Derrote o chefe no topo e siga para Temple of Kopec.",
           "optional": false
         },
         {
           "name": "Temple of Kopec",
+          "pt": "Templo de Kopec",
           "objective": "Use o portal para o passado.",
           "optional": false
         },
@@ -415,6 +457,7 @@
         },
         {
           "name": "Black Chambers",
+          "pt": "As Câmaras Sombrias",
           "objective": "Derrote Doryani.",
           "optional": false
         }
@@ -486,56 +529,67 @@
         },
         {
           "name": "Isle of Kin",
+          "pt": "Ilha da Família",
           "objective": "Derrote a Blind Beast e use a Sulphite Potion (+10% de resistência a raio).",
           "optional": false
         },
         {
           "name": "Volcanic Warrens",
+          "pt": "Galerias Vulcânicas",
           "objective": "Objetivo de The Search.",
           "optional": false
         },
         {
           "name": "Eye of Hinekora",
+          "pt": "Olho de Hinekora",
           "objective": "Silent Hall: segredo de +5% de mana máxima.",
           "optional": false
         },
         {
           "name": "Halls of the Dead",
+          "pt": "Salão dos Mortos",
           "objective": "Trial of the Ancestors (pontos de passiva).",
           "optional": false
         },
         {
           "name": "Shrike Island",
+          "pt": "Ilha dos Peneireiros",
           "objective": "Derrote Scourge of the Skies.",
           "optional": false
         },
         {
           "name": "Whakapanu Island",
+          "pt": "Ilha Whakapanu",
           "objective": "Siga para Singing Caverns.",
           "optional": false
         },
         {
           "name": "Singing Caverns",
+          "pt": "Cavernas Cantoras",
           "objective": "Derrote Diamora.",
           "optional": false
         },
         {
           "name": "Abandoned Prison",
+          "pt": "Prisão Abandonada",
           "objective": "Escolha o bônus de frasco na Goddess of Justice.",
           "optional": false
         },
         {
           "name": "Solitary Confinement",
+          "pt": "Confinamento Solitário",
           "objective": "Derrote The Prisoner.",
           "optional": false
         },
         {
           "name": "Kedge Bay",
+          "pt": "Baía Ancoreta",
           "objective": "Dark Mists: objetivo de The Search.",
           "optional": false
         },
         {
           "name": "Journey's End",
+          "pt": "Fim da Jornada",
           "objective": "Omniphobia: recolha o livro de passivas.",
           "optional": false
         },
@@ -546,6 +600,7 @@
         },
         {
           "name": "Excavation",
+          "pt": "A Excavação",
           "objective": "Derrote Benedictus e siga até Ngakanu.",
           "optional": false
         },
@@ -556,6 +611,7 @@
         },
         {
           "name": "Heart of the Tribe",
+          "pt": "Coração da Tribo",
           "objective": "Derrote Tavakai e volte a Kingsmarch.",
           "optional": false
         }
@@ -582,21 +638,25 @@
       "zones": [
         {
           "name": "Refuge",
+          "pt": "O Refúgio",
           "objective": "Início do interlúdio.",
           "optional": false
         },
         {
           "name": "Scorched Farmlands",
+          "pt": "Glebas Queimadas",
           "objective": "Siga a investigação da escuridão.",
           "optional": false
         },
         {
           "name": "Stones of Serle",
+          "pt": "Pedras de Serle",
           "objective": "Siga para Blackwood.",
           "optional": false
         },
         {
           "name": "Blackwood",
+          "pt": "O Bosque Sable",
           "objective": "Siga para Holten.",
           "optional": false
         },
@@ -607,11 +667,13 @@
         },
         {
           "name": "Wolvenhold",
+          "pt": "Forte dos Lobos",
           "objective": "Derrote Oswin (pontos de passiva).",
           "optional": true
         },
         {
           "name": "Holten Estate",
+          "pt": "Mansão Holten",
           "objective": "Derrote Wulfric e Elswyth.",
           "optional": false
         }
@@ -653,26 +715,31 @@
       "zones": [
         {
           "name": "Khari Bazaar",
+          "pt": "O Bazar Khari",
           "objective": "Início do interlúdio.",
           "optional": false
         },
         {
           "name": "Khari Crossing",
+          "pt": "A Travessia Khari",
           "objective": "Mate Akthi e Anundr (passivas) e use o Molten Shrine (+5% de vida).",
           "optional": false
         },
         {
           "name": "Pools of Khatal",
+          "pt": "Lagoas de Khatal",
           "objective": "Siga para Sel Khari Sanctuary.",
           "optional": false
         },
         {
           "name": "Sel Khari Sanctuary",
+          "pt": "Santuário Sel Khari",
           "objective": "Siga para Galai Gates.",
           "optional": false
         },
         {
           "name": "Galai Gates",
+          "pt": "Os Portões Galai",
           "objective": "Siga para Qimah.",
           "optional": false
         },
@@ -683,6 +750,7 @@
         },
         {
           "name": "Qimah Reservoir",
+          "pt": "Reservatório Qimah",
           "objective": "Derrote Azmadi.",
           "optional": false
         }
@@ -719,41 +787,49 @@
       "zones": [
         {
           "name": "Glade",
+          "pt": "A Clareira",
           "objective": "Início do interlúdio.",
           "optional": false
         },
         {
           "name": "Ashen Forest",
+          "pt": "Floresta das Cinzas",
           "objective": "Siga para Kriar Village.",
           "optional": false
         },
         {
           "name": "Kriar Village",
+          "pt": "Aldeia Kriar",
           "objective": "Derrote Lythara e use a recompensa (+40 de Espírito).",
           "optional": false
         },
         {
           "name": "Glacial Tarn",
+          "pt": "Lagoa Glacial",
           "objective": "Siga para Howling Caves.",
           "optional": false
         },
         {
           "name": "Howling Caves",
+          "pt": "Cavernas Uivantes",
           "objective": "Derrote o Yeti e entregue a recompensa a Hilda (passivas).",
           "optional": false
         },
         {
           "name": "Kriar Peaks",
+          "pt": "Picos Kriar",
           "objective": "Confira o único de Elder Madox.",
           "optional": false
         },
         {
           "name": "Etched Ravine",
+          "pt": "Ravina Marcada",
           "objective": "Siga para Cuachic Vault.",
           "optional": false
         },
         {
           "name": "Cuachic Vault",
+          "pt": "O Cofre Cuachic",
           "objective": "Derrote Zolin e Zelina e conclua os diálogos do Atlas.",
           "optional": false
         }

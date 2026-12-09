@@ -31,6 +31,8 @@ daquele guia), `notice`, `sources` e `acts`. Cada ato:
   - No código, leia steps só com `step_text`, `step_parts`, `step_zones` e `step_reward`.
 - `zones` (opcional): rota em ordem, cada item
   `{"name": "<nome exato da área em inglês, como no Client.txt>", "objective": "<o que fazer, curto>", "optional": false}`.
+  Se o nome no jogo em português for diferente, preencha também `"pt": "<nome em português>"` (fonte: poe2db.tw/pt);
+  o leitor do log converte para o nome em inglês.
   A área é marcada como visitada quando o log mostra a entrada nela. Áreas `optional: true`
   aparecem na lista, mas não contam na barra de progresso.
 

@@ -5,6 +5,7 @@ Funções puras, sem interface gráfica, para poderem ser testadas isoladamente.
 import re
 import unicodedata
 
+from Idioma import affix_key
 from ImportarBuild import mod_signature
 from PlanejarCraft import tier_label
 
@@ -192,7 +193,8 @@ def open_sides(mods, targets):
 def matches(text, targets):
     haystack = " " + normalize(text) + " "
     signature = " " + normalize(mod_signature(text)) + " "
-    return any(" " + target + " " in haystack or " " + target + " " in signature for target in targets)
+    english = " " + normalize(affix_key(text)) + " "
+    return any(" " + target + " " in place for target in targets for place in (haystack, signature, english))
 
 
 def compare_affixes(mods, target_affixes):
@@ -200,9 +202,9 @@ def compare_affixes(mods, target_affixes):
     current = {}
     for _, mod in mods:
         for line in mod.split(" / "):
-            if signature := mod_signature(line):
+            if signature := affix_key(line):
                 current.setdefault(signature, line)
-    return [(target, current.get(mod_signature(target))) for target in target_affixes]
+    return [(target, current.get(affix_key(target))) for target in target_affixes]
 
 
 def roll_gap(current, goal):
