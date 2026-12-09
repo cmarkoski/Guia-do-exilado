@@ -75,6 +75,15 @@ def show_on_top(window):
     window.lift()
 
 
+def fit_window(window, width, height, x=None, y=None):
+    """Abre a janela no tamanho pedido, sem passar da barra de tarefas em telas baixas (ex.: 1366x768)."""
+    scale = max(1.0, window.winfo_fpixels("1i") / 96)  # em telas com zoom, a barra também é maior
+    free_height = window.winfo_screenheight() - int(84 * scale)  # barra de tarefas + barra de título
+    height = min(height, free_height)
+    place = "" if x is None else f"+{x}+{max(0, min(y, free_height - height))}"
+    window.geometry(f"{min(width, window.winfo_screenwidth())}x{height}{place}")
+
+
 def show_illustration(parent, filename):
     """Faixa ilustrada de ponta a ponta: a arte larga fica centralizada e cortada nas laterais."""
     wide = filename.replace(".png", "_larga.png")
@@ -90,6 +99,7 @@ def show_illustration(parent, filename):
     banner.artwork = artwork
     banner.bind("<Configure>", lambda event: banner.coords(picture, event.width // 2, 0))
     banner.pack(fill="x", pady=(0, 8))
+    return banner
 
 
 def dark_titlebar(window):
@@ -154,8 +164,8 @@ class Campaign:
         self.save_failed = False
         self.window = tk.Toplevel(root)
         self.window.title("Guia do Exilado · Campanha")
-        self.window.geometry("1040x690")
-        self.window.minsize(880, 570)
+        fit_window(self.window, 1040, 800)
+        self.window.minsize(880, 640)
         self.window.configure(bg=BG)
         self.window.transient(root)
         pin_on_top(self.window)
@@ -194,7 +204,7 @@ class Campaign:
             self.button(footer, name, lambda link=url: webbrowser.open(link)).pack(side="right", padx=3)
         illustration = tk.Frame(self.window, bg=BG, padx=20)
         illustration.pack(fill="x")
-        show_illustration(illustration, "Arte_Campanha.png")
+        banner = show_illustration(illustration, "Arte_Campanha.png")
         body = tk.Frame(self.window, bg=BG, padx=20)
         body.pack(fill="both", expand=True)
         self.sidebar = tk.Frame(body, bg=PANEL, width=212)
@@ -202,6 +212,15 @@ class Campaign:
         self.sidebar.pack_propagate(False)
         self.card = tk.Frame(body, bg=PANEL, padx=18, pady=15)
         self.card.pack(side="left", fill="both", expand=True)
+        if banner:
+            # Em janela baixa, a arte dá lugar às recompensas e aos botões.
+            def toggle_art(event):
+                if event.widget is self.window:
+                    if event.height < 780 and illustration.winfo_manager():
+                        illustration.pack_forget()
+                    elif event.height >= 780 and not illustration.winfo_manager():
+                        illustration.pack(fill="x", before=body)
+            self.window.bind("<Configure>", toggle_art, add="+")
         self.character.trace_add("write", self.character_changed)
         self.resume()
         self.window.protocol("WM_DELETE_WINDOW", self.return_to_panel)
@@ -440,9 +459,11 @@ class Campaign:
         for index, (chapter, status) in enumerate(zip(self.acts, statuses)):
             first = next((n for n in range(len(chapter["steps"]))
                           if step_key(self.guide["version"], chapter, n) not in marked), 0)
-            self.button(self.sidebar, f"{chapter['name']}    {status['done']}/{status['total']}",
-                        lambda i=index, n=first: self.select(i, n),
-                        self.view == "rota" and index == self.position[0]).pack(fill="x", padx=12, pady=3)
+            chapter_button = self.button(self.sidebar, f"{chapter['name']}    {status['done']}/{status['total']}",
+                                         lambda i=index, n=first: self.select(i, n),
+                                         self.view == "rota" and index == self.position[0])
+            chapter_button.configure(pady=4)
+            chapter_button.pack(fill="x", padx=12, pady=2)
         if self.view == "falta":
             self.render_missing(state)
         else:
@@ -463,6 +484,7 @@ class Campaign:
         text.pack(side="left", fill="both", expand=True)
         text.tag_configure("done", foreground=MUTED)
         text.tag_configure("muted", foreground=MUTED)
+        text.tag_configure("indent", lmargin1=22, lmargin2=22)
         text.tag_configure("title", foreground=ACCENT, font=("Segoe UI", 10, "bold"))
         text.tag_configure("head", foreground=TEXT, font=("Georgia", 13, "bold"))
         text.tag_configure("permanent", foreground=ACCENT, font=("Segoe UI", 10, "bold"))
@@ -477,6 +499,9 @@ class Campaign:
         version = self.guide["version"]
         tk.Label(self.card, text=act["name"], bg=PANEL, fg=TEXT,
                  font=("Georgia", 22, "bold")).pack(anchor="w", pady=(0, 7))
+        # O bloco da recompensa escolhida reserva o espaço primeiro: os botões nunca ficam cortados.
+        stop = tk.Frame(self.card, bg=PANEL)
+        stop.pack(side="bottom", fill="x", pady=(9, 0))
         sections = tk.Frame(self.card, bg=PANEL)
         sections.pack(fill="both", expand=True)
         sections.columnconfigure(0, weight=1, uniform="section")
@@ -491,7 +516,7 @@ class Campaign:
         heading = f"Rota principal · áreas {seen}/{len(required)}" if zones else "Rota principal"
         tk.Label(route, text=heading, bg=BG, fg=ACCENT,
                  font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
-        path = self.scrolled_text(route)
+        path = self.scrolled_text(route, height=5)
         for number, zone in enumerate(zones):
             key = zone_key(version, act, zone["name"])
             tag = f"zone{number}"
@@ -499,7 +524,7 @@ class Campaign:
             optional = "  (opcional)" if zone.get("optional") else ""
             path.insert("end", f"{'✓' if been else '○'}  {zone['name']}{optional}\n",
                         (tag, "done" if been else "title"))
-            path.insert("end", f"     {zone.get('objective', '')}\n", (tag, "done" if been else "muted"))
+            path.insert("end", f"{zone.get('objective', '')}\n", (tag, "done" if been else "muted", "indent"))
             self.clickable(path, tag, lambda item=key: self.save_marks(toggle_area=item))
         if zones:
             path.insert("end", "Clique numa área para marcar ou desmarcar a visita.\n\n", "muted")
@@ -520,11 +545,9 @@ class Campaign:
             collected = step_key(version, act, index) in marked
             prefix = "✓" if collected else "○"
             button = self.button(checklist, f"{prefix}  {label}", lambda n=index: self.select(a, n), index == s)
-            button.configure(anchor="w", justify="left", wraplength=210, pady=4)
-            button.pack(fill="x", pady=2)
+            button.configure(anchor="w", justify="left", wraplength=300, pady=3)
+            button.pack(fill="x", pady=1)
 
-        stop = tk.Frame(self.card, bg=PANEL)
-        stop.pack(fill="x", pady=(9, 0))
         completed = step_key(version, act, s) in marked
         title, instruction = step_parts(act["steps"][s])
         tk.Label(stop, text=title + ("  ·  Coletada" if completed else "  ·  Pendente"),
@@ -556,7 +579,7 @@ class Campaign:
                  bg=PANEL, fg=MUTED, anchor="w").pack(fill="x", pady=(0, 7))
         frame = tk.Frame(self.card, bg=BG, padx=11, pady=9)
         frame.pack(fill="both", expand=True)
-        text = self.scrolled_text(frame, height=12)
+        text = self.scrolled_text(frame, height=6)
 
         def reward_line(act_index, number, step, tags, prefix=""):
             act = self.acts[act_index]

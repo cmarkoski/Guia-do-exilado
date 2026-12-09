@@ -4,7 +4,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
 
-from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT
+from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT, fit_window
 from Mercado import piece_trade_link
 from Perfis import headline, price_total, summary_cards, summary_note
 
@@ -29,7 +29,7 @@ class BuildPanel:
         request_leagues()
         window = self.window = tk.Toplevel(root)
         window.title(name)
-        window.geometry("640x720")
+        fit_window(window, 640, 720)
         window.minsize(520, 420)
         window.transient(root)
         window.configure(bg=BG)

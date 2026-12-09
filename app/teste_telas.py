@@ -66,10 +66,41 @@ def wait(root, seconds=0.6):
         time.sleep(0.02)
 
 
+def clipped(window):
+    """Botões, textos e campos cortados ou sem espaço (fora de áreas com rolagem)."""
+    found = []
+    left, top = window.winfo_rootx(), window.winfo_rooty()
+    right, bottom = left + window.winfo_width(), top + window.winfo_height()
+
+    def visit(widget):
+        for child in widget.winfo_children():
+            if isinstance(child, (tk.Toplevel, tk.Canvas, tk.Text)) or not child.winfo_manager():
+                continue
+            if child.winfo_class() in ("Button", "TButton", "Label", "TLabel", "Entry", "TEntry", "TCombobox"):
+                x, y = child.winfo_rootx(), child.winfo_rooty()
+                width, height = child.winfo_width(), child.winfo_height()
+                if not child.winfo_ismapped() or height < child.winfo_reqheight() - 1 \
+                        or x + width > right + 1 or y + height > bottom + 1:
+                    text = str(child.cget("text"))[:40] if "text" in child.keys() else ""
+                    found.append(f"{child.winfo_class()} '{text}' ({height} de {child.winfo_reqheight()} px)")
+            visit(child)
+
+    visit(window)
+    if bottom > window.winfo_screenheight():
+        found.append(f"janela passa da tela: {bottom} de {window.winfo_screenheight()}")
+    return found
+
+
+def check(root, window, name):
+    wait(root, 0.2)
+    errors.extend(f"{name}: cortado: {item}" for item in clipped(window))
+
+
 def shot(root, window, name):
     window.lift()
     wait(root)
     assert window.winfo_viewable(), f"{name}: janela não apareceu"
+    check(root, window, name)
     print(f"{name}: {window.winfo_width()}x{window.winfo_height()}")
     if PRINTS:
         from PIL import ImageGrab
@@ -95,6 +126,10 @@ def main():
 
     builds = import_build(BUILD_XML, "Arqueiro de teste")
     title, profile = next(iter(builds.items()))
+    profile["skills"] = [{"name": "Chefes", "groups": [
+        {"name": "Lightning Arrow", "active": [{"name": "Lightning Arrow"}],
+         "supports": [{"name": "Martial Tempo"}, {"name": "Scattershot"}]},
+        {"name": "Herald of Ice", "active": [{"name": "Herald of Ice"}], "supports": [{"name": "Magnified Effect"}]}]}]
     overlay.write_profiles({title: profile})
     overlay.profile.set(title)
     overlay.change_profile()
@@ -128,6 +163,14 @@ def main():
     state = campaign.state()
     assert state["level"] == 5 and len(state["areas"]) == 2 and len(state["rewards"]) == 1, state
     shot(root, campaign.window, "6_campanha")
+    for index, act in enumerate(campaign.acts):
+        for number in range(len(act["steps"])):
+            campaign.select(index, number)
+            check(root, campaign.window, f"campanha {act['name']} etapa {number + 1}")
+    campaign.window.geometry("880x640")
+    campaign.select(3, 0)
+    shot(root, campaign.window, "6b_campanha_minima")
+    campaign.window.geometry("1040x684")
     campaign.show_missing()
     shot(root, campaign.window, "7_o_que_falta")
     campaign.show_compact()
