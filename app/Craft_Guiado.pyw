@@ -295,6 +295,9 @@ class Overlay:
             if report["missing"]:
                 rows.append(("Afixos da build que faltam no seu item:", "detail"))
                 rows.extend(("• " + affix, "below") for affix in report["missing"])
+                if report["portuguese"]:
+                    rows.append(("Item em português: um afixo menos comum pode aparecer como faltando mesmo "
+                                 "estando no item. Confira pelo texto.", "detail"))
             rows.append(("Soma só valores fixos dos afixos; não calcula DPS nem bônus em %.", "detail"))
             rows.append(("", ""))
         affixes = compare_affixes(mods, piece.get("affixes", []))

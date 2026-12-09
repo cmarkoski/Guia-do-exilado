@@ -287,6 +287,11 @@ def validate_guide(guide):
             if key in seen:
                 problems.append(f"área repetida: {zone.get('name')} ({seen[key]} e {act['name']})")
             seen[key] = act["name"]
+            if "pt" in zone:
+                alias = normalized(zone["pt"]) if isinstance(zone["pt"], str) else ""
+                if not alias or (alias != key and alias in seen):
+                    problems.append(f"{act['name']}: nome em português vazio ou repetido {zone}")
+                seen[alias] = act["name"]
         route = {normalized(zone.get("name", "")) for zone in act.get("zones", [])}
         for index, step in enumerate(act.get("steps", [])):
             where = f"{act['name']} etapa {index + 1}"

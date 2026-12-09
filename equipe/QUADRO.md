@@ -33,6 +33,10 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   1.0.3, steps com `reward`/`log`, índices do Atos.json. Falta validar no Client.txt real (login, "(null)", G5/G6).
 - 2026-12-09 · As duas frentes unidas e publicadas como **1.0.4** (o Markoski aprovou). A 1.1.0 fica para a tarefa
   de sábado (Atos 5 e 6), que agora parte da `main`. `app/teste_telas.py` abre as telas no Windows do GitHub e gera prints.
+- 2026-12-09 · Branch `equipe/ptbr` (1.0.5, aprovada pelo Markoski): cliente em português. Campo `pt` nas áreas do Atos.json, aviso de nível e "Você
+  entrou em:", e `app/Idioma.py` (afixo PT → inglês). Fontes: poe2db.tw/pt, uma cópia real de item e linhas de log do PoE 1.
+  Falta: confirmar no Client.txt do PoE 2 em português; texto de "recebeu" (recompensa) e "Character name is";
+  preço de único/moeda e Trade (poe.ninja só tem nomes em inglês).
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa

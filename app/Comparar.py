@@ -6,7 +6,7 @@ evasão vindas de afixos). Não calcula DPS nem multiplicadores percentuais.
 import re
 import unicodedata
 
-from ImportarBuild import mod_signature
+from Idioma import affix_key, is_portuguese
 
 LABELS = (
     ("life", "Vida", ""), ("es", "Escudo de energia", ""), ("mana", "Mana", ""),
@@ -15,29 +15,29 @@ LABELS = (
     ("int", "Inteligência", ""), ("armour", "Armadura (afixos)", ""), ("evasion", "Evasão (afixos)", ""),
 )
 ELEMENTS = {"fire": "fire", "cold": "cold", "lightning": "lightning",
-            "fogo": "fire", "gelo": "cold", "raio": "lightning", "raios": "lightning"}
+            "de fogo": "fire", "de frio": "cold", "eletrico": "lightning"}
 ATTRIBUTES = {"strength": "str", "dexterity": "dex", "intelligence": "int",
               "forca": "str", "destreza": "dex", "inteligencia": "int"}
 NUM = r"([+-]?\d+(?:\.\d+)?)"
-# Padrões em português ("de vida maxima", "resistencia a fogo"...): não validado com cliente PT-BR.
+# Textos em português conferidos no poe2db.tw/pt (12/2026), sem acentos: "+(20-30)% à resistência a dano de fogo".
 PATTERNS = (
     (NUM + r" to maximum life", ("life",)),
-    (NUM + r" de vida maxima", ("life",)),  # não validado com cliente PT-BR
+    (NUM + r" de vida maxima", ("life",)),
     (NUM + r" to maximum energy shield", ("es",)),
-    (NUM + r" de escudo de energia maximo", ("es",)),  # não validado com cliente PT-BR
+    (NUM + r" de escudo de energia maximo", ("es",)),
     (NUM + r" to maximum mana", ("mana",)),
-    (NUM + r" de mana maxima", ("mana",)),  # não validado com cliente PT-BR
+    (NUM + r" de mana maxim[oa]", ("mana",)),
     (NUM + r"% to all elemental resistances", ("fire", "cold", "lightning")),
-    (NUM + r"% de resistencia a todos os elementos", ("fire", "cold", "lightning")),  # não validado com cliente PT-BR
+    (NUM + r"% a todas as resistencias elementais", ("fire", "cold", "lightning")),
     (NUM + r"% to chaos resistance", ("chaos",)),
-    (NUM + r"% de resistencia ao? caos", ("chaos",)),  # não validado com cliente PT-BR
+    (NUM + r"% a resistencia a dano de caos", ("chaos",)),
     (NUM + r" to all attributes", ("str", "dex", "int")),
-    (NUM + r" a todos os atributos", ("str", "dex", "int")),  # não validado com cliente PT-BR
+    (NUM + r" a todos os atributos", ("str", "dex", "int")),
     (NUM + r" to armour and evasion rating", ("armour", "evasion")),
     (NUM + r" to armour", ("armour",)),
-    (NUM + r" de armadura", ("armour",)),  # não validado com cliente PT-BR
+    (NUM + r" de armadura", ("armour",)),
     (NUM + r" to evasion rating", ("evasion",)),
-    (NUM + r" de evasao", ("evasion",)),  # não validado com cliente PT-BR
+    (NUM + r" de evasao", ("evasion",)),
 )
 
 
@@ -56,13 +56,13 @@ def line_stats(line):
         if match := re.fullmatch(pattern, text):
             value = float(match[1])
             return {key: value for key in keys}
-    # A segunda forma de cada par é em português: não validado com cliente PT-BR.
+    # A segunda forma de cada par é em português.
     match = re.fullmatch(NUM + r"% to (fire|cold|lightning)(?: and (fire|cold|lightning))? resistances?", text) or \
-        re.fullmatch(NUM + r"% de resistencia a (fogo|gelo|raios?)(?: e (?:a )?(fogo|gelo|raios?))?", text)
+        re.fullmatch(NUM + r"% a resistencia a dano (de fogo|de frio|eletrico)", text)
     if match:
         return {ELEMENTS[name]: float(match[1]) for name in match.groups()[1:] if name}
     match = re.fullmatch(NUM + r" to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?", text) or \
-        re.fullmatch(NUM + r" de (forca|destreza|inteligencia)(?: e (forca|destreza|inteligencia))?", text)
+        re.fullmatch(NUM + r" a (forca|destreza|inteligencia)", text)
     if match:
         return {ATTRIBUTES[name]: float(match[1]) for name in match.groups()[1:] if name}
     return {}
@@ -186,8 +186,9 @@ def upgrade_report(raw, piece):
             gains.append(describe(key, delta))
         elif delta < 0:
             losses.append(describe(key, delta))
-    present = {mod_signature(re.sub(r"\([a-z ]+\)\s*$", "", line, flags=re.IGNORECASE))
+    present = {affix_key(re.sub(r"\([a-z ]+\)\s*$", "", line, flags=re.IGNORECASE))
                for line in item_lines(raw)}
     missing = [affix for affix in piece.get("affixes") or []
-               if mod_signature(affix) and mod_signature(affix) not in present]
-    return {"gains": gains, "losses": losses, "missing": missing, "slot_ok": True}
+               if affix_key(affix) and affix_key(affix) not in present]
+    return {"gains": gains, "losses": losses, "missing": missing, "slot_ok": True,
+            "portuguese": is_portuguese(raw)}

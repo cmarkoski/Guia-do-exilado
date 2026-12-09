@@ -1,5 +1,12 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.5
+• Jogo em português: o guia de atos reconhece os nomes das áreas e o aviso
+  de nível em português.
+• "Isso é upgrade?" e as metas comparam o item copiado em português com a
+  build, que vem em inglês (vida, mana, ES, resistências, atributos,
+  velocidades, dano adicionado e outros afixos comuns).
+
 1.0.4
 • Importar build por link: pobb.in, poe.ninja (PoB), maxroll, pob.codes,
   pastebin e poe2db. O código é baixado em segundo plano; se o site pedir

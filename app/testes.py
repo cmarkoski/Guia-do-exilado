@@ -15,7 +15,7 @@ import ImportarBuild
 from ImportarBuild import build_link, download_build, import_build, mod_signature, pob_skills
 from Perfis import (add_imported, delete_profile, headline, price_total, rename_profile, summary_cards,
                     summary_note)
-from Itens import compare_affixes, normalize, read_item, recommendation, roll_gap
+from Itens import compare_affixes, matches, normalize, read_item, recommendation, roll_gap
 from LogCampanha import ACT_BY_NAME, REWARD_BY_TEXT, CampaignLog, guide_indexes, normalized
 from Mercado import Market, listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
@@ -197,6 +197,19 @@ class LogDoJogo(unittest.TestCase):
         self.assertEqual(self.visitas(leitor.poll()), [])
         self.escreve(nivel("Markoski", 5), entrou("Grelwood"))
         self.assertEqual(self.visitas(leitor.poll()), [("Clearfell", "Markoski"), ("Grelwood", "Markoski")])
+
+    def test_cliente_em_portugues(self):
+        leitor = self.leitor(expected="Markoski")
+        marca = "<<set:F>><<set:S>><<set:FS>>"
+        self.escreve(LOGIN, "2026/12/09 10:00:00 1 2 [DEBUG Client 1] [SCENE] Set Source [Margem do Rio]\n",
+                     linha(f": {marca}Você entrou em: O Vale Vermelho."),
+                     linha(": #Fulano: Markoski (Patrulheira) chegou no nível 99"),
+                     linha(": Markoski (Patrulheira) chegou no nível 5"))
+        eventos = leitor.poll()
+        self.assertEqual(self.visitas(eventos), [("Riverbank", "Markoski"), ("Red Vale", "Markoski")])
+        self.assertIn(("level", "Markoski", 5), eventos)
+        self.assertNotIn(("level", "Markoski", 99), eventos)
+        self.assertEqual(leitor.zone, "Red Vale")
 
     def test_nome_do_personagem_confirma_as_areas(self):
         leitor = self.leitor(expected="Markoski")
@@ -526,6 +539,23 @@ PECA = {"slot": "Boots", "name": "Doom Track", "base": "Rawhide Boots", "rarity"
         "affixes": ["+80 to maximum Life", "30% increased Movement Speed", "+40% to Cold Resistance"]}
 
 
+# Cabeçalhos iguais aos de uma cópia real do cliente em português; afixos conforme o poe2db.tw/pt.
+BOTAS_PT = """Classe do Item: Botas
+Raridade: Raro
+Trilha Funesta
+Botas de Couro Cru
+--------
+Nível do Item: 81
+--------
+{ Modificador de Prefixo "Robusto"(Nível: 5) — Vida }
++45(40-49) de vida máxima
+{ Modificador de Prefixo "do Corredor"(Nível: 3) — Velocidade }
+Velocidade de movimento aumentada em 20%
+{ Modificador de Sufixo "da Brasa"(Nível: 4) — Elemental, Fogo, Resistência }
++28(26-30)% à resistência a dano de fogo
+"""
+
+
 class IssoEUpgrade(unittest.TestCase):
     def test_ganha_e_perde(self):
         relatorio = upgrade_report(BOTAS, PECA)
@@ -541,7 +571,27 @@ class IssoEUpgrade(unittest.TestCase):
                          {"fire": 12, "cold": 12, "lightning": 12})
         self.assertEqual(line_stats("+20% to Fire and Lightning Resistances"), {"fire": 20, "lightning": 20})
         self.assertEqual(line_stats("+15 to Strength and Intelligence (rune)"), {"str": 15, "int": 15})
-        self.assertEqual(line_stats("+30% de Resistência a Fogo"), {"fire": 30})
+        self.assertEqual(line_stats("+30(20-30)% à resistência a dano de fogo"), {"fire": 30})
+        self.assertEqual(line_stats("+12% à resistência a dano elétrico"), {"lightning": 12})
+        self.assertEqual(line_stats("+9% a todas as resistências elementais"), {"fire": 9, "cold": 9, "lightning": 9})
+        self.assertEqual(line_stats("+20 de mana máximo"), {"mana": 20})
+        self.assertEqual(line_stats("+8 à Força"), {"str": 8})
+
+    def test_item_em_portugues_contra_build_em_ingles(self):
+        relatorio = upgrade_report(BOTAS_PT, PECA)
+        self.assertTrue(relatorio["slot_ok"] and relatorio["portuguese"])
+        self.assertEqual(relatorio["missing"], ["+40% to Cold Resistance"])
+        self.assertIn("Vida −35", relatorio["losses"])
+        _, raridade, _, afixos = read_item(BOTAS_PT)
+        self.assertEqual((raridade, len(afixos)), ("raro", 3))
+        achados = dict(compare_affixes(afixos, PECA["affixes"]))
+        self.assertEqual(roll_gap(achados["+80 to maximum Life"], "+80 to maximum Life"), (45.0, 80.0, ""))
+        self.assertIsNone(achados["+40% to Cold Resistance"])
+        vida = [texto for _, texto in afixos if "vida" in texto][0]
+        self.assertTrue(matches(vida, ["to maximum life"]) and matches(vida, ["vida maxima"]))
+        self.assertFalse(matches(vida, ["to maximum mana"]))
+
+    def test_armadura_nao_reconhece_linha_base(self):
         self.assertEqual(line_stats("Armour: 120"), {})
 
     def test_mesma_peca_nao_ganha_nem_perde(self):

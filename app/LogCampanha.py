@@ -13,9 +13,10 @@ from Configuracao import resource
 
 SYSTEM = re.compile(r"\[INFO Client \d+\] : (.+)$")
 SCENE = re.compile(r"\[(?:DEBUG|INFO) Client \d+\] \[SCENE\] Set Source \[([^\]]+)\]")
-# Só o texto em inglês: o formato da mensagem no cliente em português não foi confirmado.
+# Inglês e português ("gagasw (Templário) chegou no nível 2": linha real, mas do PoE 1 — conferir no PoE 2).
 # O nome não aceita espaço nem ":" para que uma fala no chat não se passe pelo aviso do jogo.
-LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) is now level (\d+)")
+LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) (?:is now level|chegou (?:no|ao) nível) (\d+)")
+MARKUP = re.compile(r"^(?:<<set:\w+>>)+")  # gênero das palavras, no começo das mensagens em português
 AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G\d+)(?:_\w+)?"')
 # Prefixo interno da área gerada → nome do ato no Atos.json. G1–G4 vêm da campanha atual;
 # G5 e G6 são a suposição para os Atos 5 e 6 da 1.0 — conferir no Client.txt da 1.0.
@@ -58,6 +59,12 @@ def guide_indexes(guide):
     return act_by_name, rewards
 
 
+def zone_aliases(guide):
+    """Nome em português (campo "pt") → nome em inglês, usado no resto do programa."""
+    return {normalized(zone["pt"]): zone["name"]
+            for act in guide.get("acts", []) for zone in act.get("zones", []) if zone.get("pt")}
+
+
 def _default_guide():
     try:
         return json.loads(resource("Atos.json").read_text(encoding="utf-8"))
@@ -66,6 +73,7 @@ def _default_guide():
 
 
 ACT_BY_NAME, REWARD_BY_TEXT = guide_indexes(_default_guide())
+ZONE_ALIASES = zone_aliases(_default_guide())
 
 
 def automatic_log():
@@ -114,10 +122,12 @@ class CampaignLog:
     """
     act_by_name = ACT_BY_NAME
     reward_by_text = REWARD_BY_TEXT
+    aliases = ZONE_ALIASES
 
     def __init__(self, path, guide=None, processed=None, expected=""):
         if guide is not None:
             self.act_by_name, self.reward_by_text = guide_indexes(guide)
+            self.aliases = zone_aliases(guide)
         self.path = Path(path)
         self.expected = expected
         self.zone = ""
@@ -161,6 +171,7 @@ class CampaignLog:
         self.waiting = []
 
     def entered(self, zone):
+        zone = self.aliases.get(normalized(zone), zone)
         self.zone = zone
         if self.character:
             self.released.append(("visit", zone, self.character))
@@ -191,10 +202,10 @@ class CampaignLog:
             return None
         if not (system := SYSTEM.search(line)):
             return None
-        msg = system[1]
+        msg = MARKUP.sub("", system[1])
         if match := re.fullmatch(r"Character name is (.+?) in league .+", msg, re.I):
             self.confirm(match[1])
-        elif match := re.fullmatch(r"(?:You have entered|Você entrou em) (.+?)\.?$", msg, re.I):
+        elif match := re.fullmatch(r"(?:You have entered|Você entrou em:?) (.+?)\.?$", msg, re.I):
             return self.entered(match[1])
         elif match := LEVEL.fullmatch(msg):
             name = match[1]
