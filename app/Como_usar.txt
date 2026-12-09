@@ -1,0 +1,219 @@
+CRAFT GUIADO — GUIA DE USO
+
+1. ABRIR NO WINDOWS
+
+• Execute RotaRunica-Setup e siga o assistente. Não precisa de Python nem
+  de permissão de administrador.
+• Abra Rota Rúnica no menu Iniciar (ou pelo atalho da área de trabalho).
+• No PoE2, em Opções → Gráficos → Modo de exibição, escolha Janela sem
+  bordas (Windowed Fullscreen). A tela cheia exclusiva pode ocultar o painel.
+• Para o guia durante o jogo, abra Guia de atos → Modo compacto.
+• Se o painel principal estiver minimizado, copiar um item válido pelo
+  atalho do jogo traz o painel de volta.
+
+2. ESCOLHER OU IMPORTAR UMA BUILD
+
+• Pathfinder de exemplo: escolha o perfil no seletor e clique em Ver guia.
+  Esse exemplo é da série 0.5.5.
+• poe.ninja: abra o personagem, copie o Import Code para Path of Building,
+  clique em Importar build, cole o código e clique em Importar.
+• Mobalytics: se o guia oferecer Build Planner Export, baixe o arquivo
+  .build. No overlay, clique em Importar build → Abrir arquivo → Importar.
+• Path of Building 2: exporte o código ou abra o XML da build no overlay.
+  Se houver vários conjuntos de equipamentos, escolha o conjunto no seletor.
+• Build própria: use Manual, escreva um afixo por linha no idioma do jogo
+  e clique em Salvar metas. Repita para cada classe de item.
+
+3. USAR UMA PEÇA DA BUILD COMO ALVO
+
+• Escolha a peça em Escolha o equipamento-alvo.
+• Indique no jogo a peça que você quer avaliar ou a base que vai craftar.
+• Passe o mouse sobre ela no inventário ou no baú e aperte Ctrl + Alt + C.
+  O painel se atualiza sem precisar mudar de janela ou colar texto.
+• Confira a base de referência e quantos tipos de afixo coincidem. A contagem
+  avalia o tipo do modificador; tier e valor do roll ficam fora da comparação.
+• Se o .build trouxer só uma dica, consulte Ver guia e preencha as metas.
+  Se o alvo for um único, o painel indica que a referência é o próprio item.
+
+4. ACOMPANHAR O CRAFT
+
+• Comece copiando a peça antes de usar qualquer moeda. O programa avalia
+  os afixos atuais e pode sugerir uma moeda básica ou recomendar parar.
+• Faça a tentativa no jogo e copie novamente com Ctrl + Alt + C. Veja quais
+  afixos entraram, quais saíram e qual é a próxima sugestão.
+• O limite em Tentativas conta mudanças registradas, não moedas consumidas.
+  Em Nova base, a comparação anterior e o contador são reiniciados.
+• Clique em Nova base ao trocar de peça, mesmo que ela seja da mesma classe.
+  Se também mudar o objetivo, escolha a nova peça-alvo.
+
+Exemplo: importe uma build em PoB2, escolha as botas do endgame e copie uma
+base de botas normal. Depois que sair velocidade de movimento, copie a peça
+outra vez. Se esse for um afixo da referência, o painel o marca como
+prioritário. A sugestão seguinte considera o estado atual da peça.
+
+5. CONSULTAR O MERCADO
+
+• Com internet, o painel consulta o poe.ninja. Deixe Liga do mercado vazia
+  para usar a liga atual ou informe o nome da sua liga e clique em Reavaliar.
+• Para um único, o painel mostra uma referência de preço quando encontra
+  dados. Para uma peça em craft, o preço exibido é o da moeda sugerida.
+  O preço de revenda de um raro ainda depende de comparar anúncios.
+
+SE ALGO NÃO FUNCIONAR
+
+• O programa não abriu: reinstale pelo RotaRunica-Setup. Se ele já estiver
+  aberto, a nova janela avisa e procura o ícone na barra de tarefas.
+• O Windows mostrou "O Windows protegeu o computador": clique em Mais
+  informações → Executar assim mesmo. Isso acontece com programas sem
+  assinatura digital paga e não indica vírus.
+• O painel ficou atrás do jogo: use janela sem bordas.
+• O item não apareceu: copie de novo com a janela do PoE2 em foco e o mouse
+  sobre um item identificado no inventário ou no baú. Use a tecla configurada
+  para descrições avançadas se você trocou o Alt nas opções do jogo.
+• A build não importou: use o código PoB2 ou arquivo exportado. O link
+  comum da página não é um arquivo de build.
+• O mercado está indisponível: confira a internet e a liga e reavalie.
+• Erro inesperado: o painel grava os detalhes em
+  %LOCALAPPDATA%\Rota Runica\rota_runica.log. Envie esse arquivo ao relatar.
+
+ONDE FICAM SEUS DADOS
+Builds importadas, metas salvas e progresso dos atos ficam em
+%APPDATA%\Rota Runica. Na primeira abertura desta versão, os arquivos antigos
+da pasta pessoal (Craft_Guiado_*.json) são copiados para lá automaticamente.
+
+HABILIDADES E SUPORTES
+Com a build importada selecionada, clique em Ver guia. A seção Habilidades
+mostra os conjuntos e grupos exportados. No PoB2, veja também nível e
+qualidade das gemas quando constarem no código. No .build, podem aparecer
+identificadores e intervalos de nível do personagem. Compare com seu setup
+no jogo. O overlay não mede DPS nem lê as gemas equipadas no personagem.
+Se importou a build em uma versão anterior do overlay, importe-a novamente.
+
+INSTALAÇÃO E GUIA DE ATOS
+Execute RotaRunica-Setup no Windows 64 bits. O programa já vem completo,
+sem download adicional. Para remover, use Configurações → Aplicativos →
+Rota Rúnica. Suas builds e o progresso dos atos são mantidos.
+
+Em Guia de atos, informe o nome do personagem, selecione a etapa e marque
+cada bônus após resgatá-lo. O progresso fica salvo por personagem. A rota
+é da versão 0.5.5h, com Atos 1–4 e os três interlúdios.
+
+Na campanha, selecione o ato na coluna da esquerda. Use Anterior e Próxima
+para navegar pelas paradas ou selecione uma recompensa na lista do ato.
+Clique em Marcar como coletada depois de resgatá-la. Ao informar o mesmo
+personagem, o guia abre na primeira recompensa pendente.
+
+CHECK PRICE
+Abra Check Price no menu esquerdo. Use Ctrl + Alt + C no jogo para capturar
+um item. A tela de preço usa o último item copiado sem somar tentativas de
+craft enquanto estiver aberta. Únicos e moedas com cobertura recebem uma
+referência do poe.ninja. Para raros, compare a base e os afixos no Trade
+oficial. Preencha Liga para abrir o Trade com a liga e a base identificada.
+
+SKILLS
+Abra Skills no menu esquerdo. Selecione a build e o conjunto de habilidades.
+Cada cartão mostra as habilidades do grupo e seus suportes vinculados.
+Nível e qualidade aparecem quando incluídos na exportação. O formato .build
+pode trazer somente o intervalo de nível do personagem.
+
+AFIXOS ABISSAIS (regras da série 0.5.5)
+Copie com Ctrl + Alt + C para incluir os cabeçalhos avançados. Quando
+identificado como não revelado, o painel indica o Well of Souls. Compare
+as três opções no jogo com os seus alvos e copie a peça depois de escolher.
+Se houver um único abissal revelado fora das metas, o painel mostra a opção
+Omen of Light + Orb of Annulment. Confira a etiqueta do afixo, se ele é
+removível e a descrição das moedas no seu patch antes de aplicar. A
+avaliação não prevê o conjunto de opções nem as chances de aparecer um mod.
+
+META ABISSAL
+Em Craft, selecione Prefixo ou Sufixo e digite um trecho do afixo abissal
+que você procura. Clique em Reavaliar. O painel indica o Omen e o osso
+quando encontra uma vaga do lado escolhido e as metas normais cadastradas
+já aparecem na peça. Use Sem meta para desativar essa orientação.
+
+PLANEJAR UMA ETAPA · 0.5.5h
+No Craft, clique em Planejar etapa. Selecione a moeda e o lado a simular,
+marque qual afixo quer tirar e quais quer preservar. O painel lista os
+candidatos à remoção e avisa se a sua proteção é apenas uma intenção.
+Whittling depende do nível exigido do modificador e não é calculado a
+partir do número T. Essências, Alloys e acabamento ainda exigem conferir
+a receita exata no jogo. O programa não aplica moedas.
+Preencha Gasto, Próxima tentativa, Comprar pronta e Teto na mesma unidade
+para comparar as opções. Quando houver cotação no poe.ninja, o painel
+principal mostra o custo indicativo dos componentes abissais sugeridos.
+
+COMPARÁVEIS NO TRADE
+O Check Price permite selecionar afixos explícitos reconhecidos e editar
+o mínimo de cada um. O Trade abre com a combinação escolhida. Para usar
+todos os filtros do próprio jogo, Shift + Alt + clique em um item seu.
+Cole os preços de anúncios comparáveis, na mesma moeda, separados por
+espaço para calcular mínimo, mediana e máximo. São preços anunciados.
+
+CHECK PRICE · BUSCA RÁPIDA
+Marque na própria tela os afixos relevantes e ajuste Mín. e Máx. se
+necessário. Sem marcar, aquele afixo fica fora da busca. Desmarque
+Mesma base para ampliar a pesquisa. Informe a liga e clique em Pesquisar
+comparáveis no Trade. Os resultados dos raros abrem no Trade oficial.
+
+Os afixos reconhecidos já ficam marcados; o botão de pesquisar informa
+quantos filtros entraram. Ver apenas a base é uma pesquisa separada.
+
+Para armas, Check Price usa os valores copiados de dano e ataques por
+segundo para calcular DPS total, físico e elemental. A chance de crítico
+vem da ficha da arma. O cálculo usa a qualidade atual. Afixos específicos
+só viram filtros quando o texto pode ser associado ao catálogo do Trade.
+
+TELA CRAFT
+Copie o item para ver o nome, a base e a próxima ação logo no topo. Use
+Configurar metas para editar a build, o alvo, o abissal e a liga. Ver preço
+abre o Check Price com o mesmo item da sessão de craft.
+
+Na comparação de craft, a coluna Seu item mantém os afixos e mudanças da
+peça capturada. Meta da build mostra a base e os valores da peça importada.
+O resumo conta afixos do mesmo tipo. Compare os valores nas duas colunas.
+
+GUIA DE ATOS · ROTA E CHECKLIST
+A rota principal está numerada à esquerda. À direita, as recompensas do
+ato aparecem com o estado coletada ou pendente. Clique numa parada para
+ver a instrução e marque depois de coletar. Ir à próxima pendente volta
+à primeira recompensa pendente no progresso do personagem.
+
+ACOMPANHAMENTO AUTOMÁTICO DA CAMPANHA
+Abra Guia de atos. O programa procura o Client.txt nas instalações usuais.
+Se necessário, clique em Escolher Client.txt e selecione o arquivo na pasta
+logs do PoE2. Informe o nome exato do personagem se ele não aparecer.
+Seguir área acompanha o ato atual. Recompensas são marcadas quando um evento
+reconhecido no log combina área, bônus e personagem. A leitura é local,
+acompanha eventos novos e funciona com o Guia de atos aberto. Recompensas
+antigas, mensagens não reconhecidas e registros sem personagem ficam manuais.
+
+No Check Price, escolha a liga na lista. O overlay seleciona a primeira
+liga ativa informada pelo poe.ninja por padrão. Se a lista ao vivo estiver
+indisponível, use Standard ou Hardcore, ou clique em Atualizar.
+
+Em Guia de atos, use Voltar ao painel ou Esc para voltar à tela anterior.
+Os atalhos acima da campanha também abrem Craft, Check Price e Skills.
+O acompanhamento do arquivo continua em segundo plano até fechar o app.
+
+COTAÇÃO DE RAROS NO PAINEL
+Em Check Price, copie um raro, selecione a liga e use Consultar raro no
+painel. A consulta usa o StashSage e envia o texto copiado do item e a liga.
+Cole a chave da API quando solicitado. Ela fica na memória até fechar
+o programa. Também é possível fornecê-la em STASHSAGE_API_KEY.
+O resultado usa o item inteiro e mostra o preço estimado e, quando
+disponível, exemplos e mediana da amostra. A busca no Trade continua
+disponível para filtrar afixos e conferir anúncios atuais.
+
+ROTA RÚNICA
+O Craft Guiado agora se chama Rota Rúnica. O instalador remove a versão
+antiga e mantém builds e campanha. Procure Rota Rúnica no menu Iniciar.
+No Guia de atos, Modo compacto abre um painel menor sobre o jogo. A área
+vem do log e a instrução muda com as recompensas reconhecidas. O painel
+não calcula a direção física de uma saída.
+Em Craft, um afixo numérico comparável abaixo do alvo recebe destaque.
+Afixos com vários números continuam para comparação manual.
+
+
+AVISO
+Este produto não é afiliado nem endossado pela Grinding Gear Games.
+O Rota Rúnica não automatiza ações no jogo: cada atalho só lê o item copiado.

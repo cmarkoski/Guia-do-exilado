@@ -1,0 +1,136 @@
+{
+  "version": "0.5.5h · Atos 1–4 e Interlúdios",
+  "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. A GGG anunciou Atos 5 e 6 para 11/12/2026 na versão 1.0. A rota abaixo é da campanha anterior à 1.0.",
+  "sources": [
+    [
+      "Campanha e rota",
+      "https://slashkeys.com/guides/path-of-exile-2/walkthrough"
+    ],
+    [
+      "Bônus permanentes",
+      "https://www.poe2forge.com/guides/path-of-exile-2-permanent-bonuses/"
+    ],
+    [
+      "Anúncio da 1.0",
+      "https://store.steampowered.com/news/app/2694490/view/698783137904199598"
+    ]
+  ],
+  "acts": [
+    {
+      "name": "Ato 1",
+      "route": "Riverbank → Clearfell → Grelwood → Red Vale. Volte à árvore com os Runed Spikes, atravesse Grim Tangle e pegue as duas partes da chave com Asinia e Draven no cemitério. Passe por Lachlann, Hunting Grounds, Farmlands e Village. Mate o Executioner e termine em Ogham Manor com Count Geonor.",
+      "steps": [
+        "Clearfell · Beira: use a cabeça para +10% de resistência a gelo.",
+        "Hunting Grounds · Crowbell: pegue os pontos de passiva por conjunto de armas.",
+        "Freythorn · King in the Mists: use o Gembloom Skull para +30 de Espírito.",
+        "Ogham Farmlands · devolva o alaúde a Una e use o livro de passivas.",
+        "Ogham Village · Finding the Forge, se precisar liberar a bancada de reciclagem.",
+        "Ogham Manor · Candlemass: use a essência para +20 de vida máxima."
+      ],
+      "tip": "Pule desvios de loot aleatório quando o dano estiver bom. Procure resistência a gelo antes de Geonor se estiver morrendo.",
+      "route_steps": [
+        "Riverbank → Clearfell → Grelwood.",
+        "Em Red Vale, recolha os Runed Spikes e volte à árvore.",
+        "Atravesse Grim Tangle. Pegue as duas partes da chave com Asinia e Draven no cemitério.",
+        "Passe por Lachlann, Hunting Grounds, Farmlands e Village. Derrote o Executioner.",
+        "Em Ogham Manor, derrote Count Geonor."
+      ]
+    },
+    {
+      "name": "Ato 2",
+      "route": "Vastiri Outskirts → Rathbreaker → Ardura Caravan. Abra a passagem de Halani, complete as missões do chifre pelo mapa da caravana e depois siga por Deshar, Spires e Dreadnought até Jamanra.",
+      "steps": [
+        "Traitor’s Passage · Balbala libera Trial of the Sekhemas, caminho para a primeira ascendência.",
+        "Keth · Kabala dá pontos de passiva. Recolha também a Kabala Clan Relic.",
+        "Bone Pits · pegue a Sun Clan Relic e leve as duas relíquias ao altar de Valley of the Titans para o espaço adicional de charm.",
+        "Deshar · leve a Final Letter a Shambrin e use o livro de passivas.",
+        "Spires of Deshar · toque o santuário Sisters of Garukhan para +10% de resistência a raio."
+      ],
+      "tip": "Se a Trial de Sekhemas estiver travando a rota, abra o acesso e volte com equipamento melhor.",
+      "route_steps": [
+        "Vastiri Outskirts → Rathbreaker → Ardura Caravan.",
+        "Abra a passagem de Halani e complete as missões do chifre pelo mapa da caravana.",
+        "Siga por Deshar, Spires e Dreadnought até Jamanra."
+      ]
+    },
+    {
+      "name": "Ato 3",
+      "route": "Sandswept Marsh → Jungle Ruins → Ziggurat Encampment. Siga as missões de Jiquani, canais e portal para o passado. Passe por Aggorat e termine com Doryani em Black Chambers.",
+      "steps": [
+        "Jungle Ruins · Mighty Silverfist dá pontos de passiva.",
+        "Venom Crypts · entregue o veneno a Servi. Leia as opções antes de consumir, pois a escolha é definitiva.",
+        "Azak Bog · Ignagduk dá +30 de Espírito. Use o item da recompensa.",
+        "Jiquani’s Machinarium · Blackjaw dá +10% de resistência a fogo. Use o Flame Core.",
+        "Chimeral Wetlands · Xyclucian abre o acesso ao Trial of Chaos.",
+        "Aggorat · recolha o Sacrificial Heart, use a adaga no altar e resgate os pontos."
+      ],
+      "tip": "Em Aggorat, confira o coração antes de sair. A história avança mesmo sem essa recompensa.",
+      "route_steps": [
+        "Sandswept Marsh → Jungle Ruins → Ziggurat Encampment.",
+        "Siga as missões de Jiquani e dos canais. Use o portal para o passado.",
+        "Passe por Aggorat e derrote Doryani em Black Chambers."
+      ]
+    },
+    {
+      "name": "Ato 4",
+      "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão.",
+      "steps": [
+        "Isle of Kin · Blind Beast: use a Sulphite Potion para +10% de resistência a raio.",
+        "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas.",
+        "Abandoned Prison · escolha o bônus de recuperação de frasco na Goddess of Justice.",
+        "Eye of Hinekora · Silent Hall: procure o segredo de +5% de mana máxima.",
+        "Halls of the Dead · faça o Trial of the Ancestors e recolha os pontos. Leia as opções de tatuagem antes de consumir.",
+        "Kingsmarch · resgate o livro da missão Siege of Oriath."
+      ],
+      "tip": "Junte o objetivo principal e o bônus permanente de cada ilha na mesma visita.",
+      "route_steps": [
+        "Entregue o documento a Makoru em Kingsmarch e use o navio.",
+        "Nas ilhas, conclua os objetivos de The Search.",
+        "Siga por Arastas, Excavation e Ngakanu até Tavakai.",
+        "Volte a Kingsmarch para entregar a missão."
+      ]
+    },
+    {
+      "name": "Holten",
+      "route": "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten. Siga a investigação da escuridão e termine em Holten Estate com Wulfric e Elswyth.",
+      "steps": [
+        "Wolvenhold · derrote Oswin e resgate os pontos de passiva."
+      ],
+      "tip": "Entregue as missões antes de partir para outro interlúdio.",
+      "route_steps": [
+        "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten.",
+        "Siga a investigação da escuridão até Holten Estate. Derrote Wulfric e Elswyth."
+      ]
+    },
+    {
+      "name": "Barya",
+      "route": "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary → Galai Gates → Qimah → Qimah Reservoir. Termine com Azmadi.",
+      "steps": [
+        "Khari Crossing · mate Akthi e Anundr para os pontos de passiva.",
+        "Khari Crossing · use o Molten Shrine para +5% de vida máxima.",
+        "Qimah · escolha um bônus nos Seven Pillars que resolva uma necessidade da build."
+      ],
+      "tip": "Faça os dois objetivos de Khari Crossing na mesma passagem.",
+      "route_steps": [
+        "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary.",
+        "Passe por Galai Gates e Qimah. Enfrente Azmadi no Qimah Reservoir."
+      ]
+    },
+    {
+      "name": "Doryani",
+      "route": "Glade → Ashen Forest → Kriar Village → Glacial Tarn → Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault. Derrote Zolin e Zelina e termine os diálogos para liberar o Atlas.",
+      "steps": [
+        "Kriar Village · derrote Lythara, use a recompensa e ganhe +40 de Espírito.",
+        "Howling Caves · derrote o Yeti e entregue a recompensa a Hilda para os pontos de passiva.",
+        "Kriar Peaks · confira o único oferecido por Elder Madox se beneficiar sua build.",
+        "Após os interlúdios · finalize os diálogos e confira as recompensas pendentes antes do primeiro mapa."
+      ],
+      "tip": "Antes do Atlas, confira resistências, vida, velocidade de movimento e requisitos da habilidade principal.",
+      "route_steps": [
+        "Glade → Ashen Forest → Kriar Village → Glacial Tarn.",
+        "Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault.",
+        "Derrote Zolin e Zelina e conclua os diálogos que liberam o Atlas."
+      ]
+    }
+  ]
+}

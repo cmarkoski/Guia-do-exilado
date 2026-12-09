@@ -1,0 +1,32 @@
+ROTA RÚNICA · MUDANÇAS
+
+1.0.0 · Programa de verdade
+• Agora é um programa Windows (RotaRunica.exe) com instalador próprio,
+  ícone, atalho no menu Iniciar e desinstalação pelo Windows. Não usa mais
+  PowerShell oculto nem baixa Python durante a instalação.
+• Uma só cópia aberta por vez.
+• Versão e aviso de não afiliação à GGG visíveis na barra lateral.
+• User-Agent com contato, como a GGG pede para ferramentas de terceiros.
+
+0.5 · Revisão
+
+Correções
+• Importação PoB2: os nomes dos conjuntos de habilidades (ex.: "Mapas",
+  "Chefes") eram trocados por "Conjunto 1, 2…". Corrigido.
+• Um erro inesperado numa consulta de rede ficava se repetindo a cada 180 ms
+  sem nunca ser mostrado. Agora é registrado uma vez e o painel segue.
+
+Melhorias
+• A sugestão de Exalted Orb informa quantas metas faltam e avisa quando os
+  prefixos ou sufixos já estão completos.
+• Até 3 consultas de rede em paralelo: baixar o catálogo do Trade não trava
+  mais a cotação do craft.
+• Texto nítido em monitores com escala acima de 100% (DPI).
+• Registro de erros em %LOCALAPPDATA%\Rota Runica\rota_runica.log.
+• Dados do usuário em %APPDATA%\Rota Runica, com migração automática.
+• User-Agent único para todas as consultas.
+
+Organização
+• A leitura do item e a recomendação saíram do arquivo da interface para
+  Itens.py. Configuracao.py reúne caminhos, versão e registro de erros.
+• testes.py: 18 testes das funções sem interface (python testes.py).

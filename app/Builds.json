@@ -1,0 +1,23 @@
+{
+  "Pathfinder · Poisonburst Arrow (0.5.5)": {
+    "guide": [
+      "Mapas: use Poisonburst Arrow para limpar grupos. Em chefes, use Gas Arrow com Toxic Growth.",
+      "Progressão: comece com um arco físico. Slivertongue é uma opção para avançar aos mapas. No endgame, compare com arco físico raro e avalie Voltaxic Rift como configuração própria.",
+      "Dano: físico por acerto, níveis de projétil e crítico. Velocidade de ataque ajuda na fluidez. Dano elemental depende das interações da build.",
+      "Defesa: procure velocidade de movimento nas botas, resistências e as defesas que faltam no personagem.",
+      "Referência histórica da série 0.5.5. Confira alterações de balanceamento para a sua versão."
+    ],
+    "source": "https://mobalytics.gg/poe-2/profile/pathofevening/builds/poisonburst-arrow-pathfinder",
+    "slots": {
+      "Bows|Arcos": ["increased physical damage", "to physical damage", "of damage as extra physical damage", "level of all projectile skills", "critical hit chance", "critical damage bonus", "dano físico aumentado", "dano físico adicional", "habilidades de projétil", "chance de acerto crítico", "bônus de dano crítico"],
+      "Quivers|Aljavas": ["damage with bow skills", "damage with bow attacks", "to physical damage", "level of all projectile skills", "critical hit chance", "critical damage bonus", "dano com arco", "dano físico adicional", "habilidades de projétil"],
+      "Rings|Anéis": ["physical damage to attacks", "maximum life", "resistance", "leeched as mana", "dano físico a ataques", "vida máxima", "resistência"],
+      "Amulets|Amuletos": ["level of all projectile skills", "level of projectile skills", "spirit", "resistance", "habilidades de projétil", "espírito", "resistência"],
+      "Boots|Botas": ["movement speed", "evasion rating", "energy shield", "resistance", "velocidade de movimento", "evasão", "escudo de energia", "resistência"],
+      "Gloves|Luvas": ["physical damage to attacks", "critical damage bonus", "energy shield", "evasion rating", "dano físico a ataques", "escudo de energia", "evasão"],
+      "Helmets|Elmos|Capacetes": ["energy shield", "critical hit chance", "resistance", "escudo de energia", "resistência"],
+      "Body Armours|Armaduras Corporais|Peitorais": ["energy shield", "evasion rating", "resistance", "escudo de energia", "evasão", "resistência"],
+      "Belts|Cintos": ["maximum life", "resistance", "strength", "vida máxima", "resistência", "força"]
+    }
+  }
+}
