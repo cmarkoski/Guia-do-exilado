@@ -1,6 +1,8 @@
 """Testes rápidos das funções sem interface. Rode com: python testes.py"""
+import json
 import unittest
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from Atualizacao import ASSET, parse_version
 from ImportarBuild import import_build, mod_signature, pob_skills
@@ -8,6 +10,10 @@ from Itens import compare_affixes, normalize, read_item, recommendation, roll_ga
 from LogCampanha import CampaignLog
 from Mercado import listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
+from Progresso import (act_status, character_state, compact_info, dump_progress, load_progress, missing_report,
+                       missing_summary, reward_kind, step_key, update_state, visited_zone_key, zone_key)
+
+GUIA = json.loads((Path(__file__).resolve().parent / "Atos.json").read_text(encoding="utf-8"))
 
 BOTAS = """Item Class: Boots
 Rarity: Rare
@@ -135,6 +141,89 @@ class LogDoJogo(unittest.TestCase):
         self.assertEqual(evento, ("reward", "Markinho", (0, 0)))
         leitor.parse("2026/12/09 10:06:00 1 2 [INFO Client 1] : You have entered Grelwood.")
         self.assertIsNone(leitor.parse("2026/12/09 10:07:00 1 2 [INFO Client 1] : Markinho has received +10% to Cold Resistance"))
+
+    def test_nivel_do_personagem(self):
+        leitor = CampaignLog.__new__(CampaignLog)
+        leitor.zone, leitor.character = "", ""
+        evento = leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : Markoski (Ranger) is now level 12")
+        self.assertEqual(evento, ("level", "Markoski", 12))
+
+    def test_fala_no_chat_nao_conta_como_nivel(self):
+        leitor = CampaignLog.__new__(CampaignLog)
+        leitor.zone, leitor.character = "", ""
+        self.assertIsNone(leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : "
+                                       "#Fulano: Markoski (Ranger) is now level 99"))
+
+    def test_evento_de_area_traz_o_personagem(self):
+        leitor = CampaignLog.__new__(CampaignLog)
+        leitor.zone, leitor.character = "", "Markoski"
+        evento = leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : You have entered Grelwood.")
+        self.assertEqual(evento, ("zone", "Grelwood", 0, "Markoski"))
+
+
+class ProgressoDaCampanha(unittest.TestCase):
+    def test_todas_as_areas_do_log_estao_na_rota(self):
+        from LogCampanha import ACT_AREAS, normalized
+        for indice, ato in enumerate(GUIA["acts"]):
+            rota = [normalized(area["name"]) for area in ato["zones"]]
+            self.assertEqual(sorted(rota), sorted(normalized(area) for area in ACT_AREAS[indice].split("|")))
+
+    def test_area_visitada_marca_a_etapa(self):
+        chave = visited_zone_key(GUIA, "Clearfell")
+        self.assertEqual(chave, zone_key(GUIA["version"], GUIA["acts"][0], "Clearfell"))
+        self.assertIsNone(visited_zone_key(GUIA, "Hideout Qualquer"))
+        progresso = update_state({}, "markoski", areas_add=[chave])
+        estado = character_state(progresso, "markoski")
+        faltando = [area["name"] for area in act_status(GUIA, 0, estado)["missing_zones"]]
+        self.assertNotIn("Clearfell", faltando)
+        self.assertIn("Grelwood", faltando)
+        desmarcado = update_state(progresso, "markoski", toggle_area=chave)
+        self.assertEqual(character_state(desmarcado, "markoski")["areas"], [])
+
+    def test_progresso_antigo_continua_valendo(self):
+        antiga = step_key(GUIA["version"], GUIA["acts"][0], 0)
+        progresso = load_progress(json.dumps({"markoski": [antiga]}))
+        estado = character_state(progresso, "markoski")
+        self.assertEqual((estado["rewards"], estado["areas"], estado["level"]), ([antiga], [], None))
+        salvo = json.loads(dump_progress(update_state(progresso, "markoski", level=12)))
+        self.assertEqual(salvo["markoski"], {"rewards": [antiga], "areas": [], "level": 12})
+
+    def test_progresso_corrompido_nao_e_sobrescrito(self):
+        with self.assertRaises(ValueError):
+            load_progress("{quebrado")
+        self.assertEqual(load_progress(""), {})
+
+    def test_tipos_de_recompensa(self):
+        self.assertEqual(reward_kind("Clearfell · Beira: use a cabeça para +10% de resistência a gelo."),
+                         ("resist", 10, "gelo"))
+        self.assertEqual(reward_kind("Freythorn · use o Gembloom Skull para +30 de Espírito."), ("spirit", 30, ""))
+        self.assertEqual(reward_kind("Khari Crossing · use o Molten Shrine para +5% de vida máxima."),
+                         ("life_pct", 5, ""))
+        self.assertIsNone(reward_kind("Ogham Village · Finding the Forge, se precisar."))
+
+    def test_resumo_do_que_falta(self):
+        texto = missing_summary(GUIA, character_state({}, "x"))
+        self.assertIn("+10% fogo", texto)
+        self.assertIn("+20% raio", texto)
+        self.assertIn("+100 de espírito", texto)
+        coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][2], 3)])
+        self.assertNotIn("fogo", missing_summary(GUIA, character_state(coletou, "x")))
+
+    def test_recompensa_de_ato_anterior_fica_para_tras(self):
+        area = visited_zone_key(GUIA, "Sandswept Marsh")
+        estado = character_state(update_state({}, "x", areas_add=[area]), "x")
+        atual, relatorio = missing_report(GUIA, estado)
+        self.assertEqual(atual, 2)
+        self.assertTrue(relatorio[0]["behind"])
+        self.assertFalse(relatorio[2]["behind"])
+
+    def test_modo_compacto(self):
+        estado = character_state({}, "x")
+        objetivo, proxima, faltam = compact_info(GUIA, "Clearfell", estado)
+        self.assertIn("resistência a gelo", objetivo)
+        self.assertEqual(proxima, "Grelwood")
+        self.assertEqual(faltam, len(GUIA["acts"][0]["steps"]))
+        self.assertIsNone(compact_info(GUIA, "", estado)[2])
 
 
 if __name__ == "__main__":

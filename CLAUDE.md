@@ -15,6 +15,28 @@ pela equipe** (ver abaixo).
 - Lógica sem interface vai em módulos testáveis (`Itens.py`, `Mercado.py`…); testes em `app/testes.py`.
 - Paleta e fontes em `app/Campanha.py` (BG, PANEL, EDGE, TEXT, MUTED, ACCENT; Georgia + Segoe UI).
 
+## Formato do Atos.json
+`app/Atos.json` tem `version` (entra na chave do progresso salvo: mudar a versão zera as marcações
+daquele guia), `notice`, `sources` e `acts`. Cada ato:
+- `name`: nome curto e único ("Ato 5"). Também entra na chave do progresso.
+- `route` / `route_steps`: rota em texto; `tip`: dica do ato.
+- `steps`: recompensas, no formato `"Área · instrução"` (várias áreas: `"A / B · ..."`). A ordem
+  define a chave salva (`versão|ato|posição`), então **não reordene** steps de uma versão publicada.
+  Bônus permanentes são reconhecidos pelo texto em português (`app/Progresso.py`, `PERMANENT`):
+  `+10% de resistência a fogo|gelo|raio|caos`, `+30 de Espírito`, `+20 de vida máxima`,
+  `+5% de vida máxima`, `+5% de mana máxima`, `pontos de passiva`, `livro de passivas`.
+- `zones` (opcional): rota em ordem, cada item
+  `{"name": "<nome exato da área em inglês, como no Client.txt>", "objective": "<o que fazer, curto>", "optional": false}`.
+  A área é marcada como visitada quando o log mostra a entrada nela. Áreas `optional: true`
+  aparecem na lista, mas não contam na barra de progresso. Cada nome deve estar também em
+  `ACT_AREAS` de `app/LogCampanha.py` (na posição do ato) — o teste `test_todas_as_areas_do_log_estao_na_rota`
+  confere isso. Ato novo: acrescente a linha em `ACT_AREAS`, o ato no Atos.json e, se houver
+  texto exato da recompensa no log, a entrada em `REWARDS`.
+
+Progresso salvo (`%APPDATA%\Guia do Exilado\Progresso_atos.json`), por personagem em minúsculas:
+`{"rewards": [...], "areas": ["versão|ato|area:<nome normalizado>"], "level": 12}`. O formato
+antigo (lista de recompensas) continua sendo lido.
+
 ## A equipe
 Cinco agentes em `.claude/agents/`, coordenados pelo Claude principal da conversa:
 

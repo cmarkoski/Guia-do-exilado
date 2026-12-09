@@ -6,6 +6,9 @@ import unicodedata
 
 SYSTEM = re.compile(r"\[INFO Client \d+\] : (.+)$")
 SCENE = re.compile(r"\[(?:DEBUG|INFO) Client \d+\] \[SCENE\] Set Source \[([^\]]+)\]")
+# Só o texto em inglês: o formato da mensagem no cliente em português não foi confirmado.
+# O nome não aceita espaço nem ":" para que uma fala no chat não se passe pelo aviso do jogo.
+LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) is now level (\d+)")
 AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G[1-4](?:_[\w]+)?)"')
 ACT_AREAS = (
     "Riverbank|Clearfell|Clearfell Encampment|Mud Burrow|Grelwood|Red Vale|Grim Tangle|Cemetery of the Eternals|Mausoleum of the Praetor|Tomb of the Consort|Hunting Grounds|Freythorn|Ogham Farmlands|Ogham Village|Manor Ramparts|Ogham Manor",
@@ -91,6 +94,7 @@ class CampaignLog:
         self.path = Path(path)
         self.zone = ""
         self.character = ""
+        self.backlog = []
         with self.path.open("rb") as source:
             state = os.fstat(source.fileno())
             self.identity = state.st_dev, state.st_ino
@@ -102,7 +106,8 @@ class CampaignLog:
             complete = data.rfind(b"\n") + 1
             self.offset = source.tell() - len(data) + complete
         for line in data[:complete].decode("utf-8", "replace").splitlines():
-            self.parse(line)
+            if event := self.parse(line):
+                self.backlog.append(event)
 
     def parse(self, line):
         if scene := SCENE.search(line):
@@ -110,7 +115,7 @@ class CampaignLog:
             if self.zone.startswith("("):
                 self.character = ""
                 return None
-            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone))
+            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone)), self.character
         if area := AREA.search(line):
             self.zone = ""
             return "act", int(area[1][1]) - 1
@@ -124,7 +129,9 @@ class CampaignLog:
             self.character = match[1]
         elif match := re.fullmatch(r"(?:You have entered|Você entrou em) (.+?)\.?$", msg, re.I):
             self.zone = match[1]
-            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone))
+            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone)), self.character
+        elif match := LEVEL.fullmatch(msg):
+            return "level", match[1], int(match[3])
         elif match := re.fullmatch(r"(?:(.+?) has received |You have received )(.+)", msg, re.I):
             reward = REWARD_BY_TEXT.get((normalized(self.zone), normalized(match[2])))
             recipient = match[1] or self.character
