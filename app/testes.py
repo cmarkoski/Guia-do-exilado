@@ -1,9 +1,15 @@
 """Testes rápidos das funções sem interface. Rode com: python testes.py"""
+import base64
+import io
 import unittest
 import xml.etree.ElementTree as ET
+import zlib
+from urllib.error import HTTPError
 
 from Atualizacao import ASSET, parse_version
-from ImportarBuild import import_build, mod_signature, pob_skills
+from Comparar import line_stats, upgrade_report
+from ImportarBuild import build_link, download_build, import_build, mod_signature, pob_skills
+from Perfis import add_imported, delete_profile, headline, price_total, rename_profile, summary_cards
 from Itens import compare_affixes, normalize, read_item, recommendation, roll_gap
 from LogCampanha import CampaignLog
 from Mercado import listing_summary, trade_bounds, weapon_filters
@@ -135,6 +141,207 @@ class LogDoJogo(unittest.TestCase):
         self.assertEqual(evento, ("reward", "Markinho", (0, 0)))
         leitor.parse("2026/12/09 10:06:00 1 2 [INFO Client 1] : You have entered Grelwood.")
         self.assertIsNone(leitor.parse("2026/12/09 10:07:00 1 2 [INFO Client 1] : Markinho has received +10% to Cold Resistance"))
+
+
+BUILD_XML = """<PathOfBuilding2>
+<Build level="92" className="Ranger" ascendClassName="Deadeye" mainSocketGroup="1">
+  <PlayerStat stat="Life" value="2350.4"/>
+  <PlayerStat stat="EnergyShield" value="120"/>
+  <PlayerStat stat="Spirit" value="100"/>
+  <PlayerStat stat="FireResist" value="75"/>
+  <PlayerStat stat="ColdResist" value="61"/>
+  <PlayerStat stat="LightningResist" value="75"/>
+  <PlayerStat stat="ChaosResist" value="-12"/>
+  <PlayerStat stat="Evasion" value="8000"/>
+  <PlayerStat stat="FullDPS" value="0"/>
+  <PlayerStat stat="CombinedDPS" value="154321.7"/>
+  <PlayerStat stat="TotalEHP" value="nan"/>
+</Build>
+<Items activeItemSet="1">
+<Item id="1">Rarity: RARE
+Doom Track
+Rawhide Boots
+Implicits: 0
++80 to maximum Life
+30% increased Movement Speed
++40% to Cold Resistance
+</Item>
+<ItemSet id="1" title="Lv 1-30"><Slot name="Boots" itemId="1"/></ItemSet>
+</Items>
+</PathOfBuilding2>"""
+
+
+def codigo(xml):
+    return base64.urlsafe_b64encode(zlib.compress(xml.encode())).decode()
+
+
+class Resposta(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+class LinksDeBuild(unittest.TestCase):
+    def test_converte_cada_site(self):
+        casos = {
+            "https://pobb.in/AbC-12_x": "https://pobb.in/pob/AbC-12_x",
+            "pobb.in/AbC": "https://pobb.in/pob/AbC",
+            "https://poe.ninja/poe2/pob/1a2b": "https://poe.ninja/poe2/pob/raw/1a2b",
+            "https://pastebin.com/XyZ123": "https://pastebin.com/raw/XyZ123",
+            "https://maxroll.gg/poe2/pob/k9z": "https://maxroll.gg/poe2/api/pob/k9z",
+            "https://pob.codes/b/Qw3": "https://api.pob.codes/Qw3/raw",
+            "https://poe2db.tw/pob/77ab": "https://poe2db.tw/pob/77ab/raw",
+            "https://www.pobb.in/AbC/": "https://pobb.in/pob/AbC",
+        }
+        for link, esperado in casos.items():
+            self.assertEqual(build_link(link), esperado, link)
+
+    def test_codigo_colado_nao_e_link(self):
+        self.assertIsNone(build_link(codigo("<PathOfBuilding2/>")))
+        self.assertIsNone(build_link("<PathOfBuilding2/>"))
+
+    def test_link_de_personagem_do_poe_ninja_recusado(self):
+        with self.assertRaisesRegex(ValueError, "Copy PoB code"):
+            build_link("https://poe.ninja/poe2/builds/dawn/character/Conta/Personagem")
+
+    def test_link_desconhecido_recusado(self):
+        with self.assertRaisesRegex(ValueError, "não reconhecido"):
+            build_link("https://exemplo.com/build/123")
+        with self.assertRaises(ValueError):
+            import_build("https://exemplo.com/build/123", "Teste")
+
+    def test_baixa_e_importa(self):
+        pedidos = []
+
+        def abrir(pedido, timeout):
+            pedidos.append((pedido, timeout))
+            return Resposta(codigo(BUILD_XML).encode())
+
+        texto = download_build("https://pobb.in/pob/teste-ok", opener=abrir)
+        self.assertIn("GuiaDoExilado", pedidos[0][0].get_header("User-agent"))
+        self.assertTrue(pedidos[0][1])
+        perfil = import_build(texto, "Deadeye")["Deadeye"]
+        self.assertEqual(perfil["summary"]["ascendancy"], "Deadeye")
+
+    def test_429_respeita_retry_after(self):
+        chamadas = []
+
+        def limitado(pedido, timeout):
+            chamadas.append(pedido)
+            raise HTTPError(pedido.full_url, 429, "Too Many Requests", {"Retry-After": "30"}, None)
+
+        relogio = lambda: 1000.0
+        with self.assertRaisesRegex(ValueError, "30 s"):
+            download_build("https://pastebin.com/raw/limite", opener=limitado, clock=relogio)
+        with self.assertRaisesRegex(ValueError, "pausa"):
+            download_build("https://pastebin.com/raw/outro", opener=limitado, clock=relogio)
+        self.assertEqual(len(chamadas), 1)
+
+    def test_resposta_grande_demais(self):
+        import ImportarBuild
+        original = ImportarBuild.MAX_BYTES
+        ImportarBuild.MAX_BYTES = 10
+        try:
+            with self.assertRaisesRegex(ValueError, "grande"):
+                download_build("https://poe2db.tw/pob/x/raw", opener=lambda pedido, timeout: Resposta(b"x" * 50))
+        finally:
+            ImportarBuild.MAX_BYTES = original
+
+
+class ResumoDaBuild(unittest.TestCase):
+    def test_le_build_e_playerstat(self):
+        perfil = import_build(codigo(BUILD_XML), "Arqueiro")["Arqueiro"]
+        resumo = perfil["summary"]
+        self.assertEqual((resumo["level"], resumo["class"], resumo["ascendancy"]), (92, "Ranger", "Deadeye"))
+        self.assertAlmostEqual(resumo["stats"]["life"], 2350.4)
+        self.assertEqual(resumo["stats"]["chaos"], -12)
+        self.assertEqual(resumo["dps_source"], "CombinedDPS")
+        self.assertNotIn("TotalEHP", resumo["stats"])
+        self.assertEqual(perfil["stage"], "Lv 1-30")
+        self.assertEqual(headline(perfil), "Ranger · Deadeye · Nível 92 · Etapa: Lv 1-30")
+
+    def test_sem_playerstat_continua_importando(self):
+        xml = BUILD_XML.split("<Build", 1)[0] + BUILD_XML.split("</Build>", 1)[1]
+        perfil = import_build(xml, "Sem resumo")["Sem resumo"]
+        self.assertNotIn("summary", perfil)
+        self.assertEqual(summary_cards(perfil.get("summary")), [])
+        self.assertEqual(headline({"guide": ["texto"]}), "")
+
+    def test_build_sem_ascendencia_nem_stats(self):
+        perfil = import_build('<PathOfBuilding2><Build level="1" className="Witch" ascendClassName="None"/>'
+                              '<Skills><Skill><Gem nameSpec="Spark"/></Skill></Skills></PathOfBuilding2>', "B")["B"]
+        self.assertEqual(perfil["summary"], {"level": 1, "class": "Witch"})
+
+    def test_cartoes_destacam_resistencia_baixa(self):
+        cartoes = dict(summary_cards({"stats": {"fire": 75, "cold": 61, "chaos": -12, "life": 2350}}))
+        resistencias = {rotulo: alerta for rotulo, _, alerta in cartoes["Resistências"]}
+        self.assertEqual(resistencias, {"Fogo": False, "Gelo": True, "Caos": False})
+        self.assertEqual(cartoes["Vida e recursos"][0][1], "2.350")
+
+
+PECA = {"slot": "Boots", "name": "Doom Track", "base": "Rawhide Boots", "rarity": "rare",
+        "detail": "Rarity: RARE\nDoom Track\nRawhide Boots\nImplicits: 1\n+10% to Chaos Resistance\n"
+                  "+80 to maximum Life\n30% increased Movement Speed\n+40% to Cold Resistance",
+        "affixes": ["+80 to maximum Life", "30% increased Movement Speed", "+40% to Cold Resistance"]}
+
+
+class IssoEUpgrade(unittest.TestCase):
+    def test_ganha_e_perde(self):
+        relatorio = upgrade_report(BOTAS, PECA)
+        self.assertIn("Mana +45", relatorio["gains"])
+        self.assertIn("Res. fogo +28%", relatorio["gains"])
+        self.assertIn("Vida −35", relatorio["losses"])
+        self.assertIn("Res. gelo −40%", relatorio["losses"])
+        self.assertIn("Res. caos −10%", relatorio["losses"])
+        self.assertEqual(relatorio["missing"], ["+40% to Cold Resistance"])
+
+    def test_todas_as_resistencias_vao_para_as_tres(self):
+        self.assertEqual(line_stats("+12(10-15)% to all Elemental Resistances"),
+                         {"fire": 12, "cold": 12, "lightning": 12})
+        self.assertEqual(line_stats("+20% to Fire and Lightning Resistances"), {"fire": 20, "lightning": 20})
+        self.assertEqual(line_stats("+15 to Strength and Intelligence (rune)"), {"str": 15, "int": 15})
+        self.assertEqual(line_stats("+30% de Resistência a Fogo"), {"fire": 30})
+        self.assertEqual(line_stats("Armour: 120"), {})
+
+    def test_mesma_peca_nao_ganha_nem_perde(self):
+        copia = "Item Class: Boots\nRarity: Rare\nDoom Track\nRawhide Boots\n--------\n" + \
+                "+10% to Chaos Resistance (implicit)\n--------\n" + "\n".join(PECA["affixes"])
+        relatorio = upgrade_report(copia, PECA)
+        self.assertEqual((relatorio["gains"], relatorio["losses"], relatorio["missing"]), ([], [], []))
+
+    def test_dica_do_build_planner_nao_compara(self):
+        self.assertIsNone(upgrade_report(BOTAS, {"slot": "Boots", "name": "x", "detail": "Procure vida", "affixes": []}))
+
+
+class GerenciarBuilds(unittest.TestCase):
+    def test_renomeia_mantendo_ordem(self):
+        perfis = {"A": {"n": 1}, "B": {"n": 2}, "C": {"n": 3}}
+        self.assertEqual(list(rename_profile(perfis, "B", "  Nova   build ", {"Manual"})), ["A", "Nova build", "C"])
+
+    def test_nao_renomeia_embutida_nem_repete_nome(self):
+        perfis = {"A": {}, "B": {}}
+        for antigo, novo in (("Exemplo", "X"), ("A", "B"), ("A", "Manual"), ("A", "   ")):
+            with self.assertRaises(ValueError):
+                rename_profile(perfis, antigo, novo, {"Manual", "Exemplo"})
+
+    def test_apaga_so_as_do_usuario(self):
+        self.assertEqual(delete_profile({"A": {}, "B": {}}, "A"), {"B": {}})
+        with self.assertRaises(ValueError):
+            delete_profile({"A": {}}, "Exemplo")
+
+    def test_importacao_nao_sobrescreve(self):
+        atualizados, primeira = add_imported({"Build": {"v": 1}}, {"Build": {"v": 2}, "Manual": {"v": 3}},
+                                             {"Manual"})
+        self.assertEqual(primeira, "Build (2)")
+        self.assertEqual(atualizados["Build"], {"v": 1})
+        self.assertEqual(atualizados["Manual (2)"], {"v": 3})
+
+    def test_total_de_precos(self):
+        self.assertEqual(price_total([(3.0, "Exalted"), (None, "Exalted"), (2.5, "Exalted")]), (5.5, "Exalted", 2))
+        self.assertIsNone(price_total([(1.0, "Exalted"), (1.0, "Divine")]))
+        self.assertIsNone(price_total([]))
 
 
 if __name__ == "__main__":

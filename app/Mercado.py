@@ -161,6 +161,39 @@ class Market:
             value += f"–{max(prices):.3g}"
         return f"poe.ninja · {league['name']}\n{subject}: ~{value} {currency}"
 
+    def find_league(self, league_name):
+        leagues = self.get("leagues")
+        return next((entry for entry in leagues if not league_name or league_name.casefold() in
+                     {entry["id"].casefold(), entry["name"].casefold()}), None)
+
+    def unique_prices(self, pieces, league_name):
+        """Preço de referência dos únicos de uma build: {nome: (valor ou None, moeda)}.
+
+        Roda na thread do worker; as tabelas do poe.ninja ficam no cache de self.get.
+        """
+        league = self.find_league(league_name)
+        if not league:
+            raise ValueError("Liga não encontrada no poe.ninja.")
+        exchange = self.get("exchange/current/overview", league=league["id"], type="Currency")
+        core = exchange["core"]
+        currency = next((entry.get("name", core["primary"]) for entry in core.get("items", [])
+                         if entry.get("id") == core["primary"]), core["primary"])
+        result = {}
+        for piece in pieces:
+            name = piece.get("name", "")
+            if piece.get("rarity") != "unique" or not name or name in result:
+                continue
+            value = None
+            for category in unique_categories(piece.get("slot", "")):
+                overview = self.get("stash/current/item/overview", league=league["id"], type=category)
+                prices = [row["primaryValue"] for row in overview["lines"]
+                          if row.get("name", "").casefold() == name.casefold()
+                          and not row.get("corrupted") and row.get("primaryValue", 0) > 0]
+                if prices:
+                    value = min(prices)
+                    break
+            result[name] = (value, currency)
+        return result
 
     def check_price(self, raw, item, league_name):
         category, rarity, _, _ = item
@@ -359,6 +392,19 @@ def trade_link(raw, item, league_name, filters=(), same_base=True):
     if len(query) > 1:
         path += "?" + urlencode({"q": json.dumps({"query": query, "sort": {"price": "asc"}}, ensure_ascii=False)})
     return path
+
+
+def piece_trade_link(piece, league_name):
+    """Trade2 para uma peça da build: nome + base para únicos, só a base para os demais."""
+    rarity = piece.get("rarity") or ""
+    name, base = piece.get("name", ""), piece.get("base", "")
+    if rarity == "unique":
+        raw = f"Rarity: Unique\n{name}\n{base or '--'}"
+    elif base:
+        raw, rarity = f"Rarity: Rare\n{name}\n{base}", "rare"
+    else:
+        raw = ""
+    return trade_link(raw, ("", rarity, False, ()), league_name)
 
 
 def item_names(raw, rarity):

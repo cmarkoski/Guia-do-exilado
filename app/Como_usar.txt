@@ -13,16 +13,24 @@ CRAFT GUIADO — GUIA DE USO
 
 2. ESCOLHER OU IMPORTAR UMA BUILD
 
-• Pathfinder de exemplo: escolha o perfil no seletor e clique em Ver guia.
-  Esse exemplo é da série 0.5.5.
-• poe.ninja: abra o personagem, copie o Import Code para Path of Building,
-  clique em Importar build, cole o código e clique em Importar.
+• Pathfinder de exemplo: escolha o perfil no seletor e clique em Guia da
+  build. Esse exemplo é da série 0.5.5.
+• Link de build: em Configurar metas, clique em Importar build, cole o link
+  e clique em Importar. Aceita pobb.in, poe.ninja (links /poe2/pob/…),
+  maxroll (/poe2/pob/…), pob.codes, pastebin e poe2db. O programa baixa o
+  código sozinho; se o site pedir uma pausa, a mensagem diz quanto esperar.
+• poe.ninja (página de personagem): esse link não é aceito. Na página do
+  personagem, clique em "Copy PoB code", depois cole o código em Importar build.
 • Mobalytics: se o guia oferecer Build Planner Export, baixe o arquivo
   .build. No overlay, clique em Importar build → Abrir arquivo → Importar.
 • Path of Building 2: exporte o código ou abra o XML da build no overlay.
   Se houver vários conjuntos de equipamentos, escolha o conjunto no seletor.
 • Build própria: use Manual, escreva um afixo por linha no idioma do jogo
   e clique em Salvar metas. Repita para cada classe de item.
+• Gerenciar: o botão Gerenciar, ao lado do seletor de build, lista as
+  builds que você importou ou salvou. Selecione uma e use Renomear ou Apagar
+  (o programa pede confirmação antes de apagar). A build de exemplo que vem
+  com o programa não pode ser alterada.
 
 3. USAR UMA PEÇA DA BUILD COMO ALVO
 
@@ -32,7 +40,13 @@ CRAFT GUIADO — GUIA DE USO
   O painel se atualiza sem precisar mudar de janela ou colar texto.
 • Confira a base de referência e quantos tipos de afixo coincidem. A contagem
   avalia o tipo do modificador; tier e valor do roll ficam fora da comparação.
-• Se o .build trouxer só uma dica, consulte Ver guia e preencha as metas.
+• Isso é upgrade?: com a peça-alvo escolhida e um item copiado, a coluna
+  Meta da build mostra o que o seu item ganha e perde em relação à peça da
+  build (vida, escudo de energia, mana, resistências, força, destreza,
+  inteligência, armadura e evasão vindas de afixos) e quais afixos da build
+  faltam. "+X% a todas as resistências elementais" conta para fogo, gelo e
+  raio. É uma soma simples: não calcula DPS nem bônus em %.
+• Se o .build trouxer só uma dica, consulte Guia da build e preencha as metas.
   Se o alvo for um único, o painel indica que a referência é o próprio item.
 
 4. ACOMPANHAR O CRAFT
@@ -71,8 +85,9 @@ SE ALGO NÃO FUNCIONAR
 • O item não apareceu: copie de novo com a janela do PoE2 em foco e o mouse
   sobre um item identificado no inventário ou no baú. Use a tecla configurada
   para descrições avançadas se você trocou o Alt nas opções do jogo.
-• A build não importou: use o código PoB2 ou arquivo exportado. O link
-  comum da página não é um arquivo de build.
+• A build não importou: use um link aceito (veja a seção 2), o código PoB2
+  ou o arquivo exportado. A página de personagem do poe.ninja não é aceita:
+  use o botão "Copy PoB code" dela.
 • O mercado está indisponível: confira a internet e a liga e reavalie.
 • Erro inesperado: o painel grava os detalhes em
   %LOCALAPPDATA%\Guia do Exilado\guia_do_exilado.log. Envie esse arquivo ao relatar.
@@ -82,8 +97,22 @@ Builds importadas, metas salvas e progresso dos atos ficam em
 %APPDATA%\Guia do Exilado. Na primeira abertura desta versão, os arquivos antigos
 da pasta pessoal (Craft_Guiado_*.json) são copiados para lá automaticamente.
 
+GUIA DA BUILD
+Com a build selecionada, clique em Guia da build no menu esquerdo. O painel
+mostra no topo o nome, a classe, a ascendência e o nível. Logo abaixo,
+cartões com vida, escudo de energia, mana, espírito, resistências (em
+laranja quando abaixo de 75%; caos à parte), armadura, evasão e DPS, como o
+Path of Building calculou ao exportar. Builds importadas antes desta versão
+não têm esses números: importe de novo para vê-los. Se o PoB2 tiver vários
+conjuntos de itens, o nome do conjunto aparece como Etapa.
+Em Equipamentos, cada peça tem o botão Procurar no Trade, que abre o Trade
+oficial com o nome do único ou a base, na liga escolhida. Para os únicos,
+aparece o preço de referência do poe.ninja e um total aproximado. Raros
+dependem dos afixos: confira os anúncios no Trade. Depois vêm as
+habilidades e os textos do guia.
+
 HABILIDADES E SUPORTES
-Com a build importada selecionada, clique em Ver guia. A seção Habilidades
+Com a build importada selecionada, clique em Guia da build. A seção Habilidades
 mostra os conjuntos e grupos exportados. No PoB2, veja também nível e
 qualidade das gemas quando constarem no código. No .build, podem aparecer
 identificadores e intervalos de nível do personagem. Compare com seu setup

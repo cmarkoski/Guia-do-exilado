@@ -1,5 +1,20 @@
 GUIA DO EXILADO · MUDANÇAS
 
+Próxima versão
+• Importar build por link: pobb.in, poe.ninja (PoB), maxroll, pob.codes,
+  pastebin e poe2db. O código é baixado em segundo plano; se o site pedir
+  pausa, o programa avisa quanto tempo esperar. Link de personagem do
+  poe.ninja: use o botão "Copy PoB code" da página.
+• Guia da build virou um painel: nome, classe, ascendência e nível no topo;
+  cartões de vida, ES, mana, espírito, resistências (laranja abaixo de 75%),
+  armadura, evasão e DPS do PoB2; equipamentos, habilidades e guia abaixo.
+• Preço dos únicos da build pelo poe.ninja, com total aproximado, e botão
+  "Procurar no Trade" em cada peça.
+• "Isso é upgrade?": ao comparar o item copiado com a peça da build, mostra
+  o que ganha e o que perde (vida, ES, mana, resistências, atributos,
+  armadura/evasão) e os afixos da build que faltam.
+• Gerenciar builds: renomear e apagar as builds que você importou ou salvou.
+
 1.0.3
 • Atualização automática: ao abrir, o programa confere se há versão nova.
   Se houver, aparece "Atualizar para…" na barra lateral; ele baixa, instala

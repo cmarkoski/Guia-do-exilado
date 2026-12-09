@@ -15,9 +15,12 @@ from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, open_
                       reassert_topmost, show_illustration, show_on_top)
 from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, data_file, resource,
                           setup_logging, write_atomic)
-from ImportarBuild import MAX_BYTES, import_build, mod_signature
+from Comparar import upgrade_report
+from ImportarBuild import MAX_BYTES, build_link, download_build, import_build, mod_signature
 from Itens import ABYSS_OMENS, compare_affixes, matches, normalize, read_item, recommendation, roll_gap, slot_targets
 from Mercado import Market, item_names, listing_summary, read_trade_catalog, stashsage_price, supported_filters, trade_bounds, trade_link, weapon_filters
+from PainelBuild import BuildPanel
+from Perfis import add_imported, delete_profile, rename_profile
 from PlanejarCraft import OPERATIONS, budget_summary, evaluate, metadata
 from Skills import SkillCards
 
@@ -163,6 +166,7 @@ class Overlay:
         self.profile_picker.pack(side="left", fill="x", expand=True)
         self.profile_picker.bind("<<ComboboxSelected>>", self.change_profile)
         ttk.Button(build_row, text="Salvar metas", command=self.save_profile).pack(side="left")
+        ttk.Button(build_row, text="Gerenciar", command=self.open_manage).pack(side="left")
         ttk.Button(build_row, text="Importar build", style="Accent.TButton", command=self.open_import).pack(side="left")
         self.piece_picker = ttk.Combobox(settings, state="readonly")
         self.piece_picker.pack(fill="x", pady=4)
@@ -274,6 +278,20 @@ class Overlay:
             details.extend(f"{key}: {value}" for key, value in metadata(detail).items())
         rows.append((" · ".join(filter(None, details)), "detail"))
         rows.append(("", ""))
+        report = upgrade_report(self.raw, piece) if self.item else None
+        if report:
+            rows.append(("Isso é upgrade?", "title"))
+            if report["gains"]:
+                rows.append(("Ganha: " + ", ".join(report["gains"]), "added"))
+            if report["losses"]:
+                rows.append(("Perde: " + ", ".join(report["losses"]), "removed"))
+            if not report["gains"] and not report["losses"]:
+                rows.append(("Mesmos valores de vida, ES, mana, resistências, atributos e armadura/evasão.", "detail"))
+            if report["missing"]:
+                rows.append(("Afixos da build que faltam no seu item:", "detail"))
+                rows.extend(("• " + affix, "below") for affix in report["missing"])
+            rows.append(("Soma só valores fixos dos afixos; não calcula DPS nem bônus em %.", "detail"))
+            rows.append(("", ""))
         affixes = compare_affixes(mods, piece.get("affixes", []))
         if affixes:
             below = 0
@@ -683,11 +701,14 @@ class Overlay:
     def open_import(self):
         window = tk.Toplevel(self.root)
         window.title("Importar build")
-        window.geometry("580x340")
+        window.geometry("580x380")
         window.transient(self.root)
         panel = ttk.Frame(window, padding=14)
         panel.pack(fill="both", expand=True)
-        ttk.Label(panel, text="Cole o código PoB2 ou abra um arquivo .build / XML.", wraplength=520).pack(anchor="w")
+        ttk.Label(panel, text="Cole o link da build (pobb.in, poe.ninja PoB, maxroll, pob.codes, pastebin "
+                  "ou poe2db), o código PoB2, ou abra um arquivo .build / XML.", wraplength=540).pack(anchor="w")
+        ttk.Label(panel, text="Página de personagem do poe.ninja: use o botão \"Copy PoB code\" e cole o código.",
+                  style="Muted.TLabel", wraplength=540).pack(anchor="w", pady=(2, 0))
         name = ttk.Entry(panel)
         name.pack(fill="x", pady=6)
         name.insert(0, "Build importada")
@@ -713,19 +734,10 @@ class Overlay:
             name.delete(0, "end")
             name.insert(0, Path(filename).stem)
 
-        def accept():
+        def finish(content, title):
             try:
-                builds = import_build(text.get("1.0", "end"), name.get().strip() or "Build importada")
-                updated = dict(self.custom)
-                selected = None
-                for title, profile in builds.items():
-                    candidate, suffix = title, 2
-                    while candidate == MANUAL or candidate in self.built_in or candidate in updated:
-                        candidate = f"{title} ({suffix})"
-                        suffix += 1
-                    updated[candidate] = profile
-                    if selected is None:
-                        selected = candidate
+                builds = import_build(content, title)
+                updated, selected = add_imported(self.custom, builds, self.reserved_names())
                 self.write_profiles(updated)
             except (OSError, ValueError) as error:
                 messagebox.showerror("Importar build", str(error), parent=window)
@@ -734,13 +746,147 @@ class Overlay:
             self.change_profile()
             window.destroy()
 
+        def wait(future, title):
+            if not window.winfo_exists():
+                return
+            if not future.done():
+                self.root.after(200, wait, future, title)
+                return
+            import_button.configure(state="normal")
+            status.configure(text="")
+            try:
+                content = future.result()
+            except ValueError as error:
+                messagebox.showerror("Importar build", str(error), parent=window)
+                return
+            except Exception:
+                log.exception("Falha ao baixar a build do link")
+                messagebox.showerror("Importar build", "Não foi possível baixar a build.", parent=window)
+                return
+            finish(content, title)
+
+        def accept():
+            content = text.get("1.0", "end").strip()
+            title = name.get().strip() or "Build importada"
+            try:
+                url = build_link(content)
+            except ValueError as error:
+                messagebox.showerror("Importar build", str(error), parent=window)
+                return
+            if url is None:
+                finish(content, title)
+                return
+            import_button.configure(state="disabled")
+            status.configure(text="Baixando a build do link…")
+            wait(self.worker.submit(download_build, url), title)
+
         ttk.Button(panel, text="Abrir arquivo", command=read_file).pack(side="left", pady=8)
-        ttk.Button(panel, text="Importar", command=accept).pack(side="right", pady=8)
+        import_button = ttk.Button(panel, text="Importar", style="Accent.TButton", command=accept)
+        import_button.pack(side="right", pady=8)
+        status = ttk.Label(panel, text="", style="Muted.TLabel")
+        status.pack(side="right", padx=8)
+
+    def reserved_names(self):
+        return {MANUAL, *self.built_in}
+
+    def open_manage(self):
+        window = tk.Toplevel(self.root)
+        window.title("Gerenciar builds")
+        window.geometry("470x380")
+        window.transient(self.root)
+        panel = ttk.Frame(window, padding=14)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text="Gerenciar builds", font=("Georgia", 17, "bold")).pack(anchor="w")
+        ttk.Label(panel, text="Builds importadas ou salvas por você. As builds de exemplo que vêm "
+                  "com o programa não podem ser renomeadas nem apagadas.",
+                  style="Muted.TLabel", wraplength=430).pack(anchor="w", pady=(2, 8))
+        buttons = ttk.Frame(panel)
+        buttons.pack(side="bottom", fill="x", pady=(8, 0))
+        listbox = tk.Listbox(panel, bg=PANEL, fg=TEXT, selectbackground=ACCENT, selectforeground=BG,
+                             highlightthickness=1, highlightbackground=EDGE, highlightcolor=ACCENT,
+                             borderwidth=0, activestyle="none", font=("Segoe UI", 10), exportselection=False)
+        listbox.pack(fill="both", expand=True)
+        names = []
+
+        def fill(selected=None):
+            names[:] = list(self.custom)
+            listbox.configure(state="normal")
+            listbox.delete(0, "end")
+            for entry in names:
+                listbox.insert("end", entry)
+            if not names:
+                listbox.insert("end", "Nenhuma build sua ainda. Use Importar build ou Salvar metas.")
+                listbox.configure(state="disabled")
+            elif selected in names:
+                listbox.selection_set(names.index(selected))
+                listbox.see(names.index(selected))
+
+        def chosen():
+            selection = listbox.curselection()
+            if not names or not selection:
+                messagebox.showinfo("Gerenciar builds", "Selecione uma build na lista.", parent=window)
+                return None
+            return names[selection[0]]
+
+        def save(updated):
+            try:
+                self.write_profiles(updated)
+            except OSError:
+                messagebox.showwarning("Gerenciar builds", "Não foi possível gravar as builds.", parent=window)
+                return False
+            return True
+
+        def rename():
+            old = chosen()
+            if old is None:
+                return
+            new = simpledialog.askstring("Renomear build", "Novo nome", initialvalue=old, parent=window)
+            if new is None:
+                return
+            try:
+                updated = rename_profile(self.custom, old, new, self.reserved_names())
+            except ValueError as error:
+                messagebox.showwarning("Renomear build", str(error), parent=window)
+                return
+            new = " ".join(new.split())
+            if new == old or not save(updated):
+                return
+            if self.profile.get() == old:
+                self.profile.set(new)
+                self.change_profile()
+            fill(new)
+
+        def delete():
+            name = chosen()
+            if name is None:
+                return
+            if not messagebox.askyesno("Apagar build", f"Apagar a build “{name}”?\n\nIsso não pode ser desfeito.",
+                                       icon="warning", default="no", parent=window):
+                return
+            try:
+                updated = delete_profile(self.custom, name)
+            except ValueError as error:
+                messagebox.showwarning("Apagar build", str(error), parent=window)
+                return
+            if not save(updated):
+                return
+            if self.profile.get() == name:
+                self.profile.set(MANUAL)
+                self.change_profile()
+            fill()
+
+        ttk.Button(buttons, text="Renomear", command=rename).pack(side="left")
+        ttk.Button(buttons, text="Apagar", command=delete).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Fechar", command=window.destroy).pack(side="right")
+        listbox.bind("<Double-Button-1>", lambda _event: rename())
+        fill(self.profile.get())
 
     def write_profiles(self, profiles):
         write_atomic(CUSTOM_PATH, json.dumps(profiles, ensure_ascii=False, indent=2))
         self.custom = profiles
         self.profile_picker.configure(values=[MANUAL, *self.built_in, *self.custom])
+        if self.page == "Habilidades":
+            self.skill_cards.update_profile(self.profile_picker["values"])
 
     def change_profile(self, _event=None):
         if self.piece_index is not None or self.selected_profile().get("pieces"):
@@ -780,29 +926,11 @@ class Overlay:
     def open_guide(self):
         profile = self.selected_profile()
         guide = profile.get("guide", [])
-        if not guide and not any(profile.get(key) for key in ("slots", "pieces", "skills")):
+        if not guide and not any(profile.get(key) for key in ("slots", "pieces", "skills", "summary")):
             messagebox.showinfo("Guia de build", "Escolha uma build ou salve suas metas por slot.", parent=self.root)
             return
-        window = tk.Toplevel(self.root)
-        window.title(self.profile.get())
-        window.geometry("570x500")
-        window.transient(self.root)
-        book = tk.Text(window, wrap="word", padx=14, pady=12)
-        book.pack(fill="both", expand=True)
-        book.insert("end", "\n\n".join(guide))
-        for skill_set in profile.get("skills", []):
-            book.insert("end", "\n\nHABILIDADES · " + skill_set["name"])
-            for group in skill_set["groups"]:
-                book.insert("end", "\n\n" + group["name"])
-                for gem in group["gems"]:
-                    book.insert("end", "\n  • " + gem)
-        for category, targets in profile.get("slots", {}).items():
-            book.insert("end", "\n\n" + category.replace("|", " / ") + "\n" + " · ".join(targets))
-        for piece in profile.get("pieces", []):
-            book.insert("end", f"\n\n{piece['slot']} · {piece['name']}\n{piece['detail']}")
-        book.configure(state="disabled")
-        if profile.get("source"):
-            ttk.Button(window, text="Abrir referência", command=lambda: webbrowser.open(profile["source"])).pack(pady=6)
+        BuildPanel(self.root, self.profile.get(), profile, self.worker, self.market, self.league,
+                   lambda: list(self.price_league["values"]), self.request_leagues)
 
     def save_profile(self):
         category = self.item[0] if self.item else simpledialog.askstring(

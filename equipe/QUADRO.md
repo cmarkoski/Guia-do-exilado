@@ -12,6 +12,15 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 ## Pendências por agente
 ### programa
 - Atualização para o PoE2 1.0 (Atos 5 e 6) — tarefa agendada para 12/12 prepara rascunho em PR.
+- 2026-12-09 · Lote "builds" na branch `equipe/builds` (aguarda revisa):
+  - Importar por link (pobb.in, poe.ninja/poe2/pob, pastebin, maxroll, pob.codes, poe2db) → `build_link`/`download_build`
+    em `ImportarBuild.py`, baixado no worker, com User-Agent, timeout, MAX_BYTES e pausa por Retry-After em 429.
+    Link de personagem do poe.ninja recusado com orientação ("Copy PoB code").
+  - `parse_pob` grava `summary` (<Build> + <PlayerStat>) e `stage` (title do ItemSet). Perfis antigos abrem sem resumo.
+  - Novos módulos: `Perfis.py` (renomear/apagar/importar sem sobrescrever, cartões, total de preço),
+    `Comparar.py` ("Isso é upgrade?": ganha/perde e afixos que faltam), `PainelBuild.py` (novo "Guia da build").
+  - `Mercado.py`: `Market.unique_prices` e `piece_trade_link`. Botão "Gerenciar" ao lado do seletor de build.
+  - Pendente: validar no Windows (layout do painel, rolagem, downloads reais dos 6 sites, preços na liga atual).
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa
