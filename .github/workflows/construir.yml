@@ -5,6 +5,7 @@ name: Construir
 on:
   push:
     branches: [main]
+    paths-ignore: ["CLAUDE.md", "README.md", ".claude/**", "equipe/**"]
   pull_request:
   workflow_dispatch:
 
