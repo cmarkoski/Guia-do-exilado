@@ -1,44 +1,26 @@
-"""Local, forward-only reader of PoE2 campaign events."""
+"""Local, forward-only reader of PoE2 campaign events.
+
+Os nomes das áreas e os textos de recompensa vêm do Atos.json (campos "zones", título dos
+"steps" e "log"), então um ato novo só precisa ser acrescentado lá.
+"""
+import json
 import os
 from pathlib import Path
 import re
 import unicodedata
 
+from Configuracao import resource
+
 SYSTEM = re.compile(r"\[INFO Client \d+\] : (.+)$")
 SCENE = re.compile(r"\[(?:DEBUG|INFO) Client \d+\] \[SCENE\] Set Source \[([^\]]+)\]")
-AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G[1-4](?:_[\w]+)?)"')
-ACT_AREAS = (
-    "Riverbank|Clearfell|Clearfell Encampment|Mud Burrow|Grelwood|Red Vale|Grim Tangle|Cemetery of the Eternals|Mausoleum of the Praetor|Tomb of the Consort|Hunting Grounds|Freythorn|Ogham Farmlands|Ogham Village|Manor Ramparts|Ogham Manor",
-    "Vastiri Outskirts|Ardura Caravan|Mawdun Quarry|Mawdun Mine|Traitor's Passage|Halani Gates|Keth|Bone Pits|Mastodon Badlands|Buried Shrines|Valley of the Titans|Titan Grotto|Deshar|Spires of Deshar|Dreadnought|Dreadnought Vanguard",
-    "Sandswept Marsh|Jungle Ruins|Ziggurat Encampment|Venom Crypts|Azak Bog|Chimeral Wetlands|Jiquani's Machinarium|Jiquani's Sanctum|Aggorat|Black Chambers|Matlan Waterways",
-    "Kingsmarch|Isle of Kin|Kedge Bay|Journey's End|Abandoned Prison|Eye of Hinekora|Halls of the Dead|Arastas|Ngakanu|Heart of the Tribe|Volcanic Warrens|Whakapanu Island",
-    "Refuge|Scorched Farmlands|Stones of Serle|Blackwood|Holten|Holten Estate|Wolvenhold",
-    "Khari Bazaar|Khari Crossing|Pools of Khatal|Sel Khari Sanctuary|Galai Gates|Qimah|Qimah Reservoir",
-    "Glade|Ashen Forest|Kriar Village|Glacial Tarn|Howling Caves|Kriar Peaks|Etched Ravine|Cuachic Vault",
-)
-
-# Exact reward text is paired with the zone so identical bonuses in another act
-# cannot mark the wrong step. Town turn-ins with ambiguous text stay manual.
-REWARDS = {
-    ("Clearfell", "+10% to Cold Resistance"): (0, 0),
-    ("Hunting Grounds", "2 Passive Skill Points"): (0, 1),
-    ("Freythorn", "+30 to Spirit"): (0, 2),
-    ("Ogham Manor", "+20 to maximum Life"): (0, 5),
-    ("Keth", "2 Passive Skill Points"): (1, 1),
-    ("Spires of Deshar", "+10% to Lightning Resistance"): (1, 4),
-    ("Jungle Ruins", "2 Passive Skill Points"): (2, 0),
-    ("Azak Bog", "+30 to Spirit"): (2, 2),
-    ("Jiquani's Machinarium", "+10% to Fire Resistance"): (2, 3),
-    ("Aggorat", "2 Passive Skill Points"): (2, 5),
-    ("Isle of Kin", "+10% to Lightning Resistance"): (3, 0),
-    ("Journey's End", "2 Passive Skill Points"): (3, 1),
-    ("Eye of Hinekora", "5% increased maximum Mana"): (3, 3),
-    ("Halls of the Dead", "2 Passive Skill Points"): (3, 4),
-    ("Wolvenhold", "2 Passive Skill Points"): (4, 0),
-    ("Khari Crossing", "2 Passive Skill Points"): (5, 0),
-    ("Khari Crossing", "5% increased maximum Life"): (5, 1),
-    ("Kriar Village", "+40 to Spirit"): (6, 0),
-}
+# Só o texto em inglês: o formato da mensagem no cliente em português não foi confirmado.
+# O nome não aceita espaço nem ":" para que uma fala no chat não se passe pelo aviso do jogo.
+LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) is now level (\d+)")
+AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G\d+)(?:_\w+)?"')
+# Prefixo interno da área gerada → nome do ato no Atos.json. G1–G4 vêm da campanha atual;
+# G5 e G6 são a suposição para os Atos 5 e 6 da 1.0 — conferir no Client.txt da 1.0.
+# Prefixo desconhecido não gera evento (os interlúdios usam outros códigos).
+ACT_CODES = {"G1": "Ato 1", "G2": "Ato 2", "G3": "Ato 3", "G4": "Ato 4", "G5": "Ato 5", "G6": "Ato 6"}
 
 
 def normalized(text):
@@ -48,8 +30,42 @@ def normalized(text):
     return re.sub(r"^the ", "", " ".join(text.strip(" .+").split()))
 
 
-ACT_BY_NAME = {normalized(zone): act for act, zones in enumerate(ACT_AREAS) for zone in zones.split("|")}
-REWARD_BY_TEXT = {(normalized(zone), normalized(text)): step for (zone, text), step in REWARDS.items()}
+def step_text(step):
+    """Texto de uma etapa do guia: string simples ou objeto {"text", "reward", "log"}."""
+    return step.get("text", "") if isinstance(step, dict) else str(step)
+
+
+def step_zones(step):
+    """Áreas do título da etapa ("Kedge Bay / Journey's End · ...")."""
+    title = step_text(step).partition(" · ")[0]
+    return [normalized(label) for label in title.split(" / ") if label.strip()]
+
+
+def guide_indexes(guide):
+    """(área → nome do ato, (área, texto do log) → (nome do ato, posição da etapa)).
+
+    As áreas vêm de "zones" e, como reserva para atos sem "zones", do título das etapas.
+    """
+    act_by_name, rewards = {}, {}
+    for act in guide.get("acts", []):
+        for zone in act.get("zones", []):
+            act_by_name.setdefault(normalized(zone["name"]), act["name"])
+        for index, step in enumerate(act.get("steps", [])):
+            for zone in step_zones(step):
+                act_by_name.setdefault(zone, act["name"])
+                if isinstance(step, dict) and step.get("log"):
+                    rewards[(zone, normalized(step["log"]))] = (act["name"], index)
+    return act_by_name, rewards
+
+
+def _default_guide():
+    try:
+        return json.loads(resource("Atos.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"acts": []}
+
+
+ACT_BY_NAME, REWARD_BY_TEXT = guide_indexes(_default_guide())
 
 
 def automatic_log():
@@ -87,46 +103,106 @@ def automatic_log():
 
 
 class CampaignLog:
-    def __init__(self, path):
+    """Lê o Client.txt e devolve eventos.
+
+    Eventos: ("zone", área, nome do ato ou None, dono), ("visit", área, dono), ("act", nome do ato),
+    ("reward", personagem, (nome do ato, posição da etapa)) e ("level", personagem, nível).
+    "visit" só sai com dono confirmado desde o último login: pela linha "Character name is …"
+    ou por um aviso de nível com o mesmo nome do personagem escolhido na janela (expected).
+    Áreas sem dono esperam a confirmação e são descartadas no próximo login (ou na volta a uma
+    cena sem nome, como "(null)"): na dúvida, deixa de marcar em vez de marcar no personagem errado.
+    """
+    act_by_name = ACT_BY_NAME
+    reward_by_text = REWARD_BY_TEXT
+
+    def __init__(self, path, guide=None, processed=None, expected=""):
+        if guide is not None:
+            self.act_by_name, self.reward_by_text = guide_indexes(guide)
         self.path = Path(path)
+        self.expected = expected
         self.zone = ""
         self.character = ""
+        self.waiting = []
+        self.released = []
+        self.backlog = []
         with self.path.open("rb") as source:
             state = os.fstat(source.fileno())
             self.identity = state.st_dev, state.st_ino
+            skip = 0
+            if processed and list(processed.get("identity") or ()) == list(self.identity):
+                saved = processed.get("offset")
+                if isinstance(saved, int) and 0 <= saved <= state.st_size:
+                    skip = saved
             self.offset = max(0, state.st_size - 128_000)
             source.seek(self.offset)
             if self.offset:
                 source.readline()
             data = source.read(128_000)
             complete = data.rfind(b"\n") + 1
-            self.offset = source.tell() - len(data) + complete
-        for line in data[:complete].decode("utf-8", "replace").splitlines():
-            self.parse(line)
+            position = source.tell() - len(data)
+            self.offset = position + complete
+        for raw in data[:complete].split(b"\n")[:-1]:
+            line_start, position = position, position + len(raw) + 1
+            events = self.parse_all(raw.decode("utf-8", "replace").rstrip("\r"))
+            if line_start >= skip:
+                self.backlog.extend(events)
+
+    def processed(self):
+        """Posição já lida, para salvar e não reaplicar o mesmo trecho na próxima abertura."""
+        return {"identity": list(self.identity), "offset": self.offset}
+
+    def forget_character(self):
+        self.character = ""
+        self.waiting = []
+
+    def confirm(self, name):
+        self.character = name
+        self.released.extend(("visit", zone, name) for zone in self.waiting)
+        self.waiting = []
+
+    def entered(self, zone):
+        self.zone = zone
+        if self.character:
+            self.released.append(("visit", zone, self.character))
+        else:
+            self.waiting.append(zone)
+        return "zone", zone, self.act_by_name.get(normalized(zone)), self.character
+
+    def parse_all(self, line):
+        event = self.parse(line)
+        events = ([event] if event else []) + self.released
+        self.released = []
+        return events
 
     def parse(self, line):
         if scene := SCENE.search(line):
-            self.zone = scene[1]
-            if self.zone.startswith("("):
-                self.character = ""
+            if scene[1].startswith("("):
+                self.zone = scene[1]
+                self.forget_character()
                 return None
-            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone))
+            return self.entered(scene[1])
         if area := AREA.search(line):
             self.zone = ""
-            return "act", int(area[1][1]) - 1
+            act = ACT_CODES.get(area[1])
+            return ("act", act) if act else None
         if re.search(r"\[INFO Client \d+\] login:", line):
-            self.character = self.zone = ""
+            self.zone = ""
+            self.forget_character()
             return None
         if not (system := SYSTEM.search(line)):
             return None
         msg = system[1]
         if match := re.fullmatch(r"Character name is (.+?) in league .+", msg, re.I):
-            self.character = match[1]
+            self.confirm(match[1])
         elif match := re.fullmatch(r"(?:You have entered|Você entrou em) (.+?)\.?$", msg, re.I):
-            self.zone = match[1]
-            return "zone", self.zone, ACT_BY_NAME.get(normalized(self.zone))
+            return self.entered(match[1])
+        elif match := LEVEL.fullmatch(msg):
+            name = match[1]
+            if not self.character and self.expected and name.casefold() == self.expected.strip().casefold():
+                self.confirm(name)
+            return "level", name, int(match[3])
         elif match := re.fullmatch(r"(?:(.+?) has received |You have received )(.+)", msg, re.I):
-            reward = REWARD_BY_TEXT.get((normalized(self.zone), normalized(match[2])))
+            reward = self.reward_by_text.get((normalized(self.zone), normalized(match[2])))
             recipient = match[1] or self.character
             if reward and recipient:
                 return "reward", recipient, reward
@@ -140,12 +216,12 @@ class CampaignLog:
             if identity != self.identity or state.st_size < self.offset:
                 self.identity = identity
                 self.offset = 0
-                self.zone = self.character = ""
+                self.zone = ""
+                self.forget_character()
             source.seek(self.offset)
             data = source.read(256_000)
             complete = data.rfind(b"\n") + 1
             self.offset += complete
         for line in data[:complete].decode("utf-8", "replace").splitlines():
-            if event := self.parse(line):
-                events.append(event)
+            events.extend(self.parse_all(line))
         return events

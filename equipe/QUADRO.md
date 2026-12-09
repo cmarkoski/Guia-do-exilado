@@ -4,7 +4,7 @@ Leia antes de começar. Ao terminar, escreva na sua seção (data, o que fez, o 
 Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com uma linha.
 
 ## Em andamento
-- (vazio)
+- `equipe/atos` · acompanhamento de progresso da campanha (programa → aguarda revisa).
 
 ## Decisões em aberto (o Markoski decide)
 - Migrar a interface de Tkinter para Qt (PySide6)? Ganha transparência real e visual moderno; custa reescrever as telas.
@@ -23,6 +23,16 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   - 2026-12-09 · Correções da revisão concluídas: pausa por 429 e cache de falha no mercado, faixas/variantes do PoB2
     no "Isso é upgrade?", slot diferente, resumo só no conjunto ativo, links e redirecionamentos mais restritos.
   - Pendente: validar no Windows (layout do painel, rolagem, downloads reais dos 6 sites, preços na liga atual).
+- 2026-12-09 · Branch `equipe/atos`: progresso da campanha. `zones` no Atos.json (Atos 1–4 e interlúdios,
+  formato no CLAUDE.md), áreas visitadas e nível por personagem (`app/Progresso.py`), evento de nível no log
+  (só inglês), tela "O que falta" (barra por ato, recompensas atrasadas em destaque, resumo dos bônus
+  permanentes) e modo compacto com objetivo + próxima área. 31 testes ok. Falta: validar no Windows/jogo;
+  texto em português do aviso de nível; marcar `optional` foi decisão minha (Mud Burrow, Freythorn,
+  Venom Crypts, Azak Bog, Wolvenhold) — conferir. Para a 1.0: preencher `zones` dos Atos 5 e 6.
+- 2026-12-09 · `equipe/atos`, correções da revisão: áreas só com personagem confirmado, progresso compatível com a
+  1.0.3, steps com `reward`/`log`, índices do Atos.json. Falta validar no Client.txt real (login, "(null)", G5/G6).
+- 2026-12-09 · As duas frentes unidas e publicadas como **1.0.4** (o Markoski aprovou). A 1.1.0 fica para a tarefa
+  de sábado (Atos 5 e 6), que agora parte da `main`. `app/teste_telas.py` abre as telas no Windows do GitHub e gera prints.
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa
