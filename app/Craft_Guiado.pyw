@@ -1105,7 +1105,7 @@ class Overlay:
                     parsed = read_item(raw)
                     if parsed:
                         self.capture(parsed, raw)
-                        if self.root.state() == "iconic":
+                        if self.root.state() in ("iconic", "withdrawn"):
                             show_on_top(self.root)
                 self.sequence = sequence
         finally:

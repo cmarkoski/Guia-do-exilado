@@ -260,8 +260,8 @@ class Campaign:
             self.mini = tk.Toplevel(self.root)
             self.mini.title("Guia do Exilado · Rota")
             place = saved_position(self.compact_at, desktop_area(self.mini), 350, 175)
-            # À esquerda e abaixo dos efeitos: longe do minimapa, dos frascos e das habilidades.
-            x, y = place or (24, int(self.mini.winfo_screenheight() * 0.3))
+            # À direita, abaixo do minimapa, e sem cobrir o painel principal (que abre à esquerda).
+            x, y = place or (max(0, self.mini.winfo_screenwidth() - 374), int(self.mini.winfo_screenheight() * 0.42))
             self.mini.geometry(f"350x175+{x}+{y}")
             self.mini.bind("<Configure>", self.compact_moved)
             self.mini.configure(bg=BG)
@@ -508,7 +508,7 @@ class Campaign:
         return True
 
     def render(self):
-        scrolled = self.route_text.yview()[0] if self.route_text else None
+        scrolled = self.route_text.index("@0,0") if self.route_text else None
         self.route_text = None
         for frame in (self.sidebar, self.card):
             for child in frame.winfo_children():
@@ -610,10 +610,17 @@ class Campaign:
         # A rota abre na área atual (ou na próxima); as visitadas ficam acima, na rolagem.
         # Marcar um item não mexe na rolagem.
         shown = (a, current)
+        start = here if here is not None else following
         if shown == self.route_shown and scrolled is not None:
-            path.yview_moveto(scrolled)
-        elif (start := here if here is not None else following) is not None:
-            path.yview(f"area{start}")
+            top = scrolled
+        else:
+            top = f"area{start}" if start is not None else "1.0"
+        path.yview(top)
+
+        def settle(_event):  # só depois de receber a largura real as linhas quebram no lugar certo
+            path.unbind("<Configure>")
+            path.after_idle(lambda: path.winfo_exists() and path.yview(top))
+        path.bind("<Configure>", settle)
         self.route_text, self.route_shown = path, shown
 
         checklist = tk.Frame(sections, bg=BG, padx=11, pady=9)

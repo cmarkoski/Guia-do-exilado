@@ -195,6 +195,12 @@ def main():
     area = Campanha.desktop_area(campaign.mini)
     assert Campanha.saved_position(saved, area, 350, 175) == (200, 260)
     assert Campanha.saved_position([99999, 0], area, 350, 175) is None
+    overlay.game_in_focus = lambda: True  # o programa só lê a cópia com o jogo em foco
+    root.clipboard_clear()
+    root.clipboard_append(BOTAS.replace("Doom Track", "Grim Track"))
+    wait(root, 1.5)
+    assert root.state() == "normal", "copiar um item com o compacto aberto devia mostrar o painel"
+    assert campaign.mini.winfo_viewable(), "o compacto devia continuar aberto"
     campaign.restore_full()
     wait(root)
     assert root.state() == "normal" and campaign.window.state() == "normal"
