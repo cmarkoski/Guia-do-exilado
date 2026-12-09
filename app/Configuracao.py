@@ -8,7 +8,7 @@ from pathlib import Path
 
 APP_NAME = "Guia do Exilado"
 DISPLAY_NAME = "Guia do Exilado"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 THIRD_PARTY_NOTICE = "Este produto não é afiliado nem endossado pela Grinding Gear Games."
 
 

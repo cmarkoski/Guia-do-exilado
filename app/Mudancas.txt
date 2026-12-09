@@ -1,5 +1,15 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.3
+• Atualização automática: ao abrir, o programa confere se há versão nova.
+  Se houver, aparece "Atualizar para…" na barra lateral; ele baixa, instala
+  e abre de novo sozinho, mantendo builds e progresso.
+• Barra de título escura nas cores do programa (Windows 11).
+• Ilustrações ocupam toda a largura do painel.
+• Telas renomeadas: Check Price → Preço, Skills → Habilidades.
+• Modo compacto levemente transparente e com botão menor para abrir o guia.
+• O cartão do item explica o que aparece ali antes da primeira cópia.
+
 1.0.2
 • Corrigido: o overlay sumia atrás do jogo. Enquanto o PoE2 está em foco, o
   painel, o guia de atos e o modo compacto voltam para cima a cada segundo,

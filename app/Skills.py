@@ -40,7 +40,7 @@ class SkillCards:
     def __init__(self, parent, profile_choice, names, profile_reader, changed):
         self.profile_reader = profile_reader
         self.picker = ttk.Combobox(parent, textvariable=profile_choice, values=names, state="readonly")
-        ttk.Label(parent, text="Skills", font=("Georgia", 22, "bold")).pack(anchor="w")
+        ttk.Label(parent, text="Habilidades", font=("Georgia", 22, "bold")).pack(anchor="w")
         self.picker.pack(fill="x", pady=(10, 8))
         self.picker.bind("<<ComboboxSelected>>", changed)
         self.set_picker = ttk.Combobox(parent, state="readonly")

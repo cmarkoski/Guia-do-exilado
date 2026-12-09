@@ -104,15 +104,15 @@ para navegar pelas paradas ou selecione uma recompensa na lista do ato.
 Clique em Marcar como coletada depois de resgatá-la. Ao informar o mesmo
 personagem, o guia abre na primeira recompensa pendente.
 
-CHECK PRICE
-Abra Check Price no menu esquerdo. Use Ctrl + Alt + C no jogo para capturar
+PREÇO
+Abra Preço no menu esquerdo. Use Ctrl + Alt + C no jogo para capturar
 um item. A tela de preço usa o último item copiado sem somar tentativas de
 craft enquanto estiver aberta. Únicos e moedas com cobertura recebem uma
 referência do poe.ninja. Para raros, compare a base e os afixos no Trade
 oficial. Preencha Liga para abrir o Trade com a liga e a base identificada.
 
-SKILLS
-Abra Skills no menu esquerdo. Selecione a build e o conjunto de habilidades.
+HABILIDADES
+Abra Habilidades no menu esquerdo. Selecione a build e o conjunto de habilidades.
 Cada cartão mostra as habilidades do grupo e seus suportes vinculados.
 Nível e qualidade aparecem quando incluídos na exportação. O formato .build
 pode trazer somente o intervalo de nível do personagem.
@@ -144,7 +144,7 @@ para comparar as opções. Quando houver cotação no poe.ninja, o painel
 principal mostra o custo indicativo dos componentes abissais sugeridos.
 
 COMPARÁVEIS NO TRADE
-O Check Price permite selecionar afixos explícitos reconhecidos e editar
+A tela Preço permite selecionar afixos explícitos reconhecidos e editar
 o mínimo de cada um. O Trade abre com a combinação escolhida. Para usar
 todos os filtros do próprio jogo, Shift + Alt + clique em um item seu.
 Cole os preços de anúncios comparáveis, na mesma moeda, separados por
@@ -159,7 +159,7 @@ comparáveis no Trade. Os resultados dos raros abrem no Trade oficial.
 Os afixos reconhecidos já ficam marcados; o botão de pesquisar informa
 quantos filtros entraram. Ver apenas a base é uma pesquisa separada.
 
-Para armas, Check Price usa os valores copiados de dano e ataques por
+Para armas, a tela Preço usa os valores copiados de dano e ataques por
 segundo para calcular DPS total, físico e elemental. A chance de crítico
 vem da ficha da arma. O cálculo usa a qualidade atual. Afixos específicos
 só viram filtros quando o texto pode ser associado ao catálogo do Trade.
@@ -167,7 +167,7 @@ só viram filtros quando o texto pode ser associado ao catálogo do Trade.
 TELA CRAFT
 Copie o item para ver o nome, a base e a próxima ação logo no topo. Use
 Configurar metas para editar a build, o alvo, o abissal e a liga. Ver preço
-abre o Check Price com o mesmo item da sessão de craft.
+abre a tela Preço com o mesmo item da sessão de craft.
 
 Na comparação de craft, a coluna Seu item mantém os afixos e mudanças da
 peça capturada. Meta da build mostra a base e os valores da peça importada.
@@ -188,16 +188,16 @@ reconhecido no log combina área, bônus e personagem. A leitura é local,
 acompanha eventos novos e funciona com o Guia de atos aberto. Recompensas
 antigas, mensagens não reconhecidas e registros sem personagem ficam manuais.
 
-No Check Price, escolha a liga na lista. O overlay seleciona a primeira
+Na tela Preço, escolha a liga na lista. O overlay seleciona a primeira
 liga ativa informada pelo poe.ninja por padrão. Se a lista ao vivo estiver
 indisponível, use Standard ou Hardcore, ou clique em Atualizar.
 
 Em Guia de atos, use Voltar ao painel ou Esc para voltar à tela anterior.
-Os atalhos acima da campanha também abrem Craft, Check Price e Skills.
+Os atalhos acima da campanha também abrem Craft, Preço e Habilidades.
 O acompanhamento do arquivo continua em segundo plano até fechar o app.
 
 COTAÇÃO DE RAROS NO PAINEL
-Em Check Price, copie um raro, selecione a liga e use Consultar raro no
+Na tela Preço, copie um raro, selecione a liga e use Consultar raro no
 painel. A consulta usa o StashSage e envia o texto copiado do item e a liga.
 Cole a chave da API quando solicitado. Ela fica na memória até fechar
 o programa. Também é possível fornecê-la em STASHSAGE_API_KEY.

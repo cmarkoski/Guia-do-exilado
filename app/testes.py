@@ -2,6 +2,7 @@
 import unittest
 import xml.etree.ElementTree as ET
 
+from Atualizacao import ASSET, parse_version
 from ImportarBuild import import_build, mod_signature, pob_skills
 from Itens import compare_affixes, normalize, read_item, recommendation, roll_gap
 from LogCampanha import CampaignLog
@@ -113,6 +114,16 @@ class Planejamento(unittest.TestCase):
 
     def test_orcamento_acima_do_teto(self):
         self.assertIn("ultrapassa", budget_summary("8", "3", "", "10", "Exalted"))
+
+
+class Atualizacao(unittest.TestCase):
+    def test_compara_versoes(self):
+        self.assertGreater(parse_version("v1.0.10"), parse_version("1.0.9"))
+        self.assertIsNone(parse_version("beta"))
+
+    def test_reconhece_so_o_instalador(self):
+        self.assertTrue(ASSET.fullmatch("GuiaDoExilado-Setup-1.2.3.exe"))
+        self.assertIsNone(ASSET.fullmatch("GuiaDoExilado-Setup-1.2.3.exe.zip"))
 
 
 class LogDoJogo(unittest.TestCase):

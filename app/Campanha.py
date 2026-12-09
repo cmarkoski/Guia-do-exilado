@@ -70,13 +70,43 @@ def show_on_top(window):
 
 
 def show_illustration(parent, filename):
+    """Faixa ilustrada de ponta a ponta: a arte larga fica centralizada e cortada nas laterais."""
+    wide = filename.replace(".png", "_larga.png")
     try:
-        artwork = tk.PhotoImage(master=parent, file=str(resource(filename)))
+        artwork = tk.PhotoImage(master=parent, file=str(resource(wide)))
     except tk.TclError:
-        return
-    banner = tk.Label(parent, image=artwork, bg=PANEL, borderwidth=0, highlightthickness=0)
+        try:
+            artwork = tk.PhotoImage(master=parent, file=str(resource(filename)))
+        except tk.TclError:
+            return
+    banner = tk.Canvas(parent, height=artwork.height(), width=1, bg=PANEL, borderwidth=0, highlightthickness=0)
+    picture = banner.create_image(0, 0, image=artwork, anchor="n")
     banner.artwork = artwork
+    banner.bind("<Configure>", lambda event: banner.coords(picture, event.width // 2, 0))
     banner.pack(fill="x", pady=(0, 8))
+
+
+def dark_titlebar(window):
+    """Barra de título escura nas cores do programa (Windows 11; no 10, só o modo escuro)."""
+    if sys.platform != "win32":
+        return
+    try:
+        window.update_idletasks()
+        dwm = ctypes.windll.dwmapi
+        user32 = ctypes.windll.user32
+        user32.GetAncestor.restype = ctypes.c_void_p
+        user32.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        handle = ctypes.c_void_p(user32.GetAncestor(ctypes.c_void_p(window.winfo_id()), GA_ROOT))
+
+        def colorref(hex_color):
+            red, green, blue = (int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+            return ctypes.c_uint(red | green << 8 | blue << 16)
+
+        for attribute, value in ((20, ctypes.c_int(1)), (19, ctypes.c_int(1)),  # modo escuro
+                                 (35, colorref(PANEL)), (36, colorref(ACCENT)), (34, colorref(EDGE))):
+            dwm.DwmSetWindowAttribute(handle, attribute, ctypes.byref(value), ctypes.sizeof(value))
+    except (AttributeError, OSError, tk.TclError):
+        pass
 
 
 def step_key(version, act, index):
@@ -187,7 +217,10 @@ class Campaign:
             row.pack(fill="x")
             self.mini_zone = tk.Label(row, bg=PANEL, fg=ACCENT, font=("Segoe UI", 10, "bold"))
             self.mini_zone.pack(side="left")
-            self.button(row, "Abrir guia", self.restore_full).pack(side="right")
+            full = self.button(row, "⤢", self.restore_full)
+            full.configure(padx=7, pady=1, font=("Segoe UI", 11))
+            full.pack(side="right")
+            self.mini.attributes("-alpha", 0.92)
             self.mini_task = tk.Label(self.mini, bg=BG, fg=TEXT, justify="left", anchor="w", wraplength=319)
             self.mini_task.pack(fill="both", expand=True, padx=10, pady=5)
         self.window.withdraw()

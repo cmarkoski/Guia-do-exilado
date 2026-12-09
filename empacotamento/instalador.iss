@@ -2,7 +2,7 @@
 ; Não pede administrador: instala só para o usuário atual.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.2"
+  #define AppVersion "1.0.3"
 #endif
 
 [Setup]
@@ -52,5 +52,13 @@ Name: "{autodesktop}\Guia do Exilado"; Filename: "{app}\GuiaDoExilado.exe"; Task
 
 [Run]
 Filename: "{app}\GuiaDoExilado.exe"; Description: "Abrir o Guia do Exilado agora"; Flags: nowait postinstall skipifsilent
+; Atualização feita pelo próprio programa (instalação silenciosa com /ATUALIZAR=1): reabre sozinho.
+Filename: "{app}\GuiaDoExilado.exe"; Flags: nowait runasoriginaluser; Check: IsUpdate
 
 ; Builds salvas e progresso dos atos ficam em %APPDATA%\Guia do Exilado e são mantidos ao desinstalar.
+
+[Code]
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:ATUALIZAR|0}') = '1';
+end;

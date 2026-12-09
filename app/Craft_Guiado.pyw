@@ -10,8 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, open_campaign, pin_on_top, reassert_topmost,
-                      show_illustration, show_on_top)
+from Atualizacao import can_update, download, latest_release, start_installer
+from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, open_campaign, pin_on_top,
+                      reassert_topmost, show_illustration, show_on_top)
 from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, data_file, resource,
                           setup_logging, write_atomic)
 from ImportarBuild import MAX_BYTES, import_build, mod_signature
@@ -91,6 +92,8 @@ class Overlay:
         root.minsize(640, 600)
         pin_on_top(root)
         self.ticks = 0
+        root.bind_class("Toplevel", "<Map>", lambda event: dark_titlebar(event.widget), add="+")
+        root.after(50, lambda: dark_titlebar(root))
         root.configure(bg=BG)
         apply_theme(root)
         shell = ttk.Frame(root)
@@ -108,8 +111,8 @@ class Overlay:
         ttk.Label(sidebar, text="GUIA DO EXILADO", style="Nav.TLabel").pack(anchor="w", padx=8, pady=(0, 16))
         self.navigation = (
             ("Craft", lambda: self.show_page("Craft")),
-            ("Check Price", lambda: self.show_page("Check Price")),
-            ("Skills", lambda: self.show_page("Skills")),
+            ("Preço", lambda: self.show_page("Preço")),
+            ("Habilidades", lambda: self.show_page("Habilidades")),
             ("Guia de atos", self.show_campaign),
             ("Guia da build", self.open_guide),
             ("Como usar", self.open_help),
@@ -120,7 +123,12 @@ class Overlay:
             self.page_buttons[name] = button
         footer = ttk.Frame(sidebar, style="Card.TFrame")
         footer.pack(side="bottom", fill="x", padx=8)
-        ttk.Label(footer, text=f"Versão {VERSION}", style="Card.TLabel", foreground=MUTED).pack(anchor="w")
+        self.update_button = ttk.Button(footer, style="Accent.TButton", command=self.install_update)
+        self.update_info = None
+        self.update_future = None
+        self.update_progress = 0.0
+        self.version_label = ttk.Label(footer, text=f"Versão {VERSION}", style="Card.TLabel", foreground=MUTED)
+        self.version_label.pack(anchor="w")
         ttk.Label(footer, text=THIRD_PARTY_NOTICE, style="Card.TLabel", foreground=MUTED,
                   wraplength=120, font=("Segoe UI", 8)).pack(anchor="w", pady=(2, 0))
         header = ttk.Frame(panel)
@@ -215,6 +223,8 @@ class Overlay:
         self.price_future = None
         self.rare_future = None
         self.stashsage_key = os.getenv("STASHSAGE_API_KEY", "").strip()
+        if can_update():
+            self.update_future = self.worker.submit(latest_release)
         self.catalog_future = None
         self.league_future = None
         self.leagues_loaded = False
@@ -296,7 +306,7 @@ class Overlay:
     def show_page(self, name):
         if self.page == name:
             return
-        pages = {"Craft": self.craft_page, "Check Price": self.price_page, "Skills": self.skills_page}
+        pages = {"Craft": self.craft_page, "Preço": self.price_page, "Habilidades": self.skills_page}
         for page in pages.values():
             page.pack_forget()
         page = pages[name]
@@ -304,10 +314,10 @@ class Overlay:
         self.page = name
         for label in pages:
             self.page_buttons[label].configure(style="Selected.Nav.TButton" if label == name else "Nav.TButton")
-        if name == "Check Price":
+        if name == "Preço":
             self.request_leagues()
             self.refresh_price()
-        elif name == "Skills":
+        elif name == "Habilidades":
             self.skill_cards.update_profile(self.profile_picker["values"])
 
     def toggle_craft_settings(self):
@@ -325,7 +335,7 @@ class Overlay:
     def show_craft_price(self):
         if self.item:
             self.last_capture = self.raw, self.item
-        self.show_page("Check Price")
+        self.show_page("Preço")
 
     def change_skills_profile(self, event):
         self.change_profile(event)
@@ -333,7 +343,7 @@ class Overlay:
 
     def setup_price(self):
         panel = self.price_page
-        ttk.Label(panel, text="Check Price", font=("Georgia", 22, "bold")).pack(anchor="w")
+        ttk.Label(panel, text="Preço", font=("Georgia", 22, "bold")).pack(anchor="w")
         ttk.Label(panel, text="Ctrl + Alt + C sobre o item no jogo", style="Muted.TLabel").pack(anchor="w", pady=(2, 9))
         item_card = ttk.Frame(panel, padding=10, style="Card.TFrame")
         item_card.pack(fill="x")
@@ -461,7 +471,7 @@ class Overlay:
         self.league_status.configure(text="" if names else "Lista ao vivo indisponível · tente Atualizar.")
         if self.league.get() not in choices:
             self.league.set(choices[0])
-            if self.page == "Check Price":
+            if self.page == "Preço":
                 self.refresh_price()
 
     def compare_listings(self):
@@ -531,14 +541,14 @@ class Overlay:
             return
         league = self.league.get().strip()
         if not league:
-            messagebox.showinfo("Check Price", "Selecione uma liga na lista antes de pesquisar.", parent=self.root)
+            messagebox.showinfo("Preço", "Selecione uma liga na lista antes de pesquisar.", parent=self.root)
             self.price_league.focus_set()
             return
         try:
             filters = [(identifier, trade_bounds(minimum.get(), maximum.get()))
                        for identifier, selected, minimum, maximum in self.filter_rows if selected.get() and not base_only]
         except ValueError as error:
-            messagebox.showwarning("Check Price", f"Confira os valores de Mín. e Máx. {error}", parent=self.root)
+            messagebox.showwarning("Preço", f"Confira os valores de Mín. e Máx. {error}", parent=self.root)
             return
         if not base_only and not filters:
             return
@@ -845,6 +855,43 @@ class Overlay:
         self.attempts = 0
         self.render()
 
+    def poll_update(self):
+        if self.update_info and self.update_future and not self.update_future.done():
+            self.update_button.configure(text=f"Baixando… {self.update_progress:.0%}")
+        if self.update_future is None or not self.update_future.done():
+            return
+        future, self.update_future = self.update_future, None
+        try:
+            result = future.result()
+        except Exception:
+            log.warning("Não foi possível verificar ou baixar a atualização", exc_info=True)
+            if self.update_info:
+                self.update_button.configure(text="Falhou · tentar de novo", state="normal")
+            return
+        if not self.update_info:
+            if result:
+                self.update_info = result
+                self.update_button.configure(text=f"Atualizar para {result[0]}")
+                self.update_button.pack(fill="x", pady=(0, 8), before=self.version_label)
+            return
+        start_installer(result)
+        self.close()
+
+    def install_update(self):
+        if not self.update_info or self.update_future:
+            return
+        version, url, size = self.update_info
+        if not messagebox.askyesno(DISPLAY_NAME, f"Baixar e instalar a versão {version}?\n\n"
+                                   "O programa fecha, atualiza e abre de novo sozinho. "
+                                   "Suas builds e o progresso dos atos são mantidos.", parent=self.root):
+            return
+        self.update_button.configure(state="disabled", text="Baixando…")
+
+        def progress(fraction):
+            self.update_progress = fraction
+
+        self.update_future = self.worker.submit(download, url, size, progress)
+
     def game_in_focus(self):
         title = ctypes.create_unicode_buffer(256)
         self.user32.GetWindowTextW(self.user32.GetForegroundWindow(), title, len(title))
@@ -855,6 +902,7 @@ class Overlay:
             self.ticks += 1
             if self.ticks % 6 == 0 and self.game_in_focus():  # ~1 vez por segundo
                 reassert_topmost()
+            self.poll_update()
             self.poll_rare_price()
             if self.league_future and self.league_future.done():
                 try:
@@ -871,13 +919,13 @@ class Overlay:
                     log.exception("Falha ao ler o catálogo do Trade")
                     self.trade_catalog = {}
                 self.catalog_future = None
-                if self.last_capture and self.page == "Check Price":
+                if self.last_capture and self.page == "Preço":
                     self.populate_price_filters(*self.last_capture, preserve=True)
             if self.price_future and self.price_future.done():
                 try:
                     quote = self.price_future.result()
                 except Exception:
-                    log.exception("Falha no Check Price")
+                    log.exception("Falha na consulta de preço")
                     quote = "Mercado indisponível. Confira a liga e a conexão."
                 self.price_status.configure(text=quote)
                 self.price_future = None
@@ -909,7 +957,7 @@ class Overlay:
     def capture(self, item, raw):
         self.last_capture = raw, item
         if self.page != "Craft":
-            if self.page == "Check Price":
+            if self.page == "Preço":
                 self.refresh_price()
             return
         if item[1] in {"currency", "moeda"}:
@@ -934,7 +982,7 @@ class Overlay:
         if not self.item:
             self.action.configure(text="Copie um item para começar.")
             self.item_title.configure(text="Aguardando item")
-            self.status.configure(text="")
+            self.status.configure(text="Nenhum item copiado ainda. Os afixos aparecem aqui assim que você copiar.")
             self.market_label.configure(text="")
             if self.future:
                 self.future.cancel()
