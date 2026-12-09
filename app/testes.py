@@ -1,18 +1,21 @@
 """Testes rápidos das funções sem interface. Rode com: python testes.py"""
 import base64
 import io
+import json
 import unittest
 import xml.etree.ElementTree as ET
 import zlib
 from urllib.error import HTTPError
 
 from Atualizacao import ASSET, parse_version
-from Comparar import line_stats, upgrade_report
+from Comparar import line_stats, piece_lines, upgrade_report
+import ImportarBuild
 from ImportarBuild import build_link, download_build, import_build, mod_signature, pob_skills
-from Perfis import add_imported, delete_profile, headline, price_total, rename_profile, summary_cards
+from Perfis import (add_imported, delete_profile, headline, price_total, rename_profile, summary_cards,
+                    summary_note)
 from Itens import compare_affixes, normalize, read_item, recommendation, roll_gap
 from LogCampanha import CampaignLog
-from Mercado import listing_summary, trade_bounds, weapon_filters
+from Mercado import Market, listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
 
 BOTAS = """Item Class: Boots
@@ -176,6 +179,13 @@ def codigo(xml):
 
 
 class Resposta(io.BytesIO):
+    def __init__(self, corpo, url="https://pobb.in/pob/teste"):
+        super().__init__(corpo)
+        self.url = url
+
+    def geturl(self):
+        return self.url
+
     def __enter__(self):
         return self
 
@@ -184,6 +194,9 @@ class Resposta(io.BytesIO):
 
 
 class LinksDeBuild(unittest.TestCase):
+    def tearDown(self):
+        ImportarBuild._retry_until.clear()
+
     def test_converte_cada_site(self):
         casos = {
             "https://pobb.in/AbC-12_x": "https://pobb.in/pob/AbC-12_x",
@@ -197,6 +210,27 @@ class LinksDeBuild(unittest.TestCase):
         }
         for link, esperado in casos.items():
             self.assertEqual(build_link(link), esperado, link)
+
+    def test_id_so_ascii_e_sem_palavras_de_caminho(self):
+        for link in ("https://pobb.in/çãoé", "https://pobb.in/raw", "https://pobb.in/u", "https://pobb.in/pob",
+                     "https://pastebin.com/raw", "https://poe2db.tw/pob/raw", "https://pobb.in/u/conta"):
+            with self.assertRaises(ValueError, msg=link):
+                build_link(link)
+
+    def test_redirecionamento_para_outro_site(self):
+        abrir = lambda pedido, timeout: Resposta(b"abc", url="https://exemplo.com/pob")
+        with self.assertRaisesRegex(ValueError, "redirecionou"):
+            download_build("https://pobb.in/pob/x1", opener=abrir)
+        abrir = lambda pedido, timeout: Resposta(b"abc", url="http://pobb.in/pob/x1")
+        with self.assertRaisesRegex(ValueError, "redirecionou"):
+            download_build("https://pobb.in/pob/x1", opener=abrir)
+
+    def test_pagina_html_no_lugar_do_codigo(self):
+        abrir = lambda pedido, timeout: Resposta(b"<!doctype html><html><body>login</body></html>")
+        with self.assertRaisesRegex(ValueError, "página"):
+            download_build("https://pobb.in/pob/x2", opener=abrir)
+        xml = b'<?xml version="1.0"?>\n<PathOfBuilding2></PathOfBuilding2>'
+        self.assertIn("PathOfBuilding2", download_build("https://pobb.in/pob/x3", opener=lambda p, timeout: Resposta(xml)))
 
     def test_codigo_colado_nao_e_link(self):
         self.assertIsNone(build_link(codigo("<PathOfBuilding2/>")))
@@ -262,6 +296,19 @@ class ResumoDaBuild(unittest.TestCase):
         self.assertEqual(perfil["stage"], "Lv 1-30")
         self.assertEqual(headline(perfil), "Ranger · Deadeye · Nível 92 · Etapa: Lv 1-30")
 
+    def test_resumo_so_no_conjunto_ativo(self):
+        xml = BUILD_XML.replace('<Items activeItemSet="1">', '<Items activeItemSet="2">').replace(
+            '<ItemSet id="1" title="Lv 1-30"><Slot name="Boots" itemId="1"/></ItemSet>',
+            '<ItemSet id="1" title="Lv 1-30"><Slot name="Boots" itemId="1"/></ItemSet>'
+            '<ItemSet id="2" title="Endgame"><Slot name="Boots" itemId="1"/></ItemSet>')
+        perfis = import_build(xml, "B")
+        endgame = next(perfil for perfil in perfis.values() if perfil["stage"] == "Endgame")
+        inicio = next(perfil for perfil in perfis.values() if perfil["stage"] == "Lv 1-30")
+        self.assertEqual(endgame["summary"]["from_stage"], "Endgame")
+        self.assertIn("Endgame", summary_note(endgame))
+        self.assertNotIn("summary", inicio)
+        self.assertIn("conjunto ativo", summary_note(inicio))
+
     def test_sem_playerstat_continua_importando(self):
         xml = BUILD_XML.split("<Build", 1)[0] + BUILD_XML.split("</Build>", 1)[1]
         perfil = import_build(xml, "Sem resumo")["Sem resumo"]
@@ -311,6 +358,23 @@ class IssoEUpgrade(unittest.TestCase):
         relatorio = upgrade_report(copia, PECA)
         self.assertEqual((relatorio["gains"], relatorio["losses"], relatorio["missing"]), ([], [], []))
 
+    def test_unico_com_faixas_nao_da_falso_upgrade(self):
+        unico = {"slot": "Ring 1", "name": "Anel Teste", "base": "Gold Ring", "rarity": "unique", "affixes": [],
+                 "detail": "Rarity: UNIQUE\nAnel Teste\nGold Ring\nSelected Variant: 2\nImplicits: 0\n"
+                           "+(10-20) to maximum Life\n+(30-40)% to Fire Resistance\n"
+                           "{variant:1}+(5-8)% to Cold Resistance\n{variant:2,3}{range:1}+(5-8) to Strength"}
+        self.assertEqual(piece_lines(unico), ["+15 to maximum Life", "+35% to Fire Resistance", "{variant:2,3}{range:1}+8 to Strength"])
+        copia = ("Item Class: Rings\nRarity: Unique\nAnel Teste\nGold Ring\n--------\n"
+                 "+15(10-20) to maximum Life\n+35(30-40)% to Fire Resistance\n+8(5-8) to Strength\n")
+        relatorio = upgrade_report(copia, unico)
+        self.assertEqual((relatorio["gains"], relatorio["losses"]), ([], []))
+
+    def test_slot_diferente(self):
+        relatorio = upgrade_report(BOTAS, dict(PECA, slot="Ring 1"))
+        self.assertFalse(relatorio["slot_ok"])
+        self.assertEqual(relatorio["category"], "Boots")
+        self.assertTrue(upgrade_report(BOTAS, PECA)["slot_ok"])
+
     def test_dica_do_build_planner_nao_compara(self):
         self.assertIsNone(upgrade_report(BOTAS, {"slot": "Boots", "name": "x", "detail": "Procure vida", "affixes": []}))
 
@@ -318,7 +382,8 @@ class IssoEUpgrade(unittest.TestCase):
 class GerenciarBuilds(unittest.TestCase):
     def test_renomeia_mantendo_ordem(self):
         perfis = {"A": {"n": 1}, "B": {"n": 2}, "C": {"n": 3}}
-        self.assertEqual(list(rename_profile(perfis, "B", "  Nova   build ", {"Manual"})), ["A", "Nova build", "C"])
+        atualizados, nome = rename_profile(perfis, "B", "  Nova   build ", {"Manual"})
+        self.assertEqual((list(atualizados), nome), (["A", "Nova build", "C"], "Nova build"))
 
     def test_nao_renomeia_embutida_nem_repete_nome(self):
         perfis = {"A": {}, "B": {}}
@@ -342,6 +407,49 @@ class GerenciarBuilds(unittest.TestCase):
         self.assertEqual(price_total([(3.0, "Exalted"), (None, "Exalted"), (2.5, "Exalted")]), (5.5, "Exalted", 2))
         self.assertIsNone(price_total([(1.0, "Exalted"), (1.0, "Divine")]))
         self.assertIsNone(price_total([]))
+
+
+class MercadoComPausa(unittest.TestCase):
+    def test_429_em_unique_prices_nao_repete_a_chamada(self):
+        chamadas = []
+
+        def limitado(pedido, timeout):
+            chamadas.append(pedido.full_url)
+            raise HTTPError(pedido.full_url, 429, "Too Many Requests", {"Retry-After": "120"}, None)
+
+        mercado = Market(opener=limitado, clock=lambda: 50.0)
+        pecas = [{"slot": "Ring 1", "name": "A", "rarity": "unique"}, {"slot": "Belt", "name": "B", "rarity": "unique"}]
+        with self.assertRaisesRegex(ValueError, "120 s"):
+            mercado.unique_prices(pecas, "Standard")
+        with self.assertRaisesRegex(ValueError, "pausa"):
+            mercado.unique_prices(pecas, "Standard")
+        self.assertEqual(len(chamadas), 1)
+
+    def test_so_a_tabela_do_slot_e_falha_em_cache(self):
+        urls = []
+        respostas = {
+            "leagues": [{"id": "std", "name": "Standard"}],
+            "type=Currency": {"core": {"primary": "exalted", "items": [{"id": "exalted", "name": "Exalted Orb"}]},
+                              "lines": []},
+            "type=UniqueAccessories": {"lines": [{"name": "A", "primaryValue": 3}]},
+        }
+
+        def abrir(pedido, timeout):
+            urls.append(pedido.full_url)
+            chave = next((chave for chave in respostas if pedido.full_url.endswith(chave)), None)
+            if chave is None:
+                raise OSError("sem rede")
+            return Resposta(json.dumps(respostas[chave]).encode())
+
+        mercado = Market(opener=abrir, clock=lambda: 10.0)
+        precos = mercado.unique_prices([{"slot": "Ring 1", "name": "A", "rarity": "unique"}], "Standard")
+        self.assertEqual(precos, {"A": (3, "Exalted Orb")})
+        self.assertFalse(any("UniqueWeapons" in url or "UniqueArmours" in url for url in urls))
+        antes = len(urls)
+        for _ in range(2):
+            with self.assertRaises(ValueError):
+                mercado.unique_prices([{"slot": "Helmet", "name": "C", "rarity": "unique"}], "Standard")
+        self.assertEqual(len(urls), antes + 1)
 
 
 if __name__ == "__main__":

@@ -16,16 +16,20 @@ MAX_BYTES = 8 * 1024 * 1024
 TIMEOUT = 12
 
 # Links de build -> URL do código bruto. Tabela de src/Modules/BuildSiteTools.lua do
-# Path of Building PoE2 (licença MIT). O identificador só aceita letras, números, - e _.
+# Path of Building PoE2 (licença MIT). O identificador só aceita letras ASCII, números, - e _
+# ({id} abaixo) e não pode ser uma palavra de caminho como "raw".
 BUILD_SITES = (
-    ("pobb.in", r"/(?:pob/)?([\w-]+)/?", "https://pobb.in/pob/{}"),
-    ("poe.ninja", r"/poe2/pob/(?:raw/)?([\w-]+)/?", "https://poe.ninja/poe2/pob/raw/{}"),
-    ("pastebin.com", r"/(?:raw/)?([\w-]+)/?", "https://pastebin.com/raw/{}"),
-    ("maxroll.gg", r"/poe2/(?:api/)?pob/([\w-]+)/?", "https://maxroll.gg/poe2/api/pob/{}"),
-    ("pob.codes", r"/b/([\w-]+)/?", "https://api.pob.codes/{}/raw"),
-    ("api.pob.codes", r"/([\w-]+)/raw/?", "https://api.pob.codes/{}/raw"),
-    ("poe2db.tw", r"/pob/([\w-]+)(?:/raw)?/?", "https://poe2db.tw/pob/{}/raw"),
+    ("pobb.in", r"/(?:pob/)?({id})/?", "https://pobb.in/pob/{}"),
+    ("poe.ninja", r"/poe2/pob/(?:raw/)?({id})/?", "https://poe.ninja/poe2/pob/raw/{}"),
+    ("pastebin.com", r"/(?:raw/)?({id})/?", "https://pastebin.com/raw/{}"),
+    ("maxroll.gg", r"/poe2/(?:api/)?pob/({id})/?", "https://maxroll.gg/poe2/api/pob/{}"),
+    ("pob.codes", r"/b/({id})/?", "https://api.pob.codes/{}/raw"),
+    ("api.pob.codes", r"/({id})/raw/?", "https://api.pob.codes/{}/raw"),
+    ("poe2db.tw", r"/pob/({id})(?:/raw)?/?", "https://poe2db.tw/pob/{}/raw"),
 )
+BUILD_ID = r"[A-Za-z0-9_-]+"
+RESERVED_IDS = {"raw", "u", "pob", "api", "b"}
+BUILD_HOSTS = {urlsplit(template).hostname for _, _, template in BUILD_SITES}
 SITE_NAMES = "pobb.in, poe.ninja (PoB), pastebin, maxroll, pob.codes ou poe2db"
 _retry_until = {}
 
@@ -79,7 +83,8 @@ def build_link(text):
         raise ValueError("Link de personagem do poe.ninja não é suportado. Na página do personagem, "
                          "clique em \"Copy PoB code\" e cole o código aqui.")
     for site, pattern, template in BUILD_SITES:
-        if host == site and (match := re.fullmatch(pattern, path)):
+        if host == site and (match := re.fullmatch(pattern.replace("{id}", BUILD_ID), path)) \
+                and match[1].casefold() not in RESERVED_IDS:
             return template.format(match[1])
     raise ValueError(f"Link não reconhecido. Use um link de {SITE_NAMES}, o código PoB exportado "
                      "ou o arquivo .build.")
@@ -101,6 +106,9 @@ def download_build(url, opener=urlopen, clock=time.monotonic):
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, */*"})
     try:
         with opener(request, timeout=TIMEOUT) as response:
+            final = urlsplit(response.geturl() or url)
+            if final.scheme != "https" or (final.hostname or "").lower().removeprefix("www.") not in BUILD_HOSTS:
+                raise ValueError("O link redirecionou para outro site. Abra-o no navegador e copie o código PoB.")
             data = response.read(MAX_BYTES + 1)
     except HTTPError as error:
         if error.code == 429:
@@ -119,6 +127,9 @@ def download_build(url, opener=urlopen, clock=time.monotonic):
     text = data.decode("utf-8-sig", errors="replace").strip()
     if not text:
         raise ValueError("O link não devolveu nenhum código de build.")
+    if text.startswith("<") and "<PathOfBuilding2" not in text[:4096]:
+        raise ValueError("O site devolveu uma página, não um código de build. Abra o link no navegador "
+                         "e use Copy/Export.")
     return text
 
 
@@ -287,7 +298,10 @@ def parse_pob(text, name):
         if pieces:
             key = name if len(sets) == 1 else f"{name} · {title} ({number})"
             profile = {"slots": {}, "pieces": pieces, "skills": skills,
-                       "guide": ["Equipamentos importados do PoB2."], **extra}
+                       "guide": ["Equipamentos importados do PoB2."]}
+            if summary and number == 1:
+                # O PoB2 só calcula os atributos do conjunto ativo na exportação (o primeiro após ordenar).
+                profile["summary"] = dict(summary, from_stage=title) if len(sets) > 1 else summary
             if entry.get("title"):
                 profile["stage"] = entry.get("title")
             result[key] = profile

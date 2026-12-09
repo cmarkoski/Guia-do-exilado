@@ -27,7 +27,10 @@ def add_imported(custom, builds, reserved):
 
 
 def rename_profile(custom, old, new, reserved):
-    """Renomeia uma build do usuário mantendo a ordem. As embutidas (reserved) ficam intocadas."""
+    """Renomeia uma build do usuário mantendo a ordem; devolve (perfis, nome novo normalizado).
+
+    As builds embutidas (reserved) ficam intocadas.
+    """
     new = " ".join((new or "").split())
     if old not in custom:
         raise ValueError("Só dá para renomear builds importadas ou salvas por você.")
@@ -37,7 +40,7 @@ def rename_profile(custom, old, new, reserved):
         raise ValueError("Use um nome com até 120 caracteres.")
     if new != old and (new in custom or new in reserved):
         raise ValueError("Já existe uma build com esse nome.")
-    return {new if name == old else name: profile for name, profile in custom.items()}
+    return {new if name == old else name: profile for name, profile in custom.items()}, new
 
 
 def delete_profile(custom, name):
@@ -63,6 +66,17 @@ def headline(profile):
     if profile.get("stage"):
         parts.append(f"Etapa: {profile['stage']}")
     return " · ".join(filter(None, parts))
+
+
+def summary_note(profile):
+    """Aviso sobre de qual conjunto de itens vêm os números do resumo."""
+    summary = profile.get("summary") or {}
+    if summary.get("from_stage"):
+        return f"Calculado pelo PoB2 para o conjunto {summary['from_stage']}."
+    if not summary.get("stats") and profile.get("stage"):
+        return ("O PoB2 calcula vida, resistências e DPS só para o conjunto ativo na exportação; "
+                "veja o resumo no conjunto ativo ou exporte com este conjunto ativo.")
+    return ""
 
 
 def summary_cards(summary):

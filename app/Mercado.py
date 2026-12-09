@@ -3,12 +3,14 @@ import json
 import re
 import unicodedata
 from statistics import median
+import threading
 import time
-from urllib.error import HTTPError
-from urllib.parse import quote, urlencode
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from Configuracao import USER_AGENT
+from ImportarBuild import retry_seconds
 
 BASE = "https://poe.ninja/poe2/api/economy/"
 UNIQUE_TYPES = (
@@ -64,19 +66,51 @@ def stashsage_price(raw, league, api_key):
 
 
 class Market:
-    def __init__(self):
+    CACHE_SECONDS = 600
+    FAILURE_SECONDS = 60
+
+    def __init__(self, opener=urlopen, clock=time.monotonic):
         self.cache = {}
+        self.retry_until = {}
+        self.lock = threading.Lock()  # o worker tem 3 threads
+        self.opener = opener
+        self.clock = clock
 
     def get(self, path, **params):
         url = BASE + path + ("?" + urlencode(params) if params else "")
-        cached = self.cache.get(url)
-        if cached and time.monotonic() - cached[0] < 600:
-            return cached[1]
+        host = urlsplit(url).hostname
+        with self.lock:
+            now = self.clock()
+            waiting = self.retry_until.get(host, 0) - now
+            if waiting > 0:
+                raise ValueError(f"O poe.ninja pediu uma pausa nas consultas. Tente em {int(waiting) + 1} s.")
+            cached = self.cache.get(url)
+            if cached:
+                stamp, data, failure = cached
+                if failure is None and now - stamp < self.CACHE_SECONDS:
+                    return data
+                if failure is not None and now - stamp < self.FAILURE_SECONDS:
+                    raise ValueError(failure)
         request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-        with urlopen(request, timeout=6) as response:
-            data = json.load(response)
-        self.cache[url] = time.monotonic(), data
-        return data
+        try:
+            with self.opener(request, timeout=6) as response:
+                data = json.load(response)
+        except HTTPError as error:
+            if error.code == 429:
+                seconds = retry_seconds(error.headers.get("Retry-After") if error.headers else None)
+                with self.lock:
+                    self.retry_until[host] = self.clock() + seconds
+                raise ValueError(f"O poe.ninja pediu uma pausa nas consultas. Tente em {seconds} s.") from error
+            failure = f"poe.ninja respondeu com erro {error.code}. Tente mais tarde."
+        except (URLError, OSError, ValueError):
+            failure = "poe.ninja indisponível. Confira a conexão e a liga."
+        else:
+            with self.lock:
+                self.cache[url] = self.clock(), data, None
+            return data
+        with self.lock:
+            self.cache[url] = self.clock(), None, failure
+        raise ValueError(failure)
 
 
     def league_names(self):
@@ -184,7 +218,7 @@ class Market:
             if piece.get("rarity") != "unique" or not name or name in result:
                 continue
             value = None
-            for category in unique_categories(piece.get("slot", "")):
+            for category in price_categories(piece.get("slot", "")):
                 overview = self.get("stash/current/item/overview", league=league["id"], type=category)
                 prices = [row["primaryValue"] for row in overview["lines"]
                           if row.get("name", "").casefold() == name.casefold()
@@ -426,6 +460,17 @@ def unique_name(raw):
             name = lines[index + 1].strip()
             return name if name.strip("-") else ""
     return ""
+
+
+def price_categories(slot):
+    """Tabelas do poe.ninja para o preço de uma peça da build: só a do slot.
+
+    A segunda arma pode ser arma, escudo/foco (UniqueArmours) ou aljava (UniqueAccessories).
+    """
+    preferred = unique_categories(slot)[0]
+    if re.search(r"weapon\s*2|off\s*-?hand", slot, re.IGNORECASE):
+        return tuple(dict.fromkeys((preferred, "UniqueWeapons", "UniqueArmours", "UniqueAccessories")))
+    return (preferred,)
 
 
 def unique_categories(category):

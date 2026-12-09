@@ -6,7 +6,7 @@ from tkinter import messagebox, ttk
 
 from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT
 from Mercado import piece_trade_link
-from Perfis import headline, price_total, summary_cards
+from Perfis import headline, price_total, summary_cards, summary_note
 
 log = logging.getLogger("overlay")
 WARN = "#f1bb75"
@@ -23,6 +23,8 @@ class BuildPanel:
         self.league_choices = league_choices
         self.price_labels = {}
         self.future = None
+        self.future_league = None
+        self.wrapped = []
         request_leagues()
         window = self.window = tk.Toplevel(root)
         window.title(name)
@@ -37,7 +39,7 @@ class BuildPanel:
         self.canvas.pack(side="left", fill="both", expand=True)
         self.body = tk.Frame(self.canvas, bg=BG, padx=16, pady=14)
         body_window = self.canvas.create_window(0, 0, window=self.body, anchor="nw")
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(body_window, width=e.width))
+        self.canvas.bind("<Configure>", lambda e: self.resize(body_window, e.width))
         self.body.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.header(name)
         self.cards()
@@ -55,30 +57,42 @@ class BuildPanel:
         if note:
             self.muted(self.body, note).pack(fill="x", pady=(0, 4))
 
-    @staticmethod
-    def muted(parent, text, background=BG):
-        return tk.Label(parent, text=text, bg=background, fg=MUTED, font=("Segoe UI", 9),
-                        justify="left", anchor="w", wraplength=560)
+    def wrap(self, label, inset=0):
+        """Registra um rótulo para acompanhar a largura da janela (inset = espaço ao lado)."""
+        self.wrapped.append((label, inset))
+        return label
+
+    def resize(self, body_window, width):
+        self.canvas.itemconfigure(body_window, width=width)
+        for label, inset in self.wrapped:
+            label.configure(wraplength=max(180, width - 60 - inset))
+
+    def muted(self, parent, text, background=BG, inset=0):
+        return self.wrap(tk.Label(parent, text=text, bg=background, fg=MUTED, font=("Segoe UI", 9),
+                                  justify="left", anchor="w", wraplength=560), inset)
 
     @staticmethod
     def card(parent):
         return tk.Frame(parent, bg=PANEL, highlightbackground=EDGE, highlightthickness=1, padx=11, pady=8)
 
     def header(self, name):
-        tk.Label(self.body, text=name, bg=BG, fg=TEXT, font=("Georgia", 19, "bold"), justify="left",
-                 anchor="w", wraplength=560).pack(fill="x")
+        self.wrap(tk.Label(self.body, text=name, bg=BG, fg=TEXT, font=("Georgia", 19, "bold"), justify="left",
+                           anchor="w", wraplength=560)).pack(fill="x")
         line = headline(self.profile)
         if line:
-            tk.Label(self.body, text=line, bg=BG, fg=ACCENT, font=("Segoe UI", 11, "bold"),
-                     anchor="w", justify="left", wraplength=560).pack(fill="x", pady=(2, 0))
+            self.wrap(tk.Label(self.body, text=line, bg=BG, fg=ACCENT, font=("Segoe UI", 11, "bold"),
+                               anchor="w", justify="left", wraplength=560)).pack(fill="x", pady=(2, 0))
         if self.profile.get("source"):
             ttk.Button(self.body, text="Abrir referência",
                        command=lambda: webbrowser.open(self.profile["source"])).pack(anchor="w", pady=(8, 0))
 
     def cards(self):
         cards = summary_cards(self.profile.get("summary"))
+        note = summary_note(self.profile)
+        if note:
+            self.muted(self.body, note).pack(fill="x", pady=(10, 0))
         if not cards:
-            if self.profile.get("pieces") or self.profile.get("skills"):
+            if not note and (self.profile.get("pieces") or self.profile.get("skills")):
                 self.muted(self.body, "Sem resumo de atributos. Reimporte a build pelo código ou link do PoB2 "
                                       "para ver vida, resistências e DPS.").pack(fill="x", pady=(12, 0))
             return
@@ -98,7 +112,8 @@ class BuildPanel:
                 tk.Label(row, text=value, bg=PANEL, fg=WARN if warn else TEXT,
                          font=("Segoe UI", 11, "bold")).pack(side="right")
             if title == "Resistências" and any(warn for _, _, warn in rows):
-                self.muted(box, "Em laranja: abaixo de 75%.", PANEL).pack(fill="x", pady=(4, 0))
+                tk.Label(box, text="Em laranja: abaixo de 75%.", bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
+                         anchor="w").pack(fill="x", pady=(4, 0))
 
     def equipment(self):
         pieces = self.profile.get("pieces") or []
@@ -115,8 +130,8 @@ class BuildPanel:
         picker.pack(side="left", padx=6)
         picker.bind("<<ComboboxSelected>>", lambda _event: self.load_prices())
         ttk.Button(bar, text="Atualizar preços", command=self.load_prices).pack(side="left")
-        self.total = tk.Label(self.body, text="", bg=BG, fg=TEXT, font=("Segoe UI", 10, "bold"),
-                              anchor="w", justify="left", wraplength=560)
+        self.total = self.wrap(tk.Label(self.body, text="", bg=BG, fg=TEXT, font=("Segoe UI", 10, "bold"),
+                                        anchor="w", justify="left", wraplength=560))
         self.total.pack(fill="x", pady=(0, 6))
         for piece in pieces:
             box = self.card(self.body)
@@ -130,13 +145,15 @@ class BuildPanel:
             rarity = RARITY.get(piece.get("rarity"), "")
             tk.Label(left, text=" · ".join(filter(None, (piece.get("slot"), rarity))), bg=PANEL, fg=MUTED,
                      font=("Segoe UI", 9), anchor="w").pack(fill="x")
-            tk.Label(left, text=piece.get("name", ""), bg=PANEL, fg=WARN if piece.get("rarity") == "unique" else TEXT,
-                     font=("Segoe UI", 11, "bold"), anchor="w", justify="left", wraplength=360).pack(fill="x")
+            self.wrap(tk.Label(left, text=piece.get("name", ""), bg=PANEL,
+                               fg=WARN if piece.get("rarity") == "unique" else TEXT,
+                               font=("Segoe UI", 11, "bold"), anchor="w", justify="left", wraplength=360),
+                      200).pack(fill="x")
             if piece.get("base") and piece.get("base") != piece.get("name"):
                 tk.Label(left, text=piece["base"], bg=PANEL, fg=TEXT, font=("Segoe UI", 10),
                          anchor="w").pack(fill="x")
             for affix in (piece.get("affixes") or [])[:6]:
-                self.muted(left, "• " + affix, PANEL).pack(fill="x")
+                self.muted(left, "• " + affix, PANEL, 200).pack(fill="x")
             if piece.get("rarity") == "unique":
                 price = tk.Label(right, text="", bg=PANEL, fg=ACCENT, font=("Segoe UI", 10, "bold"))
                 price.pack(anchor="e", pady=(6, 0))
@@ -152,7 +169,7 @@ class BuildPanel:
             box.pack(fill="x", pady=3)
             tk.Label(box, text=category.replace("|", " / "), bg=PANEL, fg=TEXT,
                      font=("Segoe UI", 10, "bold"), anchor="w").pack(fill="x")
-            self.muted(box, " · ".join(targets), PANEL).pack(fill="x")
+            self.muted(box, " · ".join(targets), PANEL, 24).pack(fill="x")
 
     def skills(self):
         for skill_set in self.profile.get("skills") or []:
@@ -161,12 +178,12 @@ class BuildPanel:
                 box = self.card(self.body)
                 box.pack(fill="x", pady=3)
                 actives = [gem["name"] for gem in group.get("active", [])] or [group["name"]]
-                tk.Label(box, text=" + ".join(actives), bg=PANEL, fg=TEXT, font=("Segoe UI", 11, "bold"),
-                         anchor="w", justify="left", wraplength=540).pack(fill="x")
+                self.wrap(tk.Label(box, text=" + ".join(actives), bg=PANEL, fg=TEXT, font=("Segoe UI", 11, "bold"),
+                                   anchor="w", justify="left", wraplength=540), 24).pack(fill="x")
                 supports = [gem["name"] for gem in group.get("supports", [])] if "active" in group \
                     else group.get("gems", [])[1:]
                 if supports:
-                    self.muted(box, "Suportes: " + ", ".join(supports), PANEL).pack(fill="x")
+                    self.muted(box, "Suportes: " + ", ".join(supports), PANEL, 24).pack(fill="x")
 
     def guide_texts(self):
         guide = self.profile.get("guide") or []
@@ -174,8 +191,8 @@ class BuildPanel:
             return
         self.section("Guia")
         for paragraph in guide:
-            tk.Label(self.body, text=paragraph, bg=BG, fg=TEXT, font=("Segoe UI", 10), justify="left",
-                     anchor="w", wraplength=560).pack(fill="x", pady=(0, 6))
+            self.wrap(tk.Label(self.body, text=paragraph, bg=BG, fg=TEXT, font=("Segoe UI", 10), justify="left",
+                               anchor="w", wraplength=560)).pack(fill="x", pady=(0, 6))
 
     def bind_scroll(self, widget):
         widget.bind("<MouseWheel>", self.scroll)
@@ -183,7 +200,9 @@ class BuildPanel:
             self.bind_scroll(child)
 
     def scroll(self, event):
-        self.canvas.yview_scroll(-int(event.delta / 120), "units")
+        # Touchpads mandam deltas menores que 120: rola pelo menos uma linha no sentido do gesto.
+        steps = -int(event.delta / 120) or (-1 if event.delta > 0 else 1 if event.delta < 0 else 0)
+        self.canvas.yview_scroll(steps, "units")
         return "break"
 
     # ---- preço e Trade ---------------------------------------------------------------
@@ -209,6 +228,7 @@ class BuildPanel:
             return
         self.set_prices("consultando…")
         self.total.configure(text="Consultando poe.ninja…")
+        self.future_league = league
         self.future = self.worker.submit(self.market.unique_prices, self.profile.get("pieces") or [], league)
         self.root.after(250, self.poll_prices)
 
@@ -219,6 +239,9 @@ class BuildPanel:
             self.root.after(250, self.poll_prices)
             return
         future, self.future = self.future, None
+        if self.future_league != self.league.get().strip():
+            self.load_prices()  # a liga mudou durante a consulta: o resultado é de outra liga
+            return
         try:
             prices = future.result()
         except ValueError as error:

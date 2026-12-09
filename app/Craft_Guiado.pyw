@@ -279,7 +279,12 @@ class Overlay:
         rows.append((" · ".join(filter(None, details)), "detail"))
         rows.append(("", ""))
         report = upgrade_report(self.raw, piece) if self.item else None
-        if report:
+        if report and not report["slot_ok"]:
+            rows.append(("Isso é upgrade?", "title"))
+            rows.append((f"Slot diferente: o item copiado é {report['category'] or 'de outro tipo'} e a peça-alvo "
+                         f"é {piece.get('slot', '')}. Escolha a peça certa em Configurar metas.", "below"))
+            rows.append(("", ""))
+        elif report:
             rows.append(("Isso é upgrade?", "title"))
             if report["gains"]:
                 rows.append(("Ganha: " + ", ".join(report["gains"]), "added"))
@@ -844,11 +849,10 @@ class Overlay:
             if new is None:
                 return
             try:
-                updated = rename_profile(self.custom, old, new, self.reserved_names())
+                updated, new = rename_profile(self.custom, old, new, self.reserved_names())
             except ValueError as error:
                 messagebox.showwarning("Renomear build", str(error), parent=window)
                 return
-            new = " ".join(new.split())
             if new == old or not save(updated):
                 return
             if self.profile.get() == old:
@@ -1052,6 +1056,8 @@ class Overlay:
             if self.price_future and self.price_future.done():
                 try:
                     quote = self.price_future.result()
+                except ValueError as error:
+                    quote = str(error)
                 except Exception:
                     log.exception("Falha na consulta de preço")
                     quote = "Mercado indisponível. Confira a liga e a conexão."
@@ -1060,6 +1066,9 @@ class Overlay:
             if self.future and self.future.done():
                 try:
                     market_text = self.future.result()
+                except ValueError as error:
+                    market_text = str(error)
+                    self.market_key = None
                 except Exception:
                     log.exception("Falha na cotação do craft")
                     market_text = "Mercado indisponível. Confira a liga e a conexão."
