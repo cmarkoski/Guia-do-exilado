@@ -36,6 +36,6 @@ Gerar o programa: dê dois cliques em `construir.bat`.
 1. Mude `VERSION` em `app/Configuracao.py`, `AppVersion` em `empacotamento/instalador.iss`
    e os números de `empacotamento/versao.txt`.
 2. Registre em `app/Mudancas.txt`.
-3. No GitHub: `git tag v1.0.1 && git push --tags`. O instalador aparece em Releases.
+3. Envie para `main`. O GitHub gera o instalador e publica a release `v` + VERSION.
 
 Antes de publicar, troque `CONTACT` em `app/Configuracao.py` pelo seu e-mail.

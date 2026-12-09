@@ -1,11 +1,10 @@
 # Gera o .exe e o instalador numa máquina Windows do GitHub a cada push.
-# Ao criar uma tag v1.0.0, publica o instalador como Release.
+# Envios para main também publicam o instalador em Releases.
 name: Construir
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -43,8 +42,24 @@ jobs:
           name: GuiaDoExilado-Setup
           path: dist/GuiaDoExilado-Setup-*.exe
 
+      - name: Versão
+        id: versao
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path app/Configuracao.py -Pattern '^VERSION = "(.+)"').Matches[0].Groups[1].Value
+          "numero=$v" >> $env:GITHUB_OUTPUT
+
+      # Cada envio para main publica (ou atualiza) a release da versão em app/Configuracao.py.
       - name: Publicar release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.versao.outputs.numero }}
+          target_commitish: ${{ github.sha }}
+          name: Guia do Exilado ${{ steps.versao.outputs.numero }}
+          body: |
+            Baixe **GuiaDoExilado-Setup-${{ steps.versao.outputs.numero }}.exe** abaixo e execute. Não precisa de Python.
+            Novidades: veja app/Mudancas.txt.
+
+            Este produto não é afiliado nem endossado pela Grinding Gear Games.
           files: dist/GuiaDoExilado-Setup-*.exe
