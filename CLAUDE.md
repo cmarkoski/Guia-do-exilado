@@ -38,4 +38,7 @@ Seis agentes em `.claude/agents/`, coordenados pelo Claude principal da conversa
    `revisa` → volta ao `programa` se houver bloqueio → `testa` → `design` (prints) →
    `jogador` (usa como jogador e aponta atritos; o que for grave volta ao `programa`/`design`) →
    coordenador abre o pull request e só junta na `main` quando o Markoski aprovar.
-4. Discordância entre agentes vai para a seção "Decisões em aberto" do quadro; quem decide é o Markoski.
+4. **Modo econômico:** só o `programa` usa o modelo mais forte; os demais usam Sonnet. `revisa` e `testa`
+   trabalham numa rodada só (o revisa também roda os testes). `jogador` só em mudanças grandes de tela.
+   Delegar com instruções curtas e apontar os arquivos exatos, para o agente não ler o projeto inteiro.
+5. Discordância entre agentes vai para a seção "Decisões em aberto" do quadro; quem decide é o Markoski.
