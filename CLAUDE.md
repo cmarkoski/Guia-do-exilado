@@ -48,7 +48,7 @@ vira `Progresso_atos.corrompido-<data>.json`. `Log_do_jogo.json` guarda em `proc
 Áreas só são marcadas com o personagem confirmado desde o login (`CampaignLog`, em `app/LogCampanha.py`).
 
 ## A equipe
-Cinco agentes em `.claude/agents/`, coordenados pelo Claude principal da conversa:
+Seis agentes em `.claude/agents/`, coordenados pelo Claude principal da conversa:
 
 | Agente | Papel | Escreve código? |
 |---|---|---|
@@ -57,6 +57,7 @@ Cinco agentes em `.claude/agents/`, coordenados pelo Claude principal da convers
 | **testa** | testes automáticos, roteiro de teste no Windows, validação | só testes |
 | **aprimora** | pesquisa outras ferramentas e o jogo, propõe melhorias | não (propostas) |
 | **design** | visual, ícones, artes, consistência da interface | sim, só interface/arte |
+| **jogador** | avalia tudo como um jogador no meio da partida: praticidade, passos, clareza | não |
 
 ### Como eles conversam
 1. **Quadro comum:** `equipe/QUADRO.md`. Todo agente lê o quadro antes de começar e, ao terminar,
@@ -67,5 +68,9 @@ Cinco agentes em `.claude/agents/`, coordenados pelo Claude principal da convers
 3. **Fluxo padrão de uma mudança:**
    `aprimora`/`design` (ideia, quando for o caso) → `programa` (branch `equipe/<tema>`) →
    `revisa` → volta ao `programa` se houver bloqueio → `testa` → `design` (prints) →
+   `jogador` (usa como jogador e aponta atritos; o que for grave volta ao `programa`/`design`) →
    coordenador abre o pull request e só junta na `main` quando o Markoski aprovar.
-4. Discordância entre agentes vai para a seção "Decisões em aberto" do quadro; quem decide é o Markoski.
+4. **Modo econômico:** só o `programa` usa o modelo mais forte; os demais usam Sonnet. `revisa` e `testa`
+   trabalham numa rodada só (o revisa também roda os testes). `jogador` só em mudanças grandes de tela.
+   Delegar com instruções curtas e apontar os arquivos exatos, para o agente não ler o projeto inteiro.
+5. Discordância entre agentes vai para a seção "Decisões em aberto" do quadro; quem decide é o Markoski.

@@ -28,6 +28,19 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - Quando houver acesso ao PC do Markoski: validar overlay por cima do jogo, Client.txt real e atualização pelo botão.
 ### aprimora
 - Comparar com Exiled Exchange 2, Exile-UI e Craft of Exile 2 e listar o que falta, em ordem de valor.
+### jogador
+- 2026-12-09 · Primeira avaliação da 1.0.3 (pelo código, sem uso real). Top 3:
+  1. Painel 720x700 fixo em +24+90, sempre por cima: cobre o baú no esconderijo, não lembra posição,
+     sem atalho para esconder; no Modo compacto o painel grande continua aberto; o compacto (canto sup.
+     direito) cobre o minimapa. → programa/design
+  2. Primeira vez: "Importar build" escondido em "Configurar metas"; ~10 ações até ter um alvo;
+     Como_usar.txt longo, com nome antigo e botões que não existem (Reavaliar, Ver guia, Liga do mercado).
+  3. Preço: depende da tela aberta (copiar na tela Craft bagunça a sessão de craft); raro não recebe
+     número (só Trade no navegador ou chave StashSage); cliente PT-BR provavelmente não casa nomes com
+     poe.ninja/Trade (a confirmar com cópia PT-BR).
+- Também: no item mágico, cada Augment troca o nome e zera contador e "Entrou/Saiu"; limite padrão de 6
+  tentativas substitui a sugestão; guia de atos/planejador ainda 0.5.5h.
+- Pendente: repetir com prints/uso real no PC do Markoski (monitor 1366x768 e 4K a 150%, cliente PT-BR).
 ### design
 - Validar nos prints: barra de título escura (Win 11), ilustrações largas, modo compacto transparente.
 
