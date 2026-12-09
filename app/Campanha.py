@@ -1,5 +1,7 @@
 """Campaign route and per-character reward tracking."""
+import ctypes
 import json
+import sys
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
@@ -20,8 +22,48 @@ MUTED = "#c1ac96"
 ACCENT = "#e1ae61"
 
 
-def show_on_top(window):
+HWND_TOPMOST = ctypes.c_void_p(-1)
+SWP_KEEP = 0x0001 | 0x0002 | 0x0010  # SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE
+GA_ROOT = 2
+_pinned = []
+
+
+def pin_on_top(window):
+    """Registra uma janela que deve voltar para cima do jogo sempre que ele estiver em foco."""
     window.attributes("-topmost", True)
+    if window not in _pinned:
+        _pinned.append(window)
+
+
+def reassert_topmost():
+    """Recoloca as janelas registradas por cima do jogo, sem roubar o foco dele.
+
+    O Tk marca a janela como "sempre visível" só uma vez. Quando o PoE2 em janela sem
+    bordas recebe o foco, o Windows pode reordenar as janelas e o overlay some atrás.
+    """
+    if sys.platform != "win32":
+        return
+    user32 = ctypes.windll.user32
+    user32.GetAncestor.restype = ctypes.c_void_p
+    user32.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    user32.SetWindowPos.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+                                    ctypes.c_int, ctypes.c_int, ctypes.c_uint]
+    for window in list(_pinned):
+        try:
+            if not window.winfo_exists():
+                _pinned.remove(window)
+                continue
+            if window.state() != "normal":
+                continue
+            handle = user32.GetAncestor(ctypes.c_void_p(window.winfo_id()), GA_ROOT)
+            if handle:
+                user32.SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_KEEP)
+        except tk.TclError:
+            _pinned.remove(window)
+
+
+def show_on_top(window):
+    pin_on_top(window)
     if window.state() in ("iconic", "withdrawn"):
         window.deiconify()
     window.lift()
@@ -83,7 +125,7 @@ class Campaign:
         self.window.minsize(880, 570)
         self.window.configure(bg=BG)
         self.window.transient(root)
-        self.window.attributes("-topmost", True)
+        pin_on_top(self.window)
         menu = tk.Frame(self.window, bg=PANEL, padx=15, pady=7)
         menu.pack(fill="x")
         self.button(menu, "‹ Voltar ao painel", self.return_to_panel).pack(side="left", padx=(0, 10))
@@ -139,7 +181,7 @@ class Campaign:
             self.mini.title("Guia do Exilado · Rota")
             self.mini.geometry(f"350x145+{max(0, self.window.winfo_screenwidth() - 390)}+65")
             self.mini.configure(bg=BG)
-            self.mini.attributes("-topmost", True)
+            pin_on_top(self.mini)
             self.mini.protocol("WM_DELETE_WINDOW", self.restore_full)
             row = tk.Frame(self.mini, bg=PANEL, padx=9, pady=5)
             row.pack(fill="x")

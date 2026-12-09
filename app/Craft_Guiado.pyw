@@ -10,7 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT, open_campaign, show_illustration, show_on_top
+from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, open_campaign, pin_on_top, reassert_topmost,
+                      show_illustration, show_on_top)
 from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, data_file, resource,
                           setup_logging, write_atomic)
 from ImportarBuild import MAX_BYTES, import_build, mod_signature
@@ -88,7 +89,8 @@ class Overlay:
         root.title(f"{DISPLAY_NAME} · PoE2")
         root.geometry("720x700+24+90")
         root.minsize(640, 600)
-        root.attributes("-topmost", True)
+        pin_on_top(root)
+        self.ticks = 0
         root.configure(bg=BG)
         apply_theme(root)
         shell = ttk.Frame(root)
@@ -843,8 +845,16 @@ class Overlay:
         self.attempts = 0
         self.render()
 
+    def game_in_focus(self):
+        title = ctypes.create_unicode_buffer(256)
+        self.user32.GetWindowTextW(self.user32.GetForegroundWindow(), title, len(title))
+        return "path of exile" in title.value.casefold()
+
     def poll(self):
         try:
+            self.ticks += 1
+            if self.ticks % 6 == 0 and self.game_in_focus():  # ~1 vez por segundo
+                reassert_topmost()
             self.poll_rare_price()
             if self.league_future and self.league_future.done():
                 try:
@@ -882,9 +892,7 @@ class Overlay:
                 self.future = None
             sequence = self.user32.GetClipboardSequenceNumber()
             if sequence != self.sequence:
-                title = ctypes.create_unicode_buffer(256)
-                self.user32.GetWindowTextW(self.user32.GetForegroundWindow(), title, len(title))
-                if "path of exile" in title.value.casefold():
+                if self.game_in_focus():
                     try:
                         raw = self.root.clipboard_get()
                     except tk.TclError:

@@ -1,5 +1,10 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.2
+• Corrigido: o overlay sumia atrás do jogo. Enquanto o PoE2 está em foco, o
+  painel, o guia de atos e o modo compacto voltam para cima a cada segundo,
+  sem tirar o foco do jogo.
+
 1.0.1
 • E-mail de contato nas consultas à API, como a GGG pede.
 

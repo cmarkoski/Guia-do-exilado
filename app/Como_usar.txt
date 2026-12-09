@@ -66,7 +66,8 @@ SE ALGO NÃO FUNCIONAR
 • O Windows mostrou "O Windows protegeu o computador": clique em Mais
   informações → Executar assim mesmo. Isso acontece com programas sem
   assinatura digital paga e não indica vírus.
-• O painel ficou atrás do jogo: use janela sem bordas.
+• O painel ficou atrás do jogo: em Opções → Gráficos, use Janela sem bordas.
+  Na tela cheia exclusiva nenhum overlay consegue aparecer por cima.
 • O item não apareceu: copie de novo com a janela do PoE2 em foco e o mouse
   sobre um item identificado no inventário ou no baú. Use a tecla configurada
   para descrições avançadas se você trocou o Alt nas opções do jogo.

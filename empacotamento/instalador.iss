@@ -2,7 +2,7 @@
 ; Não pede administrador: instala só para o usuário atual.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 
 [Setup]
