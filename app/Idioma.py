@@ -10,6 +10,7 @@ from ImportarBuild import mod_signature
 AFFIXES = {
     "de vida máxima": "to maximum Life",
     "de mana máximo": "to maximum Mana",
+    "de mana máxima": "to maximum Mana",
     "de escudo de energia máximo": "to maximum Energy Shield",
     "de armadura": "to Armour",
     "de evasão": "to Evasion Rating",
