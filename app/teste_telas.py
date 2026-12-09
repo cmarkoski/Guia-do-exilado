@@ -49,7 +49,8 @@ def record(*args, **_kwargs):
 class Errors(logging.Handler):
     def emit(self, entry):
         # Sem internet, as consultas falham de propósito; qualquer outro erro conta.
-        if not (entry.exc_info and isinstance(entry.exc_info[1], OSError)):
+        error = entry.exc_info[1] if entry.exc_info else None
+        if not (isinstance(error, URLError) or (isinstance(error, ValueError) and "indisponível" in str(error))):
             errors.append(logging.Formatter().format(entry))
 
 
