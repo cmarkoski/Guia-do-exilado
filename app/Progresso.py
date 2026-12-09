@@ -119,16 +119,44 @@ def update_state(progress, character, rewards_add=(), areas_add=(), toggle_rewar
         areas.symmetric_difference_update({toggle_area})
     result = dict(progress)
     result[character] = sorted(rewards)
-    extra = dict(progress.get(CAMPAIGN_KEY) or {})
+    extra = progress.get(CAMPAIGN_KEY)
+    extra = dict(extra) if isinstance(extra, dict) else {}
     extra[character] = {"areas": sorted(areas), "level": level if level is not None else state["level"]}
     result[CAMPAIGN_KEY] = extra
     return result
 
 
+def act_index_by_name(guide, name):
+    return next((index for index, act in enumerate(guide["acts"]) if act["name"] == name), None)
+
+
 def act_index_of(guide, zone):
     act_by_name, _ = guide_indexes(guide)
-    name = act_by_name.get(normalized(zone or ""))
-    return next((index for index, act in enumerate(guide["acts"]) if act["name"] == name), None)
+    return act_index_by_name(guide, act_by_name.get(normalized(zone or "")))
+
+
+def log_changes(guide, character, events):
+    """(recompensas, áreas, nível, índice do ato detectado) dos eventos do log para o personagem.
+
+    Eventos de outro personagem, sem dono ou que não existem neste guia são ignorados.
+    """
+    rewards, areas, level, detected = set(), set(), None, None
+    for event in events:
+        kind = event[0]
+        if kind in ("zone", "act"):
+            found = act_index_by_name(guide, event[2] if kind == "zone" else event[1])
+            detected = detected if found is None else found
+        elif kind == "visit" and event[2].casefold() == character:
+            if key := visited_zone_key(guide, event[1]):
+                areas.add(key)
+        elif kind == "reward" and event[1].casefold() == character:
+            name, index = event[2]
+            found = act_index_by_name(guide, name)
+            if found is not None and 0 <= index < len(guide["acts"][found]["steps"]):
+                rewards.add(step_key(guide["version"], guide["acts"][found], index))
+        elif kind == "level" and event[1].casefold() == character:
+            level = event[2]
+    return rewards, areas, level, detected
 
 
 def find_zone(guide, zone):
@@ -195,7 +223,7 @@ def missing_summary(guide, state):
     text = ""
     if count:
         plural = "recompensa permanente" if count == 1 else "recompensas permanentes"
-        text = f"Faltam {count} {plural}: " + ", ".join(parts) + "."
+        text = f"{'Falta' if count == 1 else 'Faltam'} {count} {plural}: " + ", ".join(parts) + "."
     if choices:
         extra = "1 bônus de escolha pendente" if choices == 1 else f"{choices} bônus de escolha pendentes"
         text += (" " if text else "") + f"Também há {extra}."
@@ -250,7 +278,7 @@ def validate_guide(guide):
     names = [act.get("name") for act in guide.get("acts", [])]
     if len(names) != len(set(names)):
         problems.append("nomes de ato repetidos")
-    seen = {}
+    seen, logs = {}, set()
     for act in guide.get("acts", []):
         for zone in act.get("zones", []):
             key = normalized(zone.get("name", ""))
@@ -259,9 +287,17 @@ def validate_guide(guide):
             if key in seen:
                 problems.append(f"área repetida: {zone.get('name')} ({seen[key]} e {act['name']})")
             seen[key] = act["name"]
+        route = {normalized(zone.get("name", "")) for zone in act.get("zones", [])}
         for index, step in enumerate(act.get("steps", [])):
             where = f"{act['name']} etapa {index + 1}"
             text = step_text(step)
+            if isinstance(step, dict) and isinstance(step.get("log"), str):
+                for zone in step_zones(step):
+                    if route and zone not in route:
+                        problems.append(f"{where}: a área '{zone}' do 'log' não está em 'zones'")
+                    if (zone, normalized(step["log"])) in logs:
+                        problems.append(f"{where}: mesma área e mesmo 'log' de outra etapa")
+                    logs.add((zone, normalized(step["log"])))
             if not text or " · " not in text:
                 problems.append(f"{where}: texto sem 'Área · instrução'")
             if isinstance(step, str):

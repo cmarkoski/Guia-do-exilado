@@ -18,6 +18,8 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   permanentes) e modo compacto com objetivo + próxima área. 31 testes ok. Falta: validar no Windows/jogo;
   texto em português do aviso de nível; marcar `optional` foi decisão minha (Mud Burrow, Freythorn,
   Venom Crypts, Azak Bog, Wolvenhold) — conferir. Para a 1.0: preencher `zones` dos Atos 5 e 6.
+- 2026-12-09 · `equipe/atos`, correções da revisão: áreas só com personagem confirmado, progresso compatível com a
+  1.0.3, steps com `reward`/`log`, índices do Atos.json. Falta validar no Client.txt real (login, "(null)", G5/G6).
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa

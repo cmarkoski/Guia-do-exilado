@@ -1,6 +1,7 @@
 """Campaign route and per-character reward tracking."""
 import ctypes
 import json
+import logging
 import sys
 from pathlib import Path
 import tkinter as tk
@@ -8,10 +9,12 @@ from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
 from Configuracao import data_file, resource, write_atomic
-from LogCampanha import ACT_BY_NAME, CampaignLog, automatic_log, normalized
-from Progresso import (DEFAULT_CHARACTER, act_status, character_state, compact_info, dump_progress,
-                       load_progress, missing_report, missing_summary, reward_kind, step_key, step_parts,
-                       update_state, visited_zone_key, zone_key)
+from LogCampanha import CampaignLog, automatic_log, normalized
+from Progresso import (DEFAULT_CHARACTER, act_index_of, act_status, character_state, compact_info, dump_progress,
+                       load_progress, log_changes, missing_report, missing_summary, quarantine, reward_kind,
+                       step_key, step_parts, step_zones, update_state, zone_key)
+
+log = logging.getLogger("campanha")
 
 GUIDE = resource("Atos.json")
 PROGRESS = data_file("Progresso_atos.json", "Craft_Guiado_Atos.json")
@@ -112,6 +115,18 @@ def dark_titlebar(window):
         pass
 
 
+def read_progress(fallback):
+    """(progresso salvo, None); se o arquivo estiver corrompido, (fallback, caminho da cópia guardada)."""
+    if not PROGRESS.exists():
+        return {}, None
+    try:
+        return load_progress(PROGRESS.read_text(encoding="utf-8")), None
+    except ValueError:
+        copy = quarantine(PROGRESS)
+        log.exception("Progresso corrompido; cópia guardada em %s", copy)
+        return fallback, copy
+
+
 def next_pending(items, marked):
     return next(((a, s) for a, s, key in items if key not in marked), None)
 
@@ -134,6 +149,9 @@ class Campaign:
             settings = json.loads(LOG_SETTINGS.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             settings = {}
+        self.processed = settings.get("processed")  # trecho do log já aplicado
+        self.unsaved = []  # eventos do log que ainda não foram gravados no progresso
+        self.save_failed = False
         self.window = tk.Toplevel(root)
         self.window.title("Guia do Exilado · Campanha")
         self.window.geometry("1040x690")
@@ -184,7 +202,7 @@ class Campaign:
         self.sidebar.pack_propagate(False)
         self.card = tk.Frame(body, bg=PANEL, padx=18, pady=15)
         self.card.pack(side="left", fill="both", expand=True)
-        self.character.trace_add("write", self.resume)
+        self.character.trace_add("write", self.character_changed)
         self.resume()
         self.window.protocol("WM_DELETE_WINDOW", self.return_to_panel)
         self.window.bind("<Escape>", lambda _event: self.return_to_panel())
@@ -246,11 +264,16 @@ class Campaign:
 
     def save_log_settings(self):
         if self.reader:
+            # O ponto de leitura só avança com tudo gravado e com personagem definido; senão o
+            # trecho é relido na próxima abertura.
+            if not self.unsaved and self.key() != DEFAULT_CHARACTER:
+                self.processed = self.reader.processed()
             try:
                 write_atomic(LOG_SETTINGS, json.dumps({"path": str(self.reader.path),
-                                                      "character": self.character.get()}, ensure_ascii=False))
+                                                      "character": self.character.get(),
+                                                      "processed": self.processed}, ensure_ascii=False))
             except OSError:
-                pass
+                log.exception("Não foi possível salvar %s", LOG_SETTINGS)
 
     def choose_log(self):
         path = filedialog.askopenfilename(parent=self.window, title="Escolher Client.txt do Path of Exile 2",
@@ -263,19 +286,32 @@ class Campaign:
             self.track_label.configure(text="Client.txt não encontrado. Escolha o arquivo do PoE2.")
             return
         try:
-            self.reader = CampaignLog(path)
+            self.reader = CampaignLog(path, self.guide, self.processed, self.character.get())
         except OSError:
             self.track_label.configure(text="Não foi possível ler o Client.txt.")
             return
-        self.detected_act = ACT_BY_NAME.get(normalized(self.reader.zone))
+        self.fill_character()
         backlog, self.reader.backlog = self.reader.backlog, []
-        self.handle_events([event for event in backlog if event[0] != "act"], follow=False)
+        self.handle_events(backlog, follow=False)
+        self.detected_act = act_index_of(self.guide, self.reader.zone)
         self.follow_current_zone()
         self.update_tracking()
         self.save_log_settings()
 
-    def update_tracking(self):
+    def fill_character(self):
+        """Sem nome escolhido na janela, usa o personagem confirmado pelo log."""
+        if self.key() == DEFAULT_CHARACTER and self.reader.character:
+            self.character.set(self.reader.character)
+
+    def character_changed(self, *_):
         if self.reader:
+            self.reader.expected = self.character.get()
+        self.resume()
+
+    def update_tracking(self):
+        if self.save_failed:
+            self.track_label.configure(text="Não foi possível salvar o progresso · tentando de novo")
+        elif self.reader:
             zone = self.reader.zone
             if zone.startswith("("):
                 zone = ""
@@ -292,7 +328,7 @@ class Campaign:
         marked = self.marked()
         zone = normalized(self.reader.zone)
         local = next((index for index, step in enumerate(act["steps"])
-                      if zone and zone in [normalized(label) for label in step.partition(" · ")[0].split(" / ")]
+                      if zone and zone in step_zones(step)
                       and step_key(self.guide["version"], act, index) not in marked), None)
         missing = next((index for index in range(len(act["steps"]))
                         if step_key(self.guide["version"], act, index) not in marked), 0)
@@ -305,37 +341,29 @@ class Campaign:
             except OSError:
                 self.track_label.configure(text="Log indisponível · tentando reconectar")
             else:
-                if self.key() == DEFAULT_CHARACTER and self.reader.character:
-                    self.character.set(self.reader.character)
-                self.handle_events(events)
+                self.fill_character()
+                if events or self.unsaved:
+                    self.handle_events(events)
+                    self.save_log_settings()
                 self.update_tracking()
                 self.refresh_compact()
         self.timer = self.window.after(850, self.poll_log)
 
     def handle_events(self, events, follow=True):
         """Aplica os eventos do log ao personagem escolhido: área visitada, recompensa e nível."""
-        rewards, areas, level = set(), set(), None
-        moved = False
-        for event in events:
-            if event[0] == "zone":
-                if event[2] is not None:
-                    self.detected_act, moved = event[2], True
-                owner = event[3] if len(event) > 3 else ""
-                if not owner or owner.casefold() == self.key():
-                    if key := visited_zone_key(self.guide, event[1]):
-                        areas.add(key)
-            elif event[0] == "act":
-                self.detected_act, moved = event[1], True
-            elif event[0] == "reward" and event[1].casefold() == self.key():
-                a, s = event[2]
-                rewards.add(step_key(self.guide["version"], self.acts[a], s))
-            elif event[0] == "level" and event[1].casefold() == self.key():
-                level = event[2]
+        rewards, areas, level, detected = log_changes(self.guide, self.key(), self.unsaved + events)
         state = self.state()
+        saved = True
         if rewards - set(state["rewards"]) or areas - set(state["areas"]) or (level and level != state["level"]):
-            self.save_marks(additions=rewards, areas=areas, level=level)
-        if moved and follow:
-            self.follow_current_zone()
+            saved = self.save_marks(additions=rewards, areas=areas, level=level, automatic=True)
+        # Se a gravação falhou, os eventos deste personagem voltam na próxima leitura.
+        self.unsaved = [] if saved else [event for event in self.unsaved + events
+                                         if event[0] in ("visit", "reward", "level")]
+        self.save_failed = not saved
+        if detected is not None:
+            self.detected_act = detected
+            if follow:
+                self.follow_current_zone()
 
     def button(self, parent, text, command, active=False):
         return tk.Button(parent, text=text, command=command, bg=ACCENT if active else EDGE,
@@ -374,18 +402,24 @@ class Campaign:
         reward = step_key(self.guide["version"], self.acts[a], s)
         self.save_marks(toggle=reward)
 
-    def save_marks(self, additions=(), toggle=None, areas=(), toggle_area=None, level=None):
+    def save_marks(self, additions=(), toggle=None, areas=(), toggle_area=None, level=None, automatic=False):
+        """Grava as marcações. Nas automáticas (do log) a falha não abre janela por cima do jogo."""
         try:
-            current = load_progress(PROGRESS.read_text(encoding="utf-8")) if PROGRESS.exists() else {}
+            current, _ = read_progress(self.progress)
             current = update_state(current, self.key(), rewards_add=additions, areas_add=areas,
                                    toggle_reward=toggle, toggle_area=toggle_area, level=level)
             write_atomic(PROGRESS, dump_progress(current))
-        except (OSError, ValueError):
-            messagebox.showwarning("Campanha", "Não foi possível salvar a marcação.", parent=self.window)
-            return
+        except OSError:
+            if not automatic:
+                log.exception("Não foi possível salvar %s", PROGRESS)
+                messagebox.showwarning("Campanha", "Não foi possível salvar a marcação.", parent=self.window)
+            elif not self.save_failed:  # uma vez só: a gravação é repetida a cada leitura do log
+                log.exception("Não foi possível salvar %s", PROGRESS)
+            return False
         self.progress = current
         self.render()
         self.refresh_compact()
+        return True
 
     def render(self):
         for frame in (self.sidebar, self.card):
@@ -480,8 +514,8 @@ class Campaign:
         tk.Label(checklist, text=f"Recompensas do ato · {act_done}/{len(act['steps'])}",
                  bg=BG, fg=ACCENT, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
         for index, line in enumerate(act["steps"]):
-            label, _, instruction = line.partition(" · ")
-            if sum(other.startswith(label + " · ") for other in act["steps"]) > 1:
+            label, instruction = step_parts(line)
+            if sum(step_parts(other)[0] == label for other in act["steps"]) > 1:
                 label += " · " + instruction.split(".", 1)[0]
             collected = step_key(version, act, index) in marked
             prefix = "✓" if collected else "○"
@@ -569,8 +603,12 @@ def open_campaign(root, navigation=()):
         return
     try:
         guide = json.loads(GUIDE.read_text(encoding="utf-8"))
-        progress = load_progress(PROGRESS.read_text(encoding="utf-8")) if PROGRESS.exists() else {}
+        progress, damaged = read_progress({})
     except (OSError, ValueError):
+        log.exception("Não foi possível abrir a campanha")
         messagebox.showerror("Guia de atos", "Não consegui abrir o guia ou o progresso salvo.", parent=root)
         return
+    if damaged:
+        messagebox.showwarning("Guia de atos", "O progresso salvo estava corrompido e não pôde ser lido. "
+                               f"Guardei uma cópia em {damaged.name} e abri um progresso vazio.", parent=root)
     root.campaign = Campaign(root, guide, progress, navigation)

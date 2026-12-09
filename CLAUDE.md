@@ -20,22 +20,32 @@ pela equipe** (ver abaixo).
 daquele guia), `notice`, `sources` e `acts`. Cada ato:
 - `name`: nome curto e único ("Ato 5"). Também entra na chave do progresso.
 - `route` / `route_steps`: rota em texto; `tip`: dica do ato.
-- `steps`: recompensas, no formato `"Área · instrução"` (várias áreas: `"A / B · ..."`). A ordem
-  define a chave salva (`versão|ato|posição`), então **não reordene** steps de uma versão publicada.
-  Bônus permanentes são reconhecidos pelo texto em português (`app/Progresso.py`, `PERMANENT`):
-  `+10% de resistência a fogo|gelo|raio|caos`, `+30 de Espírito`, `+20 de vida máxima`,
-  `+5% de vida máxima`, `+5% de mana máxima`, `pontos de passiva`, `livro de passivas`.
+- `steps`: recompensas, na ordem da rota. A posição define a chave salva (`versão|ato|posição`),
+  então **não reordene** steps de uma versão publicada. Cada step é uma string `"Área · instrução"`
+  (várias áreas: `"A / B · ..."`) ou, quando dá recompensa, um objeto:
+  `{"text": "Área · instrução", "reward": {"type": "resist_fire", "value": 10}, "log": "+10% to Fire Resistance"}`.
+  - `reward.type`: `resist_fire`, `resist_cold`, `resist_lightning`, `resist_chaos`, `spirit`, `life`,
+    `life_pct`, `mana_pct`, `passive` (value = pontos) ou `choice` (bônus de escolha, value 0).
+  - `log` (opcional): texto exato em inglês de "X has received …" no Client.txt; marca o step sozinho
+    quando aparece na área do título. Sem texto confirmado, não preencha: a marcação fica manual.
+  - No código, leia steps só com `step_text`, `step_parts`, `step_zones` e `step_reward`.
 - `zones` (opcional): rota em ordem, cada item
   `{"name": "<nome exato da área em inglês, como no Client.txt>", "objective": "<o que fazer, curto>", "optional": false}`.
   A área é marcada como visitada quando o log mostra a entrada nela. Áreas `optional: true`
-  aparecem na lista, mas não contam na barra de progresso. Cada nome deve estar também em
-  `ACT_AREAS` de `app/LogCampanha.py` (na posição do ato) — o teste `test_todas_as_areas_do_log_estao_na_rota`
-  confere isso. Ato novo: acrescente a linha em `ACT_AREAS`, o ato no Atos.json e, se houver
-  texto exato da recompensa no log, a entrada em `REWARDS`.
+  aparecem na lista, mas não contam na barra de progresso.
 
-Progresso salvo (`%APPDATA%\Guia do Exilado\Progresso_atos.json`), por personagem em minúsculas:
-`{"rewards": [...], "areas": ["versão|ato|area:<nome normalizado>"], "level": 12}`. O formato
-antigo (lista de recompensas) continua sendo lido.
+`test_guia_bem_formado` confere o formato (`validate_guide`, em `app/Progresso.py`). As áreas e recompensas
+reconhecidas no log (`ACT_BY_NAME`, `REWARD_BY_TEXT`) são montadas do Atos.json; não há lista para repetir no código.
+
+**Atos 5 e 6:** acrescente os atos em `acts` com `name` "Ato 5" e "Ato 6" (logo depois do "Ato 4": a ordem da
+lista define o que "ficou para trás") e confira no Client.txt da 1.0 os prefixos em `ACT_CODES`
+(`app/LogCampanha.py`); G5 e G6 são suposição.
+
+Progresso salvo (`%APPDATA%\Guia do Exilado\Progresso_atos.json`), personagem em minúsculas:
+`{"markoski": ["versão|ato|posição"], "#campanha": {"markoski": {"areas": ["versão|ato|area:<nome normalizado>"], "level": 12}}}`.
+As recompensas ficam no formato antigo para que a 1.0.3 e anteriores leiam o mesmo arquivo. Arquivo corrompido
+vira `Progresso_atos.corrompido-<data>.json`. `Log_do_jogo.json` guarda em `processed` o trecho do Client.txt já aplicado.
+Áreas só são marcadas com o personagem confirmado desde o login (`CampaignLog`, em `app/LogCampanha.py`).
 
 ## A equipe
 Cinco agentes em `.claude/agents/`, coordenados pelo Claude principal da conversa:

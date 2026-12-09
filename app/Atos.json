@@ -191,7 +191,7 @@
       "zones": [
         {
           "name": "Vastiri Outskirts",
-          "objective": "Siga para a caravana.",
+          "objective": "Derrote Rathbreaker e siga para a caravana.",
           "optional": false
         },
         {
@@ -201,12 +201,12 @@
         },
         {
           "name": "Mawdun Quarry",
-          "objective": "Caminho até Rathbreaker.",
+          "objective": "Siga para Mawdun Mine.",
           "optional": false
         },
         {
           "name": "Mawdun Mine",
-          "objective": "Derrote Rathbreaker.",
+          "objective": "Derrote Rudja e liberte Risu.",
           "optional": false
         },
         {
@@ -236,7 +236,7 @@
         },
         {
           "name": "Lost City",
-          "objective": "Missão do chifre, depois de Keth.",
+          "objective": "Siga para Buried Shrines.",
           "optional": false
         },
         {
@@ -355,7 +355,7 @@
         },
         {
           "name": "Infested Barrens",
-          "objective": "Siga para Chimeral Wetlands.",
+          "objective": "Acesso a Chimeral Wetlands, Azak Bog e Matlan Waterways.",
           "optional": false
         },
         {
@@ -389,8 +389,13 @@
           "optional": false
         },
         {
+          "name": "Molten Vault",
+          "objective": "Área lateral: Reforging Bench.",
+          "optional": true
+        },
+        {
           "name": "Apex of Filth",
-          "objective": "Siga para Temple of Kopec.",
+          "objective": "Derrote o chefe no topo e siga para Temple of Kopec.",
           "optional": false
         },
         {
@@ -400,7 +405,7 @@
         },
         {
           "name": "Utzaal",
-          "objective": "Passado: siga até Aggorat.",
+          "objective": "Passado: derrote Viper Napuatzi e siga até Aggorat.",
           "optional": false
         },
         {
@@ -501,17 +506,17 @@
         },
         {
           "name": "Shrike Island",
-          "objective": "Objetivo de The Search.",
+          "objective": "Derrote Scourge of the Skies.",
           "optional": false
         },
         {
           "name": "Whakapanu Island",
-          "objective": "Objetivo de The Search.",
+          "objective": "Siga para Singing Caverns.",
           "optional": false
         },
         {
           "name": "Singing Caverns",
-          "objective": "Objetivo de The Search.",
+          "objective": "Derrote Diamora.",
           "optional": false
         },
         {
@@ -521,7 +526,7 @@
         },
         {
           "name": "Solitary Confinement",
-          "objective": "Objetivo de The Search.",
+          "objective": "Derrote The Prisoner.",
           "optional": false
         },
         {
@@ -541,7 +546,7 @@
         },
         {
           "name": "Excavation",
-          "objective": "Siga até Ngakanu.",
+          "objective": "Derrote Benedictus e siga até Ngakanu.",
           "optional": false
         },
         {

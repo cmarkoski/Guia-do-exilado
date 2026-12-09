@@ -109,7 +109,8 @@ class CampaignLog:
     ("reward", personagem, (nome do ato, posição da etapa)) e ("level", personagem, nível).
     "visit" só sai com dono confirmado desde o último login: pela linha "Character name is …"
     ou por um aviso de nível com o mesmo nome do personagem escolhido na janela (expected).
-    Áreas sem dono esperam a confirmação e são descartadas no próximo login.
+    Áreas sem dono esperam a confirmação e são descartadas no próximo login (ou na volta a uma
+    cena sem nome, como "(null)"): na dúvida, deixa de marcar em vez de marcar no personagem errado.
     """
     act_by_name = ACT_BY_NAME
     reward_by_text = REWARD_BY_TEXT

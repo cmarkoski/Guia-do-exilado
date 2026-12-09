@@ -1,5 +1,6 @@
 """Testes rápidos das funções sem interface. Rode com: python testes.py"""
 import json
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -7,11 +8,12 @@ from pathlib import Path
 from Atualizacao import ASSET, parse_version
 from ImportarBuild import import_build, mod_signature, pob_skills
 from Itens import compare_affixes, normalize, read_item, recommendation, roll_gap
-from LogCampanha import CampaignLog
+from LogCampanha import ACT_BY_NAME, REWARD_BY_TEXT, CampaignLog, guide_indexes, normalized
 from Mercado import listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
-from Progresso import (act_status, character_state, compact_info, dump_progress, load_progress, missing_report,
-                       missing_summary, reward_kind, step_key, update_state, visited_zone_key, zone_key)
+from Progresso import (CAMPAIGN_KEY, act_status, character_state, compact_info, dump_progress, load_progress,
+                       log_changes, missing_report, missing_summary, quarantine, reward_kind, step_key, step_reward,
+                       step_text, update_state, validate_guide, visited_zone_key, zone_key)
 
 GUIA = json.loads((Path(__file__).resolve().parent / "Atos.json").read_text(encoding="utf-8"))
 
@@ -132,41 +134,127 @@ class Atualizacao(unittest.TestCase):
         self.assertIsNone(ASSET.fullmatch("GuiaDoExilado-Setup-1.2.3.exe.zip"))
 
 
+def linha(texto):
+    return f"2026/12/09 10:00:00 1 2 [INFO Client 1] {texto}\n"
+
+
+LOGIN = linha("login: 1.2.3.4")
+
+
+def entrou(area):
+    return linha(f": You have entered {area}.")
+
+
+def nivel(nome, valor):
+    return linha(f": {nome} (Ranger) is now level {valor}")
+
+
+def eh(nome):
+    return linha(f": Character name is {nome} in league Standard")
+
+
 class LogDoJogo(unittest.TestCase):
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        self.arquivo = Path(pasta.name) / "Client.txt"
+        self.arquivo.write_bytes(b"")
+
+    def leitor(self, **opcoes):
+        return CampaignLog(self.arquivo, **opcoes)
+
+    def escreve(self, *linhas):
+        with self.arquivo.open("ab") as saida:
+            saida.write("".join(linhas).encode("utf-8"))
+
+    def visitas(self, eventos):
+        return [evento[1:] for evento in eventos if evento[0] == "visit"]
+
     def test_recompensa_so_conta_na_area_certa(self):
-        leitor = CampaignLog.__new__(CampaignLog)
-        leitor.zone, leitor.character = "", "Markinho"
-        leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : You have entered Clearfell.")
-        evento = leitor.parse("2026/12/09 10:05:00 1 2 [INFO Client 1] : Markinho has received +10% to Cold Resistance")
-        self.assertEqual(evento, ("reward", "Markinho", (0, 0)))
-        leitor.parse("2026/12/09 10:06:00 1 2 [INFO Client 1] : You have entered Grelwood.")
-        self.assertIsNone(leitor.parse("2026/12/09 10:07:00 1 2 [INFO Client 1] : Markinho has received +10% to Cold Resistance"))
+        leitor = self.leitor()
+        frio = linha(": Markinho has received +10% to Cold Resistance")
+        self.escreve(entrou("Clearfell"), frio)
+        self.assertIn(("reward", "Markinho", ("Ato 1", 0)), leitor.poll())
+        self.escreve(entrou("Grelwood"), frio)
+        self.assertFalse([evento for evento in leitor.poll() if evento[0] == "reward"])
 
     def test_nivel_do_personagem(self):
-        leitor = CampaignLog.__new__(CampaignLog)
-        leitor.zone, leitor.character = "", ""
-        evento = leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : Markoski (Ranger) is now level 12")
-        self.assertEqual(evento, ("level", "Markoski", 12))
+        leitor = self.leitor()
+        self.escreve(nivel("Markoski", 12), linha(": #Fulano: Markoski (Ranger) is now level 99"))
+        self.assertEqual(leitor.poll(), [("level", "Markoski", 12)])
 
-    def test_fala_no_chat_nao_conta_como_nivel(self):
-        leitor = CampaignLog.__new__(CampaignLog)
-        leitor.zone, leitor.character = "", ""
-        self.assertIsNone(leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : "
-                                       "#Fulano: Markoski (Ranger) is now level 99"))
+    def test_area_espera_o_personagem_confirmado(self):
+        leitor = self.leitor(expected="markoski")
+        self.escreve(LOGIN, entrou("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+        self.escreve(nivel("Markoski", 5), entrou("Grelwood"))
+        self.assertEqual(self.visitas(leitor.poll()), [("Clearfell", "Markoski"), ("Grelwood", "Markoski")])
 
-    def test_evento_de_area_traz_o_personagem(self):
-        leitor = CampaignLog.__new__(CampaignLog)
-        leitor.zone, leitor.character = "", "Markoski"
-        evento = leitor.parse("2026/12/09 10:00:00 1 2 [INFO Client 1] : You have entered Grelwood.")
-        self.assertEqual(evento, ("zone", "Grelwood", 0, "Markoski"))
+    def test_nome_do_personagem_confirma_as_areas(self):
+        leitor = self.leitor(expected="Markoski")
+        self.escreve(LOGIN, entrou("Clearfell"), eh("Alt"))
+        self.assertEqual(self.visitas(leitor.poll()), [("Clearfell", "Alt")])
+
+    def test_nivel_de_outro_jogador_nao_confirma(self):
+        leitor = self.leitor(expected="Markoski")
+        self.escreve(LOGIN, entrou("Clearfell"), nivel("Amigo", 30))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+        self.assertEqual(leitor.character, "")
+
+    def test_login_descarta_as_areas_sem_dono(self):
+        leitor = self.leitor(expected="Markoski")
+        self.escreve(LOGIN, entrou("Clearfell"), LOGIN, entrou("Grelwood"), nivel("Markoski", 5))
+        self.assertEqual(self.visitas(leitor.poll()), [("Grelwood", "Markoski")])
+        self.escreve(LOGIN, entrou("Red Vale"))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+
+    def test_reabrir_nao_reaplica_o_trecho_lido(self):
+        self.escreve(LOGIN, eh("Markoski"), entrou("Clearfell"))
+        primeiro = self.leitor()
+        self.assertEqual(self.visitas(primeiro.backlog), [("Clearfell", "Markoski")])
+        salvo = json.loads(json.dumps(primeiro.processed()))
+        self.escreve(entrou("Grelwood"))
+        segundo = self.leitor(processed=salvo)
+        self.assertEqual(self.visitas(segundo.backlog), [("Grelwood", "Markoski")])
+        self.assertEqual((segundo.character, segundo.zone), ("Markoski", "Grelwood"))
+        outro = self.leitor(processed={"identity": [0, 0], "offset": salvo["offset"]})
+        self.assertEqual(len(self.visitas(outro.backlog)), 2)
+        self.assertEqual(len(self.visitas(self.leitor(processed={"offset": "x"}).backlog)), 2)
+
+    def test_codigo_da_area_indica_o_ato(self):
+        leitor = self.leitor()
+        self.escreve(*(f'2026/12/09 10:00:00 1 2 [DEBUG Client 1] Generating level 9 area "{codigo}" with seed 1\n'
+                       for codigo in ("G1_4", "G4_town", "G5_1", "G6_2_1", "G9_1", "MapX")))
+        self.assertEqual(leitor.poll(), [("act", "Ato 1"), ("act", "Ato 4"), ("act", "Ato 5"), ("act", "Ato 6")])
 
 
 class ProgressoDaCampanha(unittest.TestCase):
-    def test_todas_as_areas_do_log_estao_na_rota(self):
-        from LogCampanha import ACT_AREAS, normalized
-        for indice, ato in enumerate(GUIA["acts"]):
-            rota = [normalized(area["name"]) for area in ato["zones"]]
-            self.assertEqual(sorted(rota), sorted(normalized(area) for area in ACT_AREAS[indice].split("|")))
+    def test_guia_bem_formado(self):
+        self.assertEqual(validate_guide(GUIA), [])
+
+    def test_validacao_aponta_erros(self):
+        ruim = {"acts": [{"name": "Ato 9", "zones": [], "steps": [
+            "Sem separador", "Vale · use para +30 de Espírito.",
+            {"text": "Vale · +10% de resistência a fogo.", "reward": {"type": "resist_cold", "value": 10}},
+            {"text": "Vale · algo.", "reward": {"type": "inventado"}}]}]}
+        self.assertEqual(len(validate_guide(ruim)), 4)
+
+    def test_indices_montados_do_guia(self):
+        self.assertEqual((ACT_BY_NAME, REWARD_BY_TEXT), guide_indexes(GUIA))
+        self.assertEqual(ACT_BY_NAME[normalized("The Molten Vault")], "Ato 3")
+        self.assertEqual(REWARD_BY_TEXT[(normalized("Journey's End"), normalized("2 Passive Skill Points"))],
+                         ("Ato 4", 1))
+        # As 18 recompensas reconhecidas pelo log; "Kedge Bay / Journey's End" conta nas duas áreas.
+        self.assertEqual(len(set(REWARD_BY_TEXT.values())), 18)
+
+    def test_mudancas_so_do_personagem_e_do_guia(self):
+        eventos = [("zone", "Clearfell", "Ato 1", "Alt"), ("visit", "Clearfell", "Alt"),
+                   ("visit", "Grelwood", "Markoski"), ("level", "Alt", 40), ("level", "Markoski", 7),
+                   ("reward", "Markoski", ("Ato 1", 0)), ("reward", "Markoski", ("Ato 1", 99)),
+                   ("reward", "Markoski", ("Ato 77", 0)), ("act", "Ato 77")]
+        ato = GUIA["acts"][0]
+        self.assertEqual(log_changes(GUIA, "markoski", eventos),
+                         ({step_key(GUIA["version"], ato, 0)}, {zone_key(GUIA["version"], ato, "Grelwood")}, 7, 0))
 
     def test_area_visitada_marca_a_etapa(self):
         chave = visited_zone_key(GUIA, "Clearfell")
@@ -186,25 +274,37 @@ class ProgressoDaCampanha(unittest.TestCase):
         estado = character_state(progresso, "markoski")
         self.assertEqual((estado["rewards"], estado["areas"], estado["level"]), ([antiga], [], None))
         salvo = json.loads(dump_progress(update_state(progresso, "markoski", level=12)))
-        self.assertEqual(salvo["markoski"], {"rewards": [antiga], "areas": [], "level": 12})
+        # A versão 1.0.3 lê set(progresso[personagem]) e mantém as outras chaves ao salvar.
+        self.assertEqual(salvo["markoski"], [antiga])
+        self.assertEqual(salvo[CAMPAIGN_KEY], {"markoski": {"areas": [], "level": 12}})
+        self.assertEqual(character_state(salvo, "markoski")["level"], 12)
 
     def test_progresso_corrompido_nao_e_sobrescrito(self):
         with self.assertRaises(ValueError):
             load_progress("{quebrado")
         self.assertEqual(load_progress(""), {})
+        with tempfile.TemporaryDirectory() as pasta:
+            arquivo = Path(pasta) / "Progresso_atos.json"
+            arquivo.write_text("{quebrado", encoding="utf-8")
+            copia = quarantine(arquivo)
+            self.assertFalse(arquivo.exists())
+            self.assertRegex(copia.name, r"^Progresso_atos\.corrompido-\d{8}-\d{6}\.json$")
+            self.assertEqual(copia.read_text(encoding="utf-8"), "{quebrado")
 
     def test_tipos_de_recompensa(self):
-        self.assertEqual(reward_kind("Clearfell · Beira: use a cabeça para +10% de resistência a gelo."),
-                         ("resist", 10, "gelo"))
-        self.assertEqual(reward_kind("Freythorn · use o Gembloom Skull para +30 de Espírito."), ("spirit", 30, ""))
-        self.assertEqual(reward_kind("Khari Crossing · use o Molten Shrine para +5% de vida máxima."),
-                         ("life_pct", 5, ""))
+        frio = {"type": "resist_cold", "value": 10}
+        self.assertEqual(step_reward(GUIA["acts"][0]["steps"][0]), frio)
+        self.assertEqual(step_reward("Clearfell · Beira: use a cabeça para +10% de resistência a gelo."), frio)
+        self.assertEqual(step_reward("Khari Crossing · use o Molten Shrine para +5% de vida máxima."),
+                         {"type": "life_pct", "value": 5})
         self.assertIsNone(reward_kind("Ogham Village · Finding the Forge, se precisar."))
+        self.assertIsNone(reward_kind({"text": "Qimah · escolha.", "reward": {"type": "choice", "value": 0}}))
+        self.assertEqual(step_text({"text": "A · b"}), step_text("A · b"))
 
     def test_resumo_do_que_falta(self):
         texto = missing_summary(GUIA, character_state({}, "x"))
-        self.assertIn("+10% fogo", texto)
-        self.assertIn("+20% raio", texto)
+        self.assertIn("+10% res. fogo", texto)
+        self.assertIn("+20% res. raio", texto)
         self.assertIn("+100 de espírito", texto)
         coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][2], 3)])
         self.assertNotIn("fogo", missing_summary(GUIA, character_state(coletou, "x")))
@@ -224,6 +324,10 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertEqual(proxima, "Grelwood")
         self.assertEqual(faltam, len(GUIA["acts"][0]["steps"]))
         self.assertIsNone(compact_info(GUIA, "", estado)[2])
+
+    def test_modo_compacto_sem_zones(self):
+        guia = {"version": "x", "acts": [{"name": "Ato 5", "steps": ["Vila Nova · fale com o ferreiro."]}]}
+        self.assertEqual(compact_info(guia, "Vila Nova", character_state({}, "x")), ("fale com o ferreiro.", "", 1))
 
 
 if __name__ == "__main__":
