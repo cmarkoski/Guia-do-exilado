@@ -20,6 +20,23 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - Quando houver acesso ao PC do Markoski: validar overlay por cima do jogo, Client.txt real e atualização pelo botão.
 ### aprimora
 - Comparar com Exiled Exchange 2, Exile-UI e Craft of Exile 2 e listar o que falta, em ordem de valor.
+- 2026-12-09 · Pesquisa para o lote "builds" (fonte: código do PathOfBuilding-PoE2, MIT, commit 0ed218c):
+  - Links → URL do código (tabela `buildSites.websiteList` em `src/Modules/BuildSiteTools.lua`):
+    pobb.in/<id> → `https://pobb.in/pob/<id>`; poe.ninja/poe2/pob/<id> → `https://poe.ninja/poe2/pob/raw/<id>`;
+    pastebin.com/<id> → `https://pastebin.com/raw/<id>`; maxroll.gg/poe2/pob/<id> → `https://maxroll.gg/poe2/api/pob/<id>`;
+    pob.codes/b/<id> → `https://api.pob.codes/<id>/raw`; poe2db.tw/pob/<id> → `https://poe2db.tw/pob/<id>/raw`.
+    A resposta é o próprio código (base64+zlib), que já passa no `decode_pob`. O PoB manda User-Agent
+    `Path of Building/<versão>`; usar o nosso (`GuiaDoExilado/<VERSION>`) e tratar 429/Retry-After.
+  - Página de personagem do poe.ninja (builds): só há o botão "Copy PoB code"; sem API pública documentada → não automatizar.
+  - XML: `<Build level className ascendClassName mainSocketGroup targetVersion>` com filhos
+    `<PlayerStat stat="" value=""/>` (Life, EnergyShield, Mana, Spirit, FireResist, ColdResist, LightningResist,
+    ChaosResist, Armour, Evasion, TotalEHP, CombinedDPS, TotalDPS, FullDPS...), `<MinionStat>`, `<FullDPSSkill>`.
+    ItemSet/SkillSet/Spec NÃO têm atributo de nível: progressão só pelo `title` (ex.: "Lv 1-30").
+  - "É upgrade?": PoB2 mostra "Equipping this item in <slot> will give you:" + diferença de stats (verde/vermelho);
+    Exile-UI (modo league-start) compara com o item equipado: DPS/vel. ataque em armas, vida/resistências em defesa
+    e lista os stats desejados que se perdem; Exiled Exchange 2 não compara com equipamento (só preço/filtros).
+  - Proposta leve: comparar o item copiado com a peça do mesmo slot no conjunto ativo da build (afixos
+    por assinatura, vida/ES/res. somadas) e mostrar "+ ganha / − perde"; sem cálculo de DPS.
 ### design
 - Validar nos prints: barra de título escura (Win 11), ilustrações largas, modo compacto transparente.
 
