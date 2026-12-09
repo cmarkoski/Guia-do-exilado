@@ -20,12 +20,46 @@
       "name": "Ato 1",
       "route": "Riverbank → Clearfell → Grelwood → Red Vale. Volte à árvore com os Runed Spikes, atravesse Grim Tangle e pegue as duas partes da chave com Asinia e Draven no cemitério. Passe por Lachlann, Hunting Grounds, Farmlands e Village. Mate o Executioner e termine em Ogham Manor com Count Geonor.",
       "steps": [
-        "Clearfell · Beira: use a cabeça para +10% de resistência a gelo.",
-        "Hunting Grounds · Crowbell: pegue os pontos de passiva por conjunto de armas.",
-        "Freythorn · King in the Mists: use o Gembloom Skull para +30 de Espírito.",
-        "Ogham Farmlands · devolva o alaúde a Una e use o livro de passivas.",
+        {
+          "text": "Clearfell · Beira: use a cabeça para +10% de resistência a gelo.",
+          "reward": {
+            "type": "resist_cold",
+            "value": 10
+          },
+          "log": "+10% to Cold Resistance"
+        },
+        {
+          "text": "Hunting Grounds · Crowbell: pegue os pontos de passiva por conjunto de armas.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
+        {
+          "text": "Freythorn · King in the Mists: use o Gembloom Skull para +30 de Espírito.",
+          "reward": {
+            "type": "spirit",
+            "value": 30
+          },
+          "log": "+30 to Spirit"
+        },
+        {
+          "text": "Ogham Farmlands · devolva o alaúde a Una e use o livro de passivas.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
         "Ogham Village · Finding the Forge, se precisar liberar a bancada de reciclagem.",
-        "Ogham Manor · Candlemass: use a essência para +20 de vida máxima."
+        {
+          "text": "Ogham Manor · Candlemass: use a essência para +20 de vida máxima.",
+          "reward": {
+            "type": "life",
+            "value": 20
+          },
+          "log": "+20 to maximum Life"
+        }
       ],
       "tip": "Pule desvios de loot aleatório quando o dano estiver bom. Procure resistência a gelo antes de Geonor se estiver morrendo.",
       "route_steps": [
@@ -34,6 +68,88 @@
         "Atravesse Grim Tangle. Pegue as duas partes da chave com Asinia e Draven no cemitério.",
         "Passe por Lachlann, Hunting Grounds, Farmlands e Village. Derrote o Executioner.",
         "Em Ogham Manor, derrote Count Geonor."
+      ],
+      "zones": [
+        {
+          "name": "Riverbank",
+          "objective": "Início da campanha. Siga para o acampamento.",
+          "optional": false
+        },
+        {
+          "name": "Clearfell Encampment",
+          "objective": "Cidade do ato. Entregue as missões.",
+          "optional": false
+        },
+        {
+          "name": "Clearfell",
+          "objective": "Mate Beira e use a cabeça (+10% de resistência a gelo).",
+          "optional": false
+        },
+        {
+          "name": "Mud Burrow",
+          "objective": "Área lateral, fora da rota principal.",
+          "optional": true
+        },
+        {
+          "name": "Grelwood",
+          "objective": "Siga para Red Vale.",
+          "optional": false
+        },
+        {
+          "name": "Red Vale",
+          "objective": "Recolha os Runed Spikes e volte à árvore.",
+          "optional": false
+        },
+        {
+          "name": "Grim Tangle",
+          "objective": "Atravesse até o cemitério.",
+          "optional": false
+        },
+        {
+          "name": "Cemetery of the Eternals",
+          "objective": "Derrote Lachlann. Junte as partes da chave.",
+          "optional": false
+        },
+        {
+          "name": "Mausoleum of the Praetor",
+          "objective": "Pegue a parte da chave com Draven.",
+          "optional": false
+        },
+        {
+          "name": "Tomb of the Consort",
+          "objective": "Pegue a parte da chave com Asinia.",
+          "optional": false
+        },
+        {
+          "name": "Hunting Grounds",
+          "objective": "Derrote Crowbell (pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Freythorn",
+          "objective": "King in the Mists: use o Gembloom Skull (+30 de Espírito).",
+          "optional": true
+        },
+        {
+          "name": "Ogham Farmlands",
+          "objective": "Devolva o alaúde a Una e use o livro de passivas.",
+          "optional": false
+        },
+        {
+          "name": "Ogham Village",
+          "objective": "Derrote o Executioner.",
+          "optional": false
+        },
+        {
+          "name": "Manor Ramparts",
+          "objective": "Siga para Ogham Manor.",
+          "optional": false
+        },
+        {
+          "name": "Ogham Manor",
+          "objective": "Derrote Count Geonor. Use a essência de Candlemass (+20 de vida).",
+          "optional": false
+        }
       ]
     },
     {
@@ -41,46 +157,319 @@
       "route": "Vastiri Outskirts → Rathbreaker → Ardura Caravan. Abra a passagem de Halani, complete as missões do chifre pelo mapa da caravana e depois siga por Deshar, Spires e Dreadnought até Jamanra.",
       "steps": [
         "Traitor’s Passage · Balbala libera Trial of the Sekhemas, caminho para a primeira ascendência.",
-        "Keth · Kabala dá pontos de passiva. Recolha também a Kabala Clan Relic.",
+        {
+          "text": "Keth · Kabala dá pontos de passiva. Recolha também a Kabala Clan Relic.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
         "Bone Pits · pegue a Sun Clan Relic e leve as duas relíquias ao altar de Valley of the Titans para o espaço adicional de charm.",
-        "Deshar · leve a Final Letter a Shambrin e use o livro de passivas.",
-        "Spires of Deshar · toque o santuário Sisters of Garukhan para +10% de resistência a raio."
+        {
+          "text": "Deshar · leve a Final Letter a Shambrin e use o livro de passivas.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
+        {
+          "text": "Spires of Deshar · toque o santuário Sisters of Garukhan para +10% de resistência a raio.",
+          "reward": {
+            "type": "resist_lightning",
+            "value": 10
+          },
+          "log": "+10% to Lightning Resistance"
+        }
       ],
       "tip": "Se a Trial de Sekhemas estiver travando a rota, abra o acesso e volte com equipamento melhor.",
       "route_steps": [
         "Vastiri Outskirts → Rathbreaker → Ardura Caravan.",
         "Abra a passagem de Halani e complete as missões do chifre pelo mapa da caravana.",
         "Siga por Deshar, Spires e Dreadnought até Jamanra."
+      ],
+      "zones": [
+        {
+          "name": "Vastiri Outskirts",
+          "objective": "Derrote Rathbreaker e siga para a caravana.",
+          "optional": false
+        },
+        {
+          "name": "Ardura Caravan",
+          "objective": "Cidade do ato. Use o mapa da caravana.",
+          "optional": false
+        },
+        {
+          "name": "Mawdun Quarry",
+          "objective": "Siga para Mawdun Mine.",
+          "optional": false
+        },
+        {
+          "name": "Mawdun Mine",
+          "objective": "Derrote Rudja e liberte Risu.",
+          "optional": false
+        },
+        {
+          "name": "Traitor's Passage",
+          "objective": "Derrote Balbala (libera a Trial of the Sekhemas).",
+          "optional": false
+        },
+        {
+          "name": "Halani Gates",
+          "objective": "Abra a passagem de Halani.",
+          "optional": false
+        },
+        {
+          "name": "Mastodon Badlands",
+          "objective": "Missão do chifre. Siga para Bone Pits.",
+          "optional": false
+        },
+        {
+          "name": "Bone Pits",
+          "objective": "Pegue a Sun Clan Relic.",
+          "optional": false
+        },
+        {
+          "name": "Keth",
+          "objective": "Derrote Kabala (pontos de passiva) e pegue a Kabala Clan Relic.",
+          "optional": false
+        },
+        {
+          "name": "Lost City",
+          "objective": "Siga para Buried Shrines.",
+          "optional": false
+        },
+        {
+          "name": "Buried Shrines",
+          "objective": "Missão do chifre.",
+          "optional": false
+        },
+        {
+          "name": "Valley of the Titans",
+          "objective": "Leve as duas relíquias ao altar (espaço de charm).",
+          "optional": false
+        },
+        {
+          "name": "Titan Grotto",
+          "objective": "Missão do chifre.",
+          "optional": false
+        },
+        {
+          "name": "Deshar",
+          "objective": "Leve a Final Letter a Shambrin e use o livro de passivas.",
+          "optional": false
+        },
+        {
+          "name": "Path of Mourning",
+          "objective": "Siga para Spires of Deshar.",
+          "optional": false
+        },
+        {
+          "name": "Spires of Deshar",
+          "objective": "Toque o santuário das Sisters of Garukhan (+10% de resistência a raio).",
+          "optional": false
+        },
+        {
+          "name": "Dreadnought",
+          "objective": "Siga até a vanguarda.",
+          "optional": false
+        },
+        {
+          "name": "Dreadnought Vanguard",
+          "objective": "Derrote Jamanra.",
+          "optional": false
+        }
       ]
     },
     {
       "name": "Ato 3",
       "route": "Sandswept Marsh → Jungle Ruins → Ziggurat Encampment. Siga as missões de Jiquani, canais e portal para o passado. Passe por Aggorat e termine com Doryani em Black Chambers.",
       "steps": [
-        "Jungle Ruins · Mighty Silverfist dá pontos de passiva.",
-        "Venom Crypts · entregue o veneno a Servi. Leia as opções antes de consumir, pois a escolha é definitiva.",
-        "Azak Bog · Ignagduk dá +30 de Espírito. Use o item da recompensa.",
-        "Jiquani’s Machinarium · Blackjaw dá +10% de resistência a fogo. Use o Flame Core.",
+        {
+          "text": "Jungle Ruins · Mighty Silverfist dá pontos de passiva.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
+        {
+          "text": "Venom Crypts · entregue o veneno a Servi. Leia as opções antes de consumir, pois a escolha é definitiva.",
+          "reward": {
+            "type": "choice",
+            "value": 0
+          }
+        },
+        {
+          "text": "Azak Bog · Ignagduk dá +30 de Espírito. Use o item da recompensa.",
+          "reward": {
+            "type": "spirit",
+            "value": 30
+          },
+          "log": "+30 to Spirit"
+        },
+        {
+          "text": "Jiquani’s Machinarium · Blackjaw dá +10% de resistência a fogo. Use o Flame Core.",
+          "reward": {
+            "type": "resist_fire",
+            "value": 10
+          },
+          "log": "+10% to Fire Resistance"
+        },
         "Chimeral Wetlands · Xyclucian abre o acesso ao Trial of Chaos.",
-        "Aggorat · recolha o Sacrificial Heart, use a adaga no altar e resgate os pontos."
+        {
+          "text": "Aggorat · recolha o Sacrificial Heart, use a adaga no altar e resgate os pontos.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        }
       ],
       "tip": "Em Aggorat, confira o coração antes de sair. A história avança mesmo sem essa recompensa.",
       "route_steps": [
         "Sandswept Marsh → Jungle Ruins → Ziggurat Encampment.",
         "Siga as missões de Jiquani e dos canais. Use o portal para o passado.",
         "Passe por Aggorat e derrote Doryani em Black Chambers."
+      ],
+      "zones": [
+        {
+          "name": "Sandswept Marsh",
+          "objective": "Siga para o acampamento.",
+          "optional": false
+        },
+        {
+          "name": "Ziggurat Encampment",
+          "objective": "Cidade do ato. Entregue as missões.",
+          "optional": false
+        },
+        {
+          "name": "Jungle Ruins",
+          "objective": "Derrote Mighty Silverfist (pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Venom Crypts",
+          "objective": "Pegue o veneno para Servi. A escolha é definitiva.",
+          "optional": true
+        },
+        {
+          "name": "Infested Barrens",
+          "objective": "Acesso a Chimeral Wetlands, Azak Bog e Matlan Waterways.",
+          "optional": false
+        },
+        {
+          "name": "Azak Bog",
+          "objective": "Derrote Ignagduk (+30 de Espírito).",
+          "optional": true
+        },
+        {
+          "name": "Chimeral Wetlands",
+          "objective": "Derrote Xyclucian (acesso ao Trial of Chaos).",
+          "optional": false
+        },
+        {
+          "name": "Jiquani's Machinarium",
+          "objective": "Derrote Blackjaw e use o Flame Core (+10% de resistência a fogo).",
+          "optional": false
+        },
+        {
+          "name": "Jiquani's Sanctum",
+          "objective": "Missões de Jiquani.",
+          "optional": false
+        },
+        {
+          "name": "Matlan Waterways",
+          "objective": "Missão dos canais.",
+          "optional": false
+        },
+        {
+          "name": "Drowned City",
+          "objective": "Siga para Apex of Filth.",
+          "optional": false
+        },
+        {
+          "name": "Molten Vault",
+          "objective": "Área lateral: Reforging Bench.",
+          "optional": true
+        },
+        {
+          "name": "Apex of Filth",
+          "objective": "Derrote o chefe no topo e siga para Temple of Kopec.",
+          "optional": false
+        },
+        {
+          "name": "Temple of Kopec",
+          "objective": "Use o portal para o passado.",
+          "optional": false
+        },
+        {
+          "name": "Utzaal",
+          "objective": "Passado: derrote Viper Napuatzi e siga até Aggorat.",
+          "optional": false
+        },
+        {
+          "name": "Aggorat",
+          "objective": "Use a adaga no altar com o Sacrificial Heart (pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Black Chambers",
+          "objective": "Derrote Doryani.",
+          "optional": false
+        }
       ]
     },
     {
       "name": "Ato 4",
       "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão.",
       "steps": [
-        "Isle of Kin · Blind Beast: use a Sulphite Potion para +10% de resistência a raio.",
-        "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas.",
-        "Abandoned Prison · escolha o bônus de recuperação de frasco na Goddess of Justice.",
-        "Eye of Hinekora · Silent Hall: procure o segredo de +5% de mana máxima.",
-        "Halls of the Dead · faça o Trial of the Ancestors e recolha os pontos. Leia as opções de tatuagem antes de consumir.",
-        "Kingsmarch · resgate o livro da missão Siege of Oriath."
+        {
+          "text": "Isle of Kin · Blind Beast: use a Sulphite Potion para +10% de resistência a raio.",
+          "reward": {
+            "type": "resist_lightning",
+            "value": 10
+          },
+          "log": "+10% to Lightning Resistance"
+        },
+        {
+          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
+        {
+          "text": "Abandoned Prison · escolha o bônus de recuperação de frasco na Goddess of Justice.",
+          "reward": {
+            "type": "choice",
+            "value": 0
+          }
+        },
+        {
+          "text": "Eye of Hinekora · Silent Hall: procure o segredo de +5% de mana máxima.",
+          "reward": {
+            "type": "mana_pct",
+            "value": 5
+          },
+          "log": "5% increased maximum Mana"
+        },
+        {
+          "text": "Halls of the Dead · faça o Trial of the Ancestors e recolha os pontos. Leia as opções de tatuagem antes de consumir.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
+        {
+          "text": "Kingsmarch · resgate o livro da missão Siege of Oriath (Book of Specialisation, 2 pontos de passiva).",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        }
       ],
       "tip": "Junte o objetivo principal e o bônus permanente de cada ilha na mesma visita.",
       "route_steps": [
@@ -88,40 +477,236 @@
         "Nas ilhas, conclua os objetivos de The Search.",
         "Siga por Arastas, Excavation e Ngakanu até Tavakai.",
         "Volte a Kingsmarch para entregar a missão."
+      ],
+      "zones": [
+        {
+          "name": "Kingsmarch",
+          "objective": "Entregue o documento a Makoru e use o navio. Volte no fim para entregar a missão.",
+          "optional": false
+        },
+        {
+          "name": "Isle of Kin",
+          "objective": "Derrote a Blind Beast e use a Sulphite Potion (+10% de resistência a raio).",
+          "optional": false
+        },
+        {
+          "name": "Volcanic Warrens",
+          "objective": "Objetivo de The Search.",
+          "optional": false
+        },
+        {
+          "name": "Eye of Hinekora",
+          "objective": "Silent Hall: segredo de +5% de mana máxima.",
+          "optional": false
+        },
+        {
+          "name": "Halls of the Dead",
+          "objective": "Trial of the Ancestors (pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Shrike Island",
+          "objective": "Derrote Scourge of the Skies.",
+          "optional": false
+        },
+        {
+          "name": "Whakapanu Island",
+          "objective": "Siga para Singing Caverns.",
+          "optional": false
+        },
+        {
+          "name": "Singing Caverns",
+          "objective": "Derrote Diamora.",
+          "optional": false
+        },
+        {
+          "name": "Abandoned Prison",
+          "objective": "Escolha o bônus de frasco na Goddess of Justice.",
+          "optional": false
+        },
+        {
+          "name": "Solitary Confinement",
+          "objective": "Derrote The Prisoner.",
+          "optional": false
+        },
+        {
+          "name": "Kedge Bay",
+          "objective": "Dark Mists: objetivo de The Search.",
+          "optional": false
+        },
+        {
+          "name": "Journey's End",
+          "objective": "Omniphobia: recolha o livro de passivas.",
+          "optional": false
+        },
+        {
+          "name": "Arastas",
+          "objective": "Siga para Excavation.",
+          "optional": false
+        },
+        {
+          "name": "Excavation",
+          "objective": "Derrote Benedictus e siga até Ngakanu.",
+          "optional": false
+        },
+        {
+          "name": "Ngakanu",
+          "objective": "Siga até Tavakai.",
+          "optional": false
+        },
+        {
+          "name": "Heart of the Tribe",
+          "objective": "Derrote Tavakai e volte a Kingsmarch.",
+          "optional": false
+        }
       ]
     },
     {
       "name": "Holten",
       "route": "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten. Siga a investigação da escuridão e termine em Holten Estate com Wulfric e Elswyth.",
       "steps": [
-        "Wolvenhold · derrote Oswin e resgate os pontos de passiva."
+        {
+          "text": "Wolvenhold · derrote Oswin e resgate os pontos de passiva.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        }
       ],
       "tip": "Entregue as missões antes de partir para outro interlúdio.",
       "route_steps": [
         "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten.",
         "Siga a investigação da escuridão até Holten Estate. Derrote Wulfric e Elswyth."
+      ],
+      "zones": [
+        {
+          "name": "Refuge",
+          "objective": "Início do interlúdio.",
+          "optional": false
+        },
+        {
+          "name": "Scorched Farmlands",
+          "objective": "Siga a investigação da escuridão.",
+          "optional": false
+        },
+        {
+          "name": "Stones of Serle",
+          "objective": "Siga para Blackwood.",
+          "optional": false
+        },
+        {
+          "name": "Blackwood",
+          "objective": "Siga para Holten.",
+          "optional": false
+        },
+        {
+          "name": "Holten",
+          "objective": "Siga para Holten Estate.",
+          "optional": false
+        },
+        {
+          "name": "Wolvenhold",
+          "objective": "Derrote Oswin (pontos de passiva).",
+          "optional": true
+        },
+        {
+          "name": "Holten Estate",
+          "objective": "Derrote Wulfric e Elswyth.",
+          "optional": false
+        }
       ]
     },
     {
       "name": "Barya",
       "route": "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary → Galai Gates → Qimah → Qimah Reservoir. Termine com Azmadi.",
       "steps": [
-        "Khari Crossing · mate Akthi e Anundr para os pontos de passiva.",
-        "Khari Crossing · use o Molten Shrine para +5% de vida máxima.",
-        "Qimah · escolha um bônus nos Seven Pillars que resolva uma necessidade da build."
+        {
+          "text": "Khari Crossing · mate Akthi e Anundr para os pontos de passiva.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          },
+          "log": "2 Passive Skill Points"
+        },
+        {
+          "text": "Khari Crossing · use o Molten Shrine para +5% de vida máxima.",
+          "reward": {
+            "type": "life_pct",
+            "value": 5
+          },
+          "log": "5% increased maximum Life"
+        },
+        {
+          "text": "Qimah · escolha um bônus nos Seven Pillars que resolva uma necessidade da build.",
+          "reward": {
+            "type": "choice",
+            "value": 0
+          }
+        }
       ],
       "tip": "Faça os dois objetivos de Khari Crossing na mesma passagem.",
       "route_steps": [
         "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary.",
         "Passe por Galai Gates e Qimah. Enfrente Azmadi no Qimah Reservoir."
+      ],
+      "zones": [
+        {
+          "name": "Khari Bazaar",
+          "objective": "Início do interlúdio.",
+          "optional": false
+        },
+        {
+          "name": "Khari Crossing",
+          "objective": "Mate Akthi e Anundr (passivas) e use o Molten Shrine (+5% de vida).",
+          "optional": false
+        },
+        {
+          "name": "Pools of Khatal",
+          "objective": "Siga para Sel Khari Sanctuary.",
+          "optional": false
+        },
+        {
+          "name": "Sel Khari Sanctuary",
+          "objective": "Siga para Galai Gates.",
+          "optional": false
+        },
+        {
+          "name": "Galai Gates",
+          "objective": "Siga para Qimah.",
+          "optional": false
+        },
+        {
+          "name": "Qimah",
+          "objective": "Escolha um bônus nos Seven Pillars.",
+          "optional": false
+        },
+        {
+          "name": "Qimah Reservoir",
+          "objective": "Derrote Azmadi.",
+          "optional": false
+        }
       ]
     },
     {
       "name": "Doryani",
       "route": "Glade → Ashen Forest → Kriar Village → Glacial Tarn → Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault. Derrote Zolin e Zelina e termine os diálogos para liberar o Atlas.",
       "steps": [
-        "Kriar Village · derrote Lythara, use a recompensa e ganhe +40 de Espírito.",
-        "Howling Caves · derrote o Yeti e entregue a recompensa a Hilda para os pontos de passiva.",
+        {
+          "text": "Kriar Village · derrote Lythara, use a recompensa e ganhe +40 de Espírito.",
+          "reward": {
+            "type": "spirit",
+            "value": 40
+          },
+          "log": "+40 to Spirit"
+        },
+        {
+          "text": "Howling Caves · derrote o Yeti e entregue a recompensa a Hilda para os pontos de passiva.",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
         "Kriar Peaks · confira o único oferecido por Elder Madox se beneficiar sua build.",
         "Após os interlúdios · finalize os diálogos e confira as recompensas pendentes antes do primeiro mapa."
       ],
@@ -130,6 +715,48 @@
         "Glade → Ashen Forest → Kriar Village → Glacial Tarn.",
         "Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault.",
         "Derrote Zolin e Zelina e conclua os diálogos que liberam o Atlas."
+      ],
+      "zones": [
+        {
+          "name": "Glade",
+          "objective": "Início do interlúdio.",
+          "optional": false
+        },
+        {
+          "name": "Ashen Forest",
+          "objective": "Siga para Kriar Village.",
+          "optional": false
+        },
+        {
+          "name": "Kriar Village",
+          "objective": "Derrote Lythara e use a recompensa (+40 de Espírito).",
+          "optional": false
+        },
+        {
+          "name": "Glacial Tarn",
+          "objective": "Siga para Howling Caves.",
+          "optional": false
+        },
+        {
+          "name": "Howling Caves",
+          "objective": "Derrote o Yeti e entregue a recompensa a Hilda (passivas).",
+          "optional": false
+        },
+        {
+          "name": "Kriar Peaks",
+          "objective": "Confira o único de Elder Madox.",
+          "optional": false
+        },
+        {
+          "name": "Etched Ravine",
+          "objective": "Siga para Cuachic Vault.",
+          "optional": false
+        },
+        {
+          "name": "Cuachic Vault",
+          "objective": "Derrote Zolin e Zelina e conclua os diálogos do Atlas.",
+          "optional": false
+        }
       ]
     }
   ]

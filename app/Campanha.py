@@ -1,6 +1,7 @@
 """Campaign route and per-character reward tracking."""
 import ctypes
 import json
+import logging
 import sys
 from pathlib import Path
 import tkinter as tk
@@ -8,7 +9,12 @@ from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
 from Configuracao import data_file, resource, write_atomic
-from LogCampanha import ACT_BY_NAME, CampaignLog, automatic_log, normalized
+from LogCampanha import CampaignLog, automatic_log, normalized
+from Progresso import (DEFAULT_CHARACTER, act_index_of, act_status, character_state, compact_info, dump_progress,
+                       load_progress, log_changes, missing_report, missing_summary, quarantine, reward_kind,
+                       step_key, step_parts, step_zones, update_state, zone_key)
+
+log = logging.getLogger("campanha")
 
 GUIDE = resource("Atos.json")
 PROGRESS = data_file("Progresso_atos.json", "Craft_Guiado_Atos.json")
@@ -109,27 +115,20 @@ def dark_titlebar(window):
         pass
 
 
-def step_key(version, act, index):
-    return f"{version}|{act['name']}|{index + 1}"
+def read_progress(fallback):
+    """(progresso salvo, None); se o arquivo estiver corrompido, (fallback, caminho da cópia guardada)."""
+    if not PROGRESS.exists():
+        return {}, None
+    try:
+        return load_progress(PROGRESS.read_text(encoding="utf-8")), None
+    except ValueError:
+        copy = quarantine(PROGRESS)
+        log.exception("Progresso corrompido; cópia guardada em %s", copy)
+        return fallback, copy
 
 
 def next_pending(items, marked):
     return next(((a, s) for a, s, key in items if key not in marked), None)
-
-
-def compact_objective(acts, version, zone, marked):
-    key = normalized(zone)
-    act_index = ACT_BY_NAME.get(key)
-    if act_index is None:
-        return "Entre em uma área reconhecida para ver o objetivo."
-    act = acts[act_index]
-    for index, step in enumerate(act["steps"]):
-        title, _, instruction = step.partition(" · ")
-        if key in [normalized(label) for label in title.split(" / ")] and step_key(version, act, index) not in marked:
-            return instruction or step
-    if key == "freythorn":
-        return "Recompensa coletada. Volte para Hunting Grounds."
-    return f"{act['name']} · Sem recompensa pendente reconhecida nesta área. Consulte a rota no guia."
 
 
 class Campaign:
@@ -145,10 +144,14 @@ class Campaign:
         self.detected_act = None
         self.timer = None
         self.mini = None
+        self.view = "rota"
         try:
             settings = json.loads(LOG_SETTINGS.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             settings = {}
+        self.processed = settings.get("processed")  # trecho do log já aplicado
+        self.unsaved = []  # eventos do log que ainda não foram gravados no progresso
+        self.save_failed = False
         self.window = tk.Toplevel(root)
         self.window.title("Guia do Exilado · Campanha")
         self.window.geometry("1040x690")
@@ -174,6 +177,8 @@ class Campaign:
                          highlightbackground=EDGE, highlightcolor=ACCENT)
         entry.pack(side="right", ipady=6)
         tk.Label(top, text="Personagem", bg=BG, fg=MUTED).pack(side="right", padx=10)
+        self.level_label = tk.Label(top, text="", bg=BG, fg=ACCENT, font=("Segoe UI", 10, "bold"))
+        self.level_label.pack(side="right", padx=(0, 4))
         tracking = tk.Frame(self.window, bg=BG, padx=20)
         tracking.pack(fill="x", pady=(0, 10))
         self.track_label = tk.Label(tracking, text="Procurando Client.txt…", bg=BG, fg=MUTED)
@@ -197,7 +202,7 @@ class Campaign:
         self.sidebar.pack_propagate(False)
         self.card = tk.Frame(body, bg=PANEL, padx=18, pady=15)
         self.card.pack(side="left", fill="both", expand=True)
-        self.character.trace_add("write", self.resume)
+        self.character.trace_add("write", self.character_changed)
         self.resume()
         self.window.protocol("WM_DELETE_WINDOW", self.return_to_panel)
         self.window.bind("<Escape>", lambda _event: self.return_to_panel())
@@ -209,7 +214,7 @@ class Campaign:
         if self.mini is None:
             self.mini = tk.Toplevel(self.root)
             self.mini.title("Guia do Exilado · Rota")
-            self.mini.geometry(f"350x145+{max(0, self.window.winfo_screenwidth() - 390)}+65")
+            self.mini.geometry(f"350x165+{max(0, self.window.winfo_screenwidth() - 390)}+65")
             self.mini.configure(bg=BG)
             pin_on_top(self.mini)
             self.mini.protocol("WM_DELETE_WINDOW", self.restore_full)
@@ -221,7 +226,9 @@ class Campaign:
             full.configure(padx=7, pady=1, font=("Segoe UI", 11))
             full.pack(side="right")
             self.mini.attributes("-alpha", 0.92)
-            self.mini_task = tk.Label(self.mini, bg=BG, fg=TEXT, justify="left", anchor="w", wraplength=319)
+            self.mini_next = tk.Label(self.mini, bg=BG, fg=MUTED, justify="left", anchor="w", wraplength=330)
+            self.mini_next.pack(side="bottom", fill="x", padx=10, pady=(0, 6))
+            self.mini_task = tk.Label(self.mini, bg=BG, fg=TEXT, justify="left", anchor="nw", wraplength=330)
             self.mini_task.pack(fill="both", expand=True, padx=10, pady=5)
         self.window.withdraw()
         show_on_top(self.mini)
@@ -238,7 +245,13 @@ class Campaign:
             return
         zone = self.reader.zone if self.reader else ""
         self.mini_zone.configure(text=zone or "Aguardando área")
-        self.mini_task.configure(text=compact_objective(self.acts, self.guide["version"], zone, self.marked()))
+        objective, following, left = compact_info(self.guide, zone, self.state())
+        self.mini_task.configure(text=objective)
+        parts = [f"Próxima: {following}"] if following else []
+        if left is not None:
+            parts.append("Recompensas do ato completas" if not left else
+                         f"Falta{'' if left == 1 else 'm'} {left} recompensa{'' if left == 1 else 's'} no ato")
+        self.mini_next.configure(text="  ·  ".join(parts))
 
     def return_to_panel(self, action=None):
         self.save_log_settings()
@@ -251,11 +264,16 @@ class Campaign:
 
     def save_log_settings(self):
         if self.reader:
+            # O ponto de leitura só avança com tudo gravado e com personagem definido; senão o
+            # trecho é relido na próxima abertura.
+            if not self.unsaved and self.key() != DEFAULT_CHARACTER:
+                self.processed = self.reader.processed()
             try:
                 write_atomic(LOG_SETTINGS, json.dumps({"path": str(self.reader.path),
-                                                      "character": self.character.get()}, ensure_ascii=False))
+                                                      "character": self.character.get(),
+                                                      "processed": self.processed}, ensure_ascii=False))
             except OSError:
-                pass
+                log.exception("Não foi possível salvar %s", LOG_SETTINGS)
 
     def choose_log(self):
         path = filedialog.askopenfilename(parent=self.window, title="Escolher Client.txt do Path of Exile 2",
@@ -268,17 +286,32 @@ class Campaign:
             self.track_label.configure(text="Client.txt não encontrado. Escolha o arquivo do PoE2.")
             return
         try:
-            self.reader = CampaignLog(path)
+            self.reader = CampaignLog(path, self.guide, self.processed, self.character.get())
         except OSError:
             self.track_label.configure(text="Não foi possível ler o Client.txt.")
             return
-        self.detected_act = ACT_BY_NAME.get(normalized(self.reader.zone))
+        self.fill_character()
+        backlog, self.reader.backlog = self.reader.backlog, []
+        self.handle_events(backlog, follow=False)
+        self.detected_act = act_index_of(self.guide, self.reader.zone)
         self.follow_current_zone()
         self.update_tracking()
         self.save_log_settings()
 
-    def update_tracking(self):
+    def fill_character(self):
+        """Sem nome escolhido na janela, usa o personagem confirmado pelo log."""
+        if self.key() == DEFAULT_CHARACTER and self.reader.character:
+            self.character.set(self.reader.character)
+
+    def character_changed(self, *_):
         if self.reader:
+            self.reader.expected = self.character.get()
+        self.resume()
+
+    def update_tracking(self):
+        if self.save_failed:
+            self.track_label.configure(text="Não foi possível salvar o progresso · tentando de novo")
+        elif self.reader:
             zone = self.reader.zone
             if zone.startswith("("):
                 zone = ""
@@ -295,7 +328,7 @@ class Campaign:
         marked = self.marked()
         zone = normalized(self.reader.zone)
         local = next((index for index, step in enumerate(act["steps"])
-                      if zone and zone in [normalized(label) for label in step.partition(" · ")[0].split(" / ")]
+                      if zone and zone in step_zones(step)
                       and step_key(self.guide["version"], act, index) not in marked), None)
         missing = next((index for index in range(len(act["steps"]))
                         if step_key(self.guide["version"], act, index) not in marked), 0)
@@ -308,26 +341,29 @@ class Campaign:
             except OSError:
                 self.track_label.configure(text="Log indisponível · tentando reconectar")
             else:
-                if self.key() == "meu personagem" and self.reader.character:
-                    self.character.set(self.reader.character)
-                additions = set()
-                follow = False
-                for event in events:
-                    if event[0] == "zone":
-                        if event[2] is not None:
-                            self.detected_act, follow = event[2], True
-                    elif event[0] == "act":
-                        self.detected_act, follow = event[1], True
-                    elif event[0] == "reward" and event[1].casefold() == self.key():
-                        a, s = event[2]
-                        additions.add(step_key(self.guide["version"], self.acts[a], s))
-                if additions - self.marked():
-                    self.save_marks(additions=additions)
-                if follow:
-                    self.follow_current_zone()
+                self.fill_character()
+                if events or self.unsaved:
+                    self.handle_events(events)
+                    self.save_log_settings()
                 self.update_tracking()
                 self.refresh_compact()
         self.timer = self.window.after(850, self.poll_log)
+
+    def handle_events(self, events, follow=True):
+        """Aplica os eventos do log ao personagem escolhido: área visitada, recompensa e nível."""
+        rewards, areas, level, detected = log_changes(self.guide, self.key(), self.unsaved + events)
+        state = self.state()
+        saved = True
+        if rewards - set(state["rewards"]) or areas - set(state["areas"]) or (level and level != state["level"]):
+            saved = self.save_marks(additions=rewards, areas=areas, level=level, automatic=True)
+        # Se a gravação falhou, os eventos deste personagem voltam na próxima leitura.
+        self.unsaved = [] if saved else [event for event in self.unsaved + events
+                                         if event[0] in ("visit", "reward", "level")]
+        self.save_failed = not saved
+        if detected is not None:
+            self.detected_act = detected
+            if follow:
+                self.follow_current_zone()
 
     def button(self, parent, text, command, active=False):
         return tk.Button(parent, text=text, command=command, bg=ACCENT if active else EDGE,
@@ -335,10 +371,13 @@ class Campaign:
                          relief="flat", bd=0, padx=10, pady=6, cursor="hand2")
 
     def key(self):
-        return self.character.get().strip().casefold() or "meu personagem"
+        return self.character.get().strip().casefold() or DEFAULT_CHARACTER
+
+    def state(self):
+        return character_state(self.progress, self.key())
 
     def marked(self):
-        return set(self.progress.get(self.key(), []))
+        return set(self.state()["rewards"])
 
     def resume(self, *_):
         self.position = next_pending(self.items, self.marked()) or self.items[-1][:2]
@@ -346,6 +385,11 @@ class Campaign:
 
     def select(self, a, s):
         self.position = (a, s)
+        self.view = "rota"
+        self.render()
+
+    def show_missing(self):
+        self.view = "falta"
         self.render()
 
     def go_to_pending(self):
@@ -358,40 +402,79 @@ class Campaign:
         reward = step_key(self.guide["version"], self.acts[a], s)
         self.save_marks(toggle=reward)
 
-    def save_marks(self, additions=(), toggle=None):
+    def save_marks(self, additions=(), toggle=None, areas=(), toggle_area=None, level=None, automatic=False):
+        """Grava as marcações. Nas automáticas (do log) a falha não abre janela por cima do jogo."""
         try:
-            current = json.loads(PROGRESS.read_text(encoding="utf-8")) if PROGRESS.exists() else {}
-            marked = set(current.get(self.key(), []))
-            marked.update(additions)
-            if toggle:
-                marked.symmetric_difference_update({toggle})
-            current[self.key()] = sorted(marked)
-            write_atomic(PROGRESS, json.dumps(current, ensure_ascii=False, indent=2))
-        except (OSError, ValueError):
-            messagebox.showwarning("Campanha", "Não foi possível salvar a marcação.", parent=self.window)
-            return
+            current, _ = read_progress(self.progress)
+            current = update_state(current, self.key(), rewards_add=additions, areas_add=areas,
+                                   toggle_reward=toggle, toggle_area=toggle_area, level=level)
+            write_atomic(PROGRESS, dump_progress(current))
+        except OSError:
+            if not automatic:
+                log.exception("Não foi possível salvar %s", PROGRESS)
+                messagebox.showwarning("Campanha", "Não foi possível salvar a marcação.", parent=self.window)
+            elif not self.save_failed:  # uma vez só: a gravação é repetida a cada leitura do log
+                log.exception("Não foi possível salvar %s", PROGRESS)
+            return False
         self.progress = current
         self.render()
         self.refresh_compact()
+        return True
 
     def render(self):
         for frame in (self.sidebar, self.card):
             for child in frame.winfo_children():
                 child.destroy()
-        a, s = self.position
-        act = self.acts[a]
-        marked = self.marked()
-        done = sum(key in marked for _, _, key in self.items)
-        tk.Label(self.sidebar, text=f"Recompensas  {done}/{len(self.items)}", bg=PANEL, fg=ACCENT,
+        state = self.state()
+        level = state["level"]
+        self.level_label.configure(text=f"Nível {level}" if level else "")
+        statuses = [act_status(self.guide, index, state) for index in range(len(self.acts))]
+        done = sum(status["done"] for status in statuses)
+        total = sum(status["total"] for status in statuses)
+        tk.Label(self.sidebar, text=f"Progresso  {done}/{total}", bg=PANEL, fg=ACCENT,
                  font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=12, pady=(15, 8))
-        ttk.Progressbar(self.sidebar, maximum=len(self.items), value=done).pack(fill="x", padx=12, pady=(0, 10))
-        for index, chapter in enumerate(self.acts):
-            count = sum(step_key(self.guide["version"], chapter, n) in marked for n in range(len(chapter["steps"])))
+        ttk.Progressbar(self.sidebar, maximum=max(1, total), value=done).pack(fill="x", padx=12, pady=(0, 10))
+        self.button(self.sidebar, "O que falta", self.show_missing,
+                    self.view == "falta").pack(fill="x", padx=12, pady=(0, 8))
+        marked = set(state["rewards"])
+        for index, (chapter, status) in enumerate(zip(self.acts, statuses)):
             first = next((n for n in range(len(chapter["steps"]))
                           if step_key(self.guide["version"], chapter, n) not in marked), 0)
-            self.button(self.sidebar, f"{chapter['name']}    {count}/{len(chapter['steps'])}",
-                        lambda i=index, n=first: self.select(i, n), index == a).pack(fill="x", padx=12, pady=3)
+            self.button(self.sidebar, f"{chapter['name']}    {status['done']}/{status['total']}",
+                        lambda i=index, n=first: self.select(i, n),
+                        self.view == "rota" and index == self.position[0]).pack(fill="x", padx=12, pady=3)
+        if self.view == "falta":
+            self.render_missing(state)
+        else:
+            self.render_route(state)
 
+    def clickable(self, text_widget, tag, command):
+        text_widget.tag_bind(tag, "<Button-1>", lambda _event: command())
+        text_widget.tag_bind(tag, "<Enter>", lambda _event: text_widget.configure(cursor="hand2"))
+        text_widget.tag_bind(tag, "<Leave>", lambda _event: text_widget.configure(cursor=""))
+
+    def scrolled_text(self, parent, height=8):
+        scroll = ttk.Scrollbar(parent)
+        scroll.pack(side="right", fill="y")
+        text = tk.Text(parent, width=1, height=height, bg=BG, fg=TEXT, wrap="word", cursor="",
+                       relief="flat", highlightthickness=0, yscrollcommand=scroll.set,
+                       font=("Segoe UI", 10), padx=2)
+        scroll.configure(command=text.yview)
+        text.pack(side="left", fill="both", expand=True)
+        text.tag_configure("done", foreground=MUTED)
+        text.tag_configure("muted", foreground=MUTED)
+        text.tag_configure("title", foreground=ACCENT, font=("Segoe UI", 10, "bold"))
+        text.tag_configure("head", foreground=TEXT, font=("Georgia", 13, "bold"))
+        text.tag_configure("permanent", foreground=ACCENT, font=("Segoe UI", 10, "bold"))
+        text.tag_configure("behind", foreground=BG, background=ACCENT, font=("Segoe UI", 10, "bold"))
+        return text
+
+    def render_route(self, state):
+        a, s = self.position
+        act = self.acts[a]
+        marked = set(state["rewards"])
+        visited = set(state["areas"])
+        version = self.guide["version"]
         tk.Label(self.card, text=act["name"], bg=PANEL, fg=TEXT,
                  font=("Georgia", 22, "bold")).pack(anchor="w", pady=(0, 7))
         sections = tk.Frame(self.card, bg=PANEL)
@@ -402,15 +485,24 @@ class Campaign:
 
         route = tk.Frame(sections, bg=BG, padx=11, pady=9)
         route.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
-        tk.Label(route, text="Rota principal", bg=BG, fg=ACCENT,
+        zones = act.get("zones", [])
+        required = [zone for zone in zones if not zone.get("optional")]
+        seen = sum(zone_key(version, act, zone["name"]) in visited for zone in required)
+        heading = f"Rota principal · áreas {seen}/{len(required)}" if zones else "Rota principal"
+        tk.Label(route, text=heading, bg=BG, fg=ACCENT,
                  font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
-        scroll = ttk.Scrollbar(route)
-        scroll.pack(side="right", fill="y")
-        path = tk.Text(route, width=1, height=8, bg=BG, fg=TEXT, wrap="word",
-                       relief="flat", highlightthickness=0, yscrollcommand=scroll.set,
-                       font=("Segoe UI", 10), padx=2)
-        scroll.configure(command=path.yview)
-        path.pack(side="left", fill="both", expand=True)
+        path = self.scrolled_text(route)
+        for number, zone in enumerate(zones):
+            key = zone_key(version, act, zone["name"])
+            tag = f"zone{number}"
+            been = key in visited
+            optional = "  (opcional)" if zone.get("optional") else ""
+            path.insert("end", f"{'✓' if been else '○'}  {zone['name']}{optional}\n",
+                        (tag, "done" if been else "title"))
+            path.insert("end", f"     {zone.get('objective', '')}\n", (tag, "done" if been else "muted"))
+            self.clickable(path, tag, lambda item=key: self.save_marks(toggle_area=item))
+        if zones:
+            path.insert("end", "Clique numa área para marcar ou desmarcar a visita.\n\n", "muted")
         for index, line in enumerate(act.get("route_steps", [act["route"]]), 1):
             path.insert("end", f"{index}. {line}\n\n")
         path.insert("end", act["tip"])
@@ -418,14 +510,14 @@ class Campaign:
 
         checklist = tk.Frame(sections, bg=BG, padx=11, pady=9)
         checklist.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
-        act_done = sum(step_key(self.guide["version"], act, index) in marked for index in range(len(act["steps"])))
+        act_done = sum(step_key(version, act, index) in marked for index in range(len(act["steps"])))
         tk.Label(checklist, text=f"Recompensas do ato · {act_done}/{len(act['steps'])}",
                  bg=BG, fg=ACCENT, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
         for index, line in enumerate(act["steps"]):
-            label, _, instruction = line.partition(" · ")
-            if sum(other.startswith(label + " · ") for other in act["steps"]) > 1:
+            label, instruction = step_parts(line)
+            if sum(step_parts(other)[0] == label for other in act["steps"]) > 1:
                 label += " · " + instruction.split(".", 1)[0]
-            collected = step_key(self.guide["version"], act, index) in marked
+            collected = step_key(version, act, index) in marked
             prefix = "✓" if collected else "○"
             button = self.button(checklist, f"{prefix}  {label}", lambda n=index: self.select(a, n), index == s)
             button.configure(anchor="w", justify="left", wraplength=210, pady=4)
@@ -433,12 +525,11 @@ class Campaign:
 
         stop = tk.Frame(self.card, bg=PANEL)
         stop.pack(fill="x", pady=(9, 0))
-        completed = step_key(self.guide["version"], act, s) in marked
-        title, separator, instruction = act["steps"][s].partition(" · ")
+        completed = step_key(version, act, s) in marked
+        title, instruction = step_parts(act["steps"][s])
         tk.Label(stop, text=title + ("  ·  Coletada" if completed else "  ·  Pendente"),
                  bg=PANEL, fg=ACCENT, font=("Segoe UI", 11, "bold")).pack(anchor="w")
-        detail = tk.Label(stop, text=instruction if separator else title, wraplength=615, justify="left",
-                          bg=PANEL, fg=TEXT)
+        detail = tk.Label(stop, text=instruction, wraplength=615, justify="left", bg=PANEL, fg=TEXT)
         detail.pack(fill="x", anchor="w", pady=(2, 6))
         detail.configure(anchor="w")
         detail.bind("<Configure>", lambda event: detail.configure(wraplength=max(200, event.width - 4)))
@@ -451,6 +542,59 @@ class Campaign:
         if next_pending(self.items, marked) is None:
             pending_button.configure(state="disabled")
 
+    def render_missing(self, state):
+        version = self.guide["version"]
+        current, report = missing_report(self.guide, state, self.detected_act)
+        tk.Label(self.card, text="O que falta", bg=PANEL, fg=TEXT,
+                 font=("Georgia", 22, "bold")).pack(anchor="w", pady=(0, 4))
+        summary = tk.Label(self.card, text=missing_summary(self.guide, state), bg=PANEL, fg=ACCENT,
+                           font=("Segoe UI", 11, "bold"), justify="left", anchor="w", wraplength=615)
+        summary.pack(fill="x", pady=(0, 2))
+        summary.bind("<Configure>", lambda event: summary.configure(wraplength=max(200, event.width - 4)))
+        tk.Label(self.card, text=f"Você está em: {self.acts[current]['name']}  ·  "
+                                 "clique num item para marcá-lo como feito.",
+                 bg=PANEL, fg=MUTED, anchor="w").pack(fill="x", pady=(0, 7))
+        frame = tk.Frame(self.card, bg=BG, padx=11, pady=9)
+        frame.pack(fill="both", expand=True)
+        text = self.scrolled_text(frame, height=12)
+
+        def reward_line(act_index, number, step, tags, prefix=""):
+            act = self.acts[act_index]
+            key = step_key(version, act, number)
+            tag = f"r{act_index}_{number}"
+            title, instruction = step_parts(step)
+            text.insert("end", f"{prefix}◆ {title}", (tag, *tags))
+            text.insert("end", f" · {instruction}\n", (tag,))
+            self.clickable(text, tag, lambda item=key: self.save_marks(toggle=item))
+
+        behind = [(index, number, step) for index, status in enumerate(report) for number, step in status["behind"]]
+        if behind:
+            text.insert("end", "Ficou para trás\n", "head")
+            for act_index, number, step in behind:
+                reward_line(act_index, number, step, ("behind",), f"{self.acts[act_index]['name']} · ")
+            text.insert("end", "\n")
+        for act_index, status in enumerate(report):
+            text.insert("end", f"{status['name']}  ", "head")
+            bar = ttk.Progressbar(text, maximum=max(1, status["total"]), value=status["done"], length=180)
+            text.window_create("end", window=bar)
+            text.insert("end", f"  {status['done']}/{status['total']}\n", "muted")
+            if not status["missing_rewards"] and not [z for z in status["missing_zones"] if not z.get("optional")]:
+                text.insert("end", "✓ Tudo feito neste ato.\n\n", "done")
+                continue
+            for number, step in status["missing_rewards"]:
+                late = act_index < current
+                kind = ("behind",) if late else (("permanent",) if reward_kind(step) else ())
+                reward_line(act_index, number, step, kind)
+            for number, zone in enumerate(status["missing_zones"]):
+                key = zone_key(version, self.acts[act_index], zone["name"])
+                tag = f"z{act_index}_{number}"
+                optional = " (opcional)" if zone.get("optional") else ""
+                text.insert("end", f"○ {zone['name']}{optional}", (tag, "title"))
+                text.insert("end", f" · {zone.get('objective', '')}\n", (tag, "muted"))
+                self.clickable(text, tag, lambda item=key: self.save_marks(toggle_area=item))
+            text.insert("end", "\n")
+        text.configure(state="disabled")
+
 
 def open_campaign(root, navigation=()):
     existing = getattr(root, "campaign", None)
@@ -459,8 +603,12 @@ def open_campaign(root, navigation=()):
         return
     try:
         guide = json.loads(GUIDE.read_text(encoding="utf-8"))
-        progress = json.loads(PROGRESS.read_text(encoding="utf-8")) if PROGRESS.exists() else {}
+        progress, damaged = read_progress({})
     except (OSError, ValueError):
+        log.exception("Não foi possível abrir a campanha")
         messagebox.showerror("Guia de atos", "Não consegui abrir o guia ou o progresso salvo.", parent=root)
         return
+    if damaged:
+        messagebox.showwarning("Guia de atos", "O progresso salvo estava corrompido e não pôde ser lido. "
+                               f"Guardei uma cópia em {damaged.name} e abri um progresso vazio.", parent=root)
     root.campaign = Campaign(root, guide, progress, navigation)

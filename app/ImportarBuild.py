@@ -1,12 +1,44 @@
-"""Read local Path of Building 2 and GGG Build Planner exports."""
+"""Read Path of Building 2 codes, build links and GGG Build Planner exports."""
 import base64
 import binascii
 import json
 import re
+import time
 import xml.etree.ElementTree as ET
 import zlib
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+from Configuracao import USER_AGENT
 
 MAX_BYTES = 8 * 1024 * 1024
+TIMEOUT = 12
+
+# Links de build -> URL do código bruto. Tabela de src/Modules/BuildSiteTools.lua do
+# Path of Building PoE2 (licença MIT). O identificador só aceita letras ASCII, números, - e _
+# ({id} abaixo) e não pode ser uma palavra de caminho como "raw".
+BUILD_SITES = (
+    ("pobb.in", r"/(?:pob/)?({id})/?", "https://pobb.in/pob/{}"),
+    ("poe.ninja", r"/poe2/pob/(?:raw/)?({id})/?", "https://poe.ninja/poe2/pob/raw/{}"),
+    ("pastebin.com", r"/(?:raw/)?({id})/?", "https://pastebin.com/raw/{}"),
+    ("maxroll.gg", r"/poe2/(?:api/)?pob/({id})/?", "https://maxroll.gg/poe2/api/pob/{}"),
+    ("pob.codes", r"/b/({id})/?", "https://api.pob.codes/{}/raw"),
+    ("api.pob.codes", r"/({id})/raw/?", "https://api.pob.codes/{}/raw"),
+    ("poe2db.tw", r"/pob/({id})(?:/raw)?/?", "https://poe2db.tw/pob/{}/raw"),
+)
+BUILD_ID = r"[A-Za-z0-9_-]+"
+RESERVED_IDS = {"raw", "u", "pob", "api", "b"}
+BUILD_HOSTS = {urlsplit(template).hostname for _, _, template in BUILD_SITES}
+SITE_NAMES = "pobb.in, poe.ninja (PoB), pastebin, maxroll, pob.codes ou poe2db"
+_retry_until = {}
+
+SUMMARY_STATS = {
+    "Life": "life", "EnergyShield": "es", "Mana": "mana", "Spirit": "spirit",
+    "FireResist": "fire", "ColdResist": "cold", "LightningResist": "lightning", "ChaosResist": "chaos",
+    "Armour": "armour", "Evasion": "evasion", "Str": "str", "Dex": "dex", "Int": "int",
+}
+DPS_STATS = ("CombinedDPS", "TotalDPS", "FullDPS")
 
 SLOT_NAMES = {
     "helmet": "Helmet", "bodyarmour": "Body Armour", "gloves": "Gloves",
@@ -19,7 +51,8 @@ def decode_pob(text):
     if text.startswith("<"):
         return text.encode()
     if text.startswith(("https://", "http://")):
-        raise ValueError("Use o código PoB exportado ou baixe o arquivo .build em vez do URL.")
+        raise ValueError(f"Link não reconhecido. Use um link de {SITE_NAMES}, o código PoB exportado "
+                         "ou o arquivo .build.")
     try:
         code = "".join(text.split())
         compressed = base64.b64decode(code + "=" * (-len(code) % 4), altchars=b"-_", validate=True)
@@ -34,6 +67,109 @@ def decode_pob(text):
     except (ValueError, binascii.Error):
         pass
     raise ValueError("Código PoB2 inválido ou arquivo grande demais.")
+
+
+def build_link(text):
+    """URL do código bruto para um link de build conhecido; None se o texto não for link."""
+    text = text.strip()
+    if not re.match(r"(?:https?://)?(?:www\.)?[\w.-]+\.[a-z]{2,}/\S*$", text, re.IGNORECASE) or "\n" in text:
+        return None
+    if not text.lower().startswith(("http://", "https://")):
+        text = "https://" + text
+    parts = urlsplit(text)
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    path = parts.path
+    if host == "poe.ninja" and re.match(r"/poe2/builds?(?:/|$)", path):
+        raise ValueError("Link de personagem do poe.ninja não é suportado. Na página do personagem, "
+                         "clique em \"Copy PoB code\" e cole o código aqui.")
+    for site, pattern, template in BUILD_SITES:
+        if host == site and (match := re.fullmatch(pattern.replace("{id}", BUILD_ID), path)) \
+                and match[1].casefold() not in RESERVED_IDS:
+            return template.format(match[1])
+    raise ValueError(f"Link não reconhecido. Use um link de {SITE_NAMES}, o código PoB exportado "
+                     "ou o arquivo .build.")
+
+
+def retry_seconds(value, default=60):
+    try:
+        return max(1, min(3600, int(float(value))))
+    except (TypeError, ValueError):
+        return default
+
+
+def download_build(url, opener=urlopen, clock=time.monotonic):
+    """Baixa o código de um link de build. Roda fora da thread da interface."""
+    host = urlsplit(url).hostname or ""
+    waiting = _retry_until.get(host, 0) - clock()
+    if waiting > 0:
+        raise ValueError(f"{host} pediu uma pausa nas consultas. Tente de novo em {int(waiting) + 1} s.")
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/plain, */*"})
+    try:
+        with opener(request, timeout=TIMEOUT) as response:
+            final = urlsplit(response.geturl() or url)
+            if final.scheme != "https" or (final.hostname or "").lower().removeprefix("www.") not in BUILD_HOSTS:
+                raise ValueError("O link redirecionou para outro site. Abra-o no navegador e copie o código PoB.")
+            data = response.read(MAX_BYTES + 1)
+    except HTTPError as error:
+        if error.code == 429:
+            seconds = retry_seconds(error.headers.get("Retry-After") if error.headers else None)
+            _retry_until[host] = clock() + seconds
+            raise ValueError(f"{host} limitou as consultas (muitas seguidas). "
+                             f"Tente de novo em {seconds} s.") from error
+        if error.code in (403, 404, 410):
+            raise ValueError("Build não encontrada nesse link. Confira se ele está completo "
+                             "e se a build é pública.") from error
+        raise ValueError(f"{host} respondeu com erro {error.code}. Tente mais tarde.") from error
+    except (URLError, OSError) as error:
+        raise ValueError("Não foi possível baixar a build. Confira a conexão.") from error
+    if len(data) > MAX_BYTES:
+        raise ValueError("A build do link é grande demais.")
+    text = data.decode("utf-8-sig", errors="replace").strip()
+    if not text:
+        raise ValueError("O link não devolveu nenhum código de build.")
+    if text.startswith("<") and "<PathOfBuilding2" not in text[:4096]:
+        raise ValueError("O site devolveu uma página, não um código de build. Abra o link no navegador "
+                         "e use Copy/Export.")
+    return text
+
+
+def build_summary(root):
+    """Nível, classe e atributos calculados pelo PoB2 (<Build> e <PlayerStat>)."""
+    build = root.find("Build")
+    if build is None:
+        return None
+    summary = {}
+    try:
+        level = int(build.get("level", ""))
+        if 0 < level <= 100:
+            summary["level"] = level
+    except ValueError:
+        pass
+    for key, attribute in (("class", "className"), ("ascendancy", "ascendClassName")):
+        value = (build.get(attribute) or "").strip()
+        if value and value.casefold() != "none":
+            summary[key] = value
+    stats = {}
+    for entry in build.findall("PlayerStat"):
+        try:
+            value = float(entry.get("value", ""))
+        except ValueError:
+            continue
+        if value != value or value in (float("inf"), float("-inf")):
+            continue
+        stat = entry.get("stat", "")
+        if stat in SUMMARY_STATS:
+            stats[SUMMARY_STATS[stat]] = value
+        elif stat in DPS_STATS:
+            stats.setdefault("dps_all", {})[stat] = value
+    dps = stats.pop("dps_all", {})
+    source = next((name for name in DPS_STATS if dps.get(name, 0) > 0), None)
+    if source:
+        stats["dps"] = dps[source]
+        summary["dps_source"] = source
+    if stats:
+        summary["stats"] = stats
+    return summary or None
 
 
 def mod_signature(text):
@@ -142,9 +278,11 @@ def parse_pob(text, name):
     if root.tag != "PathOfBuilding2":
         raise ValueError("Requer uma exportação do Path of Building para PoE2.")
     skills = pob_skills(root)
+    summary = build_summary(root)
+    extra = {"summary": summary} if summary else {}
     container = root.find("Items")
     if container is None:
-        return {name: {"slots": {}, "pieces": [], "skills": skills}} if skills else {}
+        return {name: {"slots": {}, "pieces": [], "skills": skills, **extra}} if skills or summary else {}
     items = {item.get("id"): item.text or "" for item in container.findall("Item")}
     sets = container.findall("ItemSet") or [container]
     active = container.get("activeItemSet")
@@ -159,8 +297,15 @@ def parse_pob(text, name):
                 pieces.append(item)
         if pieces:
             key = name if len(sets) == 1 else f"{name} · {title} ({number})"
-            result[key] = {"slots": {}, "pieces": pieces, "skills": skills, "guide": ["Equipamentos importados do PoB2."]}
-    return result or ({name: {"slots": {}, "pieces": [], "skills": skills}} if skills else {})
+            profile = {"slots": {}, "pieces": pieces, "skills": skills,
+                       "guide": ["Equipamentos importados do PoB2."]}
+            if summary and number == 1:
+                # O PoB2 só calcula os atributos do conjunto ativo na exportação (o primeiro após ordenar).
+                profile["summary"] = dict(summary, from_stage=title) if len(sets) > 1 else summary
+            if entry.get("title"):
+                profile["stage"] = entry.get("title")
+            result[key] = profile
+    return result or ({name: {"slots": {}, "pieces": [], "skills": skills, **extra}} if skills or summary else {})
 
 
 def parse_planner(text, name):
