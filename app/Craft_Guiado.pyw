@@ -251,7 +251,7 @@ class Overlay:
         self.last_capture = None
         self.setup_price()
         self.skill_cards = SkillCards(self.skills_page, self.profile, self.profile_picker["values"],
-                                      self.selected_profile, self.change_skills_profile)
+                                      self.selected_profile, self.change_skills_profile, self.open_import)
         self.show_page("Craft")
         self.render()
         self.root.after(180, self.poll)
@@ -767,6 +767,8 @@ class Overlay:
                 return
             self.profile.set(selected)
             self.change_profile()
+            if self.page == "Habilidades":
+                self.skill_cards.update_profile(self.profile_picker["values"])
             window.destroy()
 
         def wait(future, title):

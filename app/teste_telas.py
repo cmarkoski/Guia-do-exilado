@@ -136,6 +136,14 @@ def main():
     overlay.capture(craft.read_item(BOTAS), BOTAS)
     shot(root, root, "1_craft")
     for number, page in (("2", "Preço"), ("3", "Habilidades")):
+        if number == "3":
+            overlay.profile.set(craft.MANUAL)
+            overlay.change_profile()
+            overlay.show_page(page)
+            shot(root, root, "3b_habilidades_vazia")
+            overlay.profile.set(title)
+            overlay.change_profile()
+            overlay.show_page("Craft")
         overlay.show_page(page)
         shot(root, root, f"{number}_{craft.normalize(page).replace(' ', '_')}")
 
@@ -175,8 +183,25 @@ def main():
     shot(root, campaign.window, "7_o_que_falta")
     campaign.show_compact()
     shot(root, campaign.mini, "8_compacto")
+    assert root.state() == "withdrawn", "o painel principal devia sumir no modo compacto"
+    campaign.mini.geometry("+200+260")
+    with client.open("a", encoding="utf-8") as log_file:
+        log_file.write(linha(": Você entrou em: O Cemitério dos Eternos."))
+    wait(root, 2)
+    shot(root, campaign.mini, "8b_compacto_portugues")
+    assert "O Cemitério dos Eternos" in campaign.mini_zone.cget("text"), campaign.mini_zone.cget("text")
+    saved = json.loads(Campanha.LOG_SETTINGS.read_text(encoding="utf-8"))["compact"]
+    assert saved == [200, 260], f"posição do compacto não foi salva: {saved}"
+    area = Campanha.desktop_area(campaign.mini)
+    assert Campanha.saved_position(saved, area, 350, 175) == (200, 260)
+    assert Campanha.saved_position([99999, 0], area, 350, 175) is None
     campaign.restore_full()
     wait(root)
+    assert root.state() == "normal" and campaign.window.state() == "normal"
+    campaign.window.geometry("1040x684")
+    campaign.select(0, 1)
+    shot(root, campaign.window, "9_campanha_portugues")
+    assert campaign.route_text.compare("@0,0", "==", "area7"), campaign.route_text.index("@0,0")
 
     if errors:
         print("\n".join(errors))

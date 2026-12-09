@@ -1,5 +1,16 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.6
+• Corrigido: na campanha, "Marcar como coletada" e "Ir à próxima pendente"
+  ficavam escondidos no tamanho normal da janela.
+• Modo compacto: fundo sólido, letra maior, abre à esquerda (fora do minimapa)
+  e lembra onde você o deixou. O painel grande some enquanto ele está aberto.
+• Nome das áreas em português ao lado do nome em inglês.
+• A rota do ato abre na área em que você está e destaca a próxima.
+• Habilidades: botão "Importar build" quando não há nada para mostrar.
+• As janelas cabem em telas baixas (1366x768); barras e campos nas cores do
+  programa.
+
 1.0.5
 • Jogo em português: o guia de atos reconhece os nomes das áreas e o aviso
   de nível em português.

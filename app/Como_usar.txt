@@ -237,7 +237,9 @@ disponível para filtrar afixos e conferir anúncios atuais.
 GUIA DO EXILADO
 O Craft Guiado agora se chama Guia do Exilado. O instalador remove a versão
 antiga e mantém builds e campanha. Procure Guia do Exilado no menu Iniciar.
-No Guia de atos, Modo compacto abre um painel menor sobre o jogo. A área
+No Guia de atos, Modo compacto troca o painel por um menor sobre o jogo.
+Arraste pela barra de título: ele abre de novo onde você deixou. O botão
+com as setas, ou fechar a janela, traz o painel de volta. A área
 vem do log e a instrução muda com as recompensas reconhecidas. O painel
 não calcula a direção física de uma saída.
 Em Craft, um afixo numérico comparável abaixo do alvo recebe destaque.

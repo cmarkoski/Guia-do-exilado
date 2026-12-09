@@ -2,6 +2,7 @@
 import ctypes
 import json
 import logging
+import re
 import sys
 from pathlib import Path
 import tkinter as tk
@@ -11,8 +12,8 @@ import webbrowser
 from Configuracao import data_file, resource, write_atomic
 from LogCampanha import CampaignLog, automatic_log, normalized
 from Progresso import (DEFAULT_CHARACTER, act_index_of, act_status, character_state, compact_info, dump_progress,
-                       load_progress, log_changes, missing_report, missing_summary, quarantine, reward_kind,
-                       step_key, step_parts, step_zones, update_state, zone_key)
+                       load_progress, local_names, log_changes, missing_report, missing_summary, next_zone, quarantine,
+                       reward_kind, step_key, step_parts, step_zones, update_state, zone_key)
 
 log = logging.getLogger("campanha")
 
@@ -82,6 +83,25 @@ def fit_window(window, width, height, x=None, y=None):
     height = min(height, free_height)
     place = "" if x is None else f"+{x}+{max(0, min(y, free_height - height))}"
     window.geometry(f"{min(width, window.winfo_screenwidth())}x{height}{place}")
+
+
+def desktop_area(window):
+    """(esquerda, topo, direita, base) de todos os monitores juntos."""
+    if sys.platform == "win32":
+        metric = ctypes.windll.user32.GetSystemMetrics
+        left, top, width, height = (metric(index) for index in (76, 77, 78, 79))
+        if width and height:
+            return left, top, left + width, top + height
+    return 0, 0, window.winfo_screenwidth(), window.winfo_screenheight()
+
+
+def saved_position(value, area, width, height):
+    """Posição salva, se ainda couber nos monitores ligados; senão None."""
+    if not (isinstance(value, list) and len(value) == 2 and all(type(number) is int for number in value)):
+        return None
+    left, top, right, bottom = area
+    x, y = value
+    return (x, y) if left - 10 <= x <= right - width and top - 10 <= y <= bottom - height else None
 
 
 def show_illustration(parent, filename):
@@ -160,6 +180,12 @@ class Campaign:
         except (OSError, ValueError):
             settings = {}
         self.processed = settings.get("processed")  # trecho do log já aplicado
+        self.compact_at = settings.get("compact")  # onde o usuário deixou o modo compacto
+        self.compact_timer = None
+        self.last_zone = ""
+        self.portuguese_names = local_names(guide)
+        self.route_text = None
+        self.route_shown = None
         self.unsaved = []  # eventos do log que ainda não foram gravados no progresso
         self.save_failed = False
         self.window = tk.Toplevel(root)
@@ -233,25 +259,62 @@ class Campaign:
         if self.mini is None:
             self.mini = tk.Toplevel(self.root)
             self.mini.title("Guia do Exilado · Rota")
-            self.mini.geometry(f"350x165+{max(0, self.window.winfo_screenwidth() - 390)}+65")
+            place = saved_position(self.compact_at, desktop_area(self.mini), 350, 175)
+            # À esquerda e abaixo dos efeitos: longe do minimapa, dos frascos e das habilidades.
+            x, y = place or (24, int(self.mini.winfo_screenheight() * 0.3))
+            self.mini.geometry(f"350x175+{x}+{y}")
+            self.mini.bind("<Configure>", self.compact_moved)
             self.mini.configure(bg=BG)
             pin_on_top(self.mini)
             self.mini.protocol("WM_DELETE_WINDOW", self.restore_full)
             row = tk.Frame(self.mini, bg=PANEL, padx=9, pady=5)
             row.pack(fill="x")
-            self.mini_zone = tk.Label(row, bg=PANEL, fg=ACCENT, font=("Segoe UI", 10, "bold"))
-            self.mini_zone.pack(side="left")
             full = self.button(row, "⤢", self.restore_full)
             full.configure(padx=7, pady=1, font=("Segoe UI", 11))
             full.pack(side="right")
-            self.mini.attributes("-alpha", 0.92)
+            self.mini_zone = tk.Label(row, bg=PANEL, fg=ACCENT, font=("Segoe UI", 10, "bold"),
+                                      justify="left", anchor="w", wraplength=275)
+            self.mini_zone.pack(side="left")
             self.mini_next = tk.Label(self.mini, bg=BG, fg=MUTED, justify="left", anchor="w", wraplength=330)
             self.mini_next.pack(side="bottom", fill="x", padx=10, pady=(0, 6))
-            self.mini_task = tk.Label(self.mini, bg=BG, fg=TEXT, justify="left", anchor="nw", wraplength=330)
+            self.mini_task = tk.Label(self.mini, bg=BG, fg=TEXT, justify="left", anchor="nw", wraplength=330,
+                                      font=("Segoe UI", 11))
             self.mini_task.pack(fill="both", expand=True, padx=10, pady=5)
         self.window.withdraw()
+        self.root.withdraw()  # durante o jogo fica só o compacto; ⤢ ou fechar traz tudo de volta
         show_on_top(self.mini)
         self.mini.after_idle(self.refresh_compact)
+
+    def compact_moved(self, event):
+        if event.widget is self.mini and self.mini.winfo_viewable():
+            if self.compact_timer:
+                self.mini.after_cancel(self.compact_timer)
+            self.compact_timer = self.mini.after(600, self.remember_compact)
+
+    def remember_compact(self):
+        self.compact_timer = None
+        place = re.search(r"\+(-?\d+)\+(-?\d+)$", self.mini.geometry())
+        if place and self.mini.state() == "normal" and [int(place[1]), int(place[2])] != self.compact_at:
+            self.compact_at = [int(place[1]), int(place[2])]
+            self.save_log_settings()
+
+    def zone_label(self, name):
+        """Nome da área com o nome em português ao lado, quando o jogo usa outro."""
+        local = self.portuguese_names.get(normalized(name))
+        return f"{name} ({local})" if local else name
+
+    def game_name(self, name):
+        """Nome da área no idioma em que o jogo está."""
+        if self.reader and self.reader.portuguese:
+            return self.portuguese_names.get(normalized(name), name)
+        return name
+
+    def current_zone(self):
+        """Área atual; durante o carregamento, a última conhecida."""
+        zone = self.reader.zone if self.reader else ""
+        if zone and not zone.startswith("("):
+            self.last_zone = zone
+        return self.last_zone
 
     def restore_full(self):
         if self.mini:
@@ -262,11 +325,13 @@ class Campaign:
     def refresh_compact(self):
         if not self.mini or not self.mini.winfo_viewable():
             return
-        zone = self.reader.zone if self.reader else ""
-        self.mini_zone.configure(text=zone or "Aguardando área")
+        zone = self.current_zone()
+        act_index = act_index_of(self.guide, zone)
+        act = f"{self.acts[act_index]['name']} · " if act_index is not None else ""
+        self.mini_zone.configure(text=act + self.game_name(zone) if zone else "Aguardando área")
         objective, following, left = compact_info(self.guide, zone, self.state())
         self.mini_task.configure(text=objective)
-        parts = [f"Próxima: {following}"] if following else []
+        parts = [f"Próxima: {self.game_name(following)}"] if following else []
         if left is not None:
             parts.append("Recompensas do ato completas" if not left else
                          f"Falta{'' if left == 1 else 'm'} {left} recompensa{'' if left == 1 else 's'} no ato")
@@ -283,6 +348,7 @@ class Campaign:
 
     def save_log_settings(self):
         if self.reader:
+            # A posição do compacto vai junto: é o mesmo arquivo de preferências da campanha.
             # O ponto de leitura só avança com tudo gravado e com personagem definido; senão o
             # trecho é relido na próxima abertura.
             if not self.unsaved and self.key() != DEFAULT_CHARACTER:
@@ -290,7 +356,8 @@ class Campaign:
             try:
                 write_atomic(LOG_SETTINGS, json.dumps({"path": str(self.reader.path),
                                                       "character": self.character.get(),
-                                                      "processed": self.processed}, ensure_ascii=False))
+                                                      "processed": self.processed,
+                                                      "compact": self.compact_at}, ensure_ascii=False))
             except OSError:
                 log.exception("Não foi possível salvar %s", LOG_SETTINGS)
 
@@ -334,7 +401,7 @@ class Campaign:
             zone = self.reader.zone
             if zone.startswith("("):
                 zone = ""
-            text = f"Área atual: {zone}" if zone else "Acompanhando o log · aguardando área"
+            text = f"Área atual: {self.zone_label(zone)}" if zone else "Acompanhando o log · aguardando área"
             self.track_label.configure(text=text)
 
     def follow_current_zone(self):
@@ -441,6 +508,8 @@ class Campaign:
         return True
 
     def render(self):
+        scrolled = self.route_text.yview()[0] if self.route_text else None
+        self.route_text = None
         for frame in (self.sidebar, self.card):
             for child in frame.winfo_children():
                 child.destroy()
@@ -467,7 +536,7 @@ class Campaign:
         if self.view == "falta":
             self.render_missing(state)
         else:
-            self.render_route(state)
+            self.render_route(state, scrolled)
 
     def clickable(self, text_widget, tag, command):
         text_widget.tag_bind(tag, "<Button-1>", lambda _event: command())
@@ -491,7 +560,7 @@ class Campaign:
         text.tag_configure("behind", foreground=BG, background=ACCENT, font=("Segoe UI", 10, "bold"))
         return text
 
-    def render_route(self, state):
+    def render_route(self, state, scrolled=None):
         a, s = self.position
         act = self.acts[a]
         marked = set(state["rewards"])
@@ -517,13 +586,19 @@ class Campaign:
         tk.Label(route, text=heading, bg=BG, fg=ACCENT,
                  font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
         path = self.scrolled_text(route, height=5)
+        current = normalized(self.current_zone())
+        here = next((n for n, zone in enumerate(zones) if normalized(zone["name"]) == current), None)
+        following = next_zone(self.guide, a, current, state) if zones else None
         for number, zone in enumerate(zones):
+            path.mark_set(f"area{number}", "end-1c")
+            path.mark_gravity(f"area{number}", "left")
             key = zone_key(version, act, zone["name"])
             tag = f"zone{number}"
             been = key in visited
             optional = "  (opcional)" if zone.get("optional") else ""
-            path.insert("end", f"{'✓' if been else '○'}  {zone['name']}{optional}\n",
-                        (tag, "done" if been else "title"))
+            place = "  ◄ você está aqui" if number == here else "  ◄ próxima" if number == following else ""
+            path.insert("end", f"{'✓' if been else '○'}  {self.zone_label(zone['name'])}{optional}{place}\n",
+                        (tag, "title" if place or not been else "done"))
             path.insert("end", f"{zone.get('objective', '')}\n", (tag, "done" if been else "muted", "indent"))
             self.clickable(path, tag, lambda item=key: self.save_marks(toggle_area=item))
         if zones:
@@ -532,6 +607,14 @@ class Campaign:
             path.insert("end", f"{index}. {line}\n\n")
         path.insert("end", act["tip"])
         path.configure(state="disabled")
+        # A rota abre na área atual (ou na próxima); as visitadas ficam acima, na rolagem.
+        # Marcar um item não mexe na rolagem.
+        shown = (a, current)
+        if shown == self.route_shown and scrolled is not None:
+            path.yview_moveto(scrolled)
+        elif (start := here if here is not None else following) is not None:
+            path.yview(f"area{start}")
+        self.route_text, self.route_shown = path, shown
 
         checklist = tk.Frame(sections, bg=BG, padx=11, pady=9)
         checklist.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
@@ -540,7 +623,9 @@ class Campaign:
                  bg=BG, fg=ACCENT, font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 5))
         for index, line in enumerate(act["steps"]):
             label, instruction = step_parts(line)
-            if sum(step_parts(other)[0] == label for other in act["steps"]) > 1:
+            repeated = label
+            label = self.zone_label(label)
+            if sum(step_parts(other)[0] == repeated for other in act["steps"]) > 1:
                 label += " · " + instruction.split(".", 1)[0]
             collected = step_key(version, act, index) in marked
             prefix = "✓" if collected else "○"
@@ -550,7 +635,7 @@ class Campaign:
 
         completed = step_key(version, act, s) in marked
         title, instruction = step_parts(act["steps"][s])
-        tk.Label(stop, text=title + ("  ·  Coletada" if completed else "  ·  Pendente"),
+        tk.Label(stop, text=self.zone_label(title) + ("  ·  Coletada" if completed else "  ·  Pendente"),
                  bg=PANEL, fg=ACCENT, font=("Segoe UI", 11, "bold")).pack(anchor="w")
         detail = tk.Label(stop, text=instruction, wraplength=615, justify="left", bg=PANEL, fg=TEXT)
         detail.pack(fill="x", anchor="w", pady=(2, 6))
@@ -586,7 +671,7 @@ class Campaign:
             key = step_key(version, act, number)
             tag = f"r{act_index}_{number}"
             title, instruction = step_parts(step)
-            text.insert("end", f"{prefix}◆ {title}", (tag, *tags))
+            text.insert("end", f"{prefix}◆ {self.zone_label(title)}", (tag, *tags))
             text.insert("end", f" · {instruction}\n", (tag,))
             self.clickable(text, tag, lambda item=key: self.save_marks(toggle=item))
 
@@ -612,7 +697,7 @@ class Campaign:
                 key = zone_key(version, self.acts[act_index], zone["name"])
                 tag = f"z{act_index}_{number}"
                 optional = " (opcional)" if zone.get("optional") else ""
-                text.insert("end", f"○ {zone['name']}{optional}", (tag, "title"))
+                text.insert("end", f"○ {self.zone_label(zone['name'])}{optional}", (tag, "title"))
                 text.insert("end", f" · {zone.get('objective', '')}\n", (tag, "muted"))
                 self.clickable(text, tag, lambda item=key: self.save_marks(toggle_area=item))
             text.insert("end", "\n")

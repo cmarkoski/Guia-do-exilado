@@ -37,7 +37,8 @@ def gem_details(gem):
 
 
 class SkillCards:
-    def __init__(self, parent, profile_choice, names, profile_reader, changed):
+    def __init__(self, parent, profile_choice, names, profile_reader, changed, open_import):
+        self.open_import = open_import
         self.profile_reader = profile_reader
         self.picker = ttk.Combobox(parent, textvariable=profile_choice, values=names, state="readonly")
         ttk.Label(parent, text="Habilidades", font=("Georgia", 22, "bold")).pack(anchor="w")
@@ -94,6 +95,8 @@ class SkillCards:
         if not self.sets:
             ttk.Label(self.body, text="Importe uma build com habilidades para ver as gemas e seus suportes.",
                       wraplength=370, style="Muted.TLabel").pack(anchor="w", pady=8)
+            ttk.Button(self.body, text="Importar build", style="Accent.TButton",
+                       command=self.open_import).pack(anchor="w", pady=(4, 0))
             return
         selected = self.sets[max(0, self.set_picker.current())]
         for group in selected["groups"]:
