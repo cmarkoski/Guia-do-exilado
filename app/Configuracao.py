@@ -8,10 +8,7 @@ from pathlib import Path
 
 APP_NAME = "Guia do Exilado"
 DISPLAY_NAME = "Guia do Exilado"
-VERSION = "1.0.0"
-# A GGG pede um contato no User-Agent. Troque pelo seu e-mail antes de publicar.
-CONTACT = "contato@exemplo.com"
-USER_AGENT = f"GuiaDoExilado/{VERSION} (contact: {CONTACT})"
+VERSION = "1.0.1"
 THIRD_PARTY_NOTICE = "Este produto não é afiliado nem endossado pela Grinding Gear Games."
 
 
@@ -23,6 +20,22 @@ def resource(name):
     """
     base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
     return base / name
+
+
+def _contact():
+    """Contato exigido pela GGG no User-Agent.
+
+    Vem de contato.txt, que o GitHub Actions gera a partir da variável CONTATO
+    do repositório (Settings > Secrets and variables > Actions > Variables).
+    """
+    try:
+        return resource("contato.txt").read_text(encoding="utf-8").strip() or "sem contato"
+    except OSError:
+        return os.environ.get("GUIA_CONTATO", "sem contato")
+
+
+CONTACT = _contact()
+USER_AGENT = f"GuiaDoExilado/{VERSION} (contact: {CONTACT})"
 
 
 def _base(variable):

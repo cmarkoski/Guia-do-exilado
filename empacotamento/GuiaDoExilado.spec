@@ -5,7 +5,8 @@ import os
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 APP = os.path.join(ROOT, "app")
-DATA = ["Atos.json", "Builds.json", "Como_usar.txt", "Arte_Campanha.png", "Arte_Craft.png", "app.ico"]
+DATA = ["contato.txt"] if os.path.exists(os.path.join(APP, "contato.txt")) else []
+DATA += ["Atos.json", "Builds.json", "Como_usar.txt", "Arte_Campanha.png", "Arte_Craft.png", "app.ico"]
 
 a = Analysis(
     [os.path.join(APP, "Craft_Guiado.pyw")],

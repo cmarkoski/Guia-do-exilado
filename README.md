@@ -38,4 +38,4 @@ Gerar o programa: dê dois cliques em `construir.bat`.
 2. Registre em `app/Mudancas.txt`.
 3. Envie para `main`. O GitHub gera o instalador e publica a release `v` + VERSION.
 
-Antes de publicar, troque `CONTACT` em `app/Configuracao.py` pelo seu e-mail.
+O contato da API vem da variável `CONTATO` do repositório (Settings → Secrets and variables → Actions → Variables).

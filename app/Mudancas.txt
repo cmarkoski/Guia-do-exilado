@@ -1,5 +1,8 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.1
+• E-mail de contato nas consultas à API, como a GGG pede.
+
 1.0.0 · Programa de verdade
 • Agora é um programa Windows (GuiaDoExilado.exe) com instalador próprio,
   ícone, atalho no menu Iniciar e desinstalação pelo Windows. Não usa mais

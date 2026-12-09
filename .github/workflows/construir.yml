@@ -24,6 +24,12 @@ jobs:
       - name: Testes
         run: python app/testes.py
 
+      - name: Contato
+        shell: pwsh
+        env:
+          CONTATO: ${{ vars.CONTATO }}
+        run: Set-Content -Path app/contato.txt -Value $env:CONTATO -NoNewline -Encoding utf8
+
       - name: Executável
         run: |
           python -m pip install --upgrade pip "pyinstaller==6.*"
