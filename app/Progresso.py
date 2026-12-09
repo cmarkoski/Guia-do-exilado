@@ -241,6 +241,27 @@ def missing_report(guide, state, detected=None):
     return current, report
 
 
+def local_names(guide):
+    """Nome normalizado em inglês → nome em português, só das áreas em que ele é diferente."""
+    return {normalized(zone["name"]): zone["pt"]
+            for act in guide.get("acts", []) for zone in act.get("zones", []) if zone.get("pt")}
+
+
+def next_zone(guide, act_index, zone, state):
+    """Posição da próxima área da rota: a primeira pendente depois da atual (ou do começo do ato)."""
+    act = guide["acts"][act_index]
+    zones = act.get("zones", [])
+    position = next((n for n, z in enumerate(zones) if normalized(z["name"]) == normalized(zone)), -1)
+    version, areas = guide["version"], set(state["areas"])
+    pending = {name for _, step in act_status(guide, act_index, state)["missing_rewards"] for name in step_zones(step)}
+    later = [(n, z) for n, z in enumerate(zones) if n > position]
+    candidates = [n for n, z in later if zone_key(version, act, z["name"]) not in areas
+                  and (not z.get("optional") or normalized(z["name"]) in pending)]
+    if position >= 0:
+        candidates = candidates or [n for n, z in later if not z.get("optional")]
+    return candidates[0] if candidates else None
+
+
 def compact_info(guide, zone, state):
     """(objetivo da área, próxima área, recompensas que faltam no ato) para o modo compacto.
 
@@ -262,13 +283,8 @@ def compact_info(guide, zone, state):
     objective = objective or "Sem recompensa pendente reconhecida nesta área. Consulte a rota no guia."
     following = ""
     if position is not None:
-        version, areas = guide["version"], set(state["areas"])
-        pending = {zone for _, step in status["missing_rewards"] for zone in step_zones(step)}
-        later = zones[position + 1:]
-        candidates = [z for z in later if zone_key(version, act, z["name"]) not in areas
-                      and (not z.get("optional") or normalized(z["name"]) in pending)]
-        candidates = candidates or [z for z in later if not z.get("optional")]
-        following = candidates[0]["name"] if candidates else ""
+        index = next_zone(guide, act_index, zone, state)
+        following = zones[index]["name"] if index is not None else ""
     return objective, following, len(status["missing_rewards"])
 
 

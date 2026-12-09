@@ -20,7 +20,7 @@ from LogCampanha import ACT_BY_NAME, REWARD_BY_TEXT, CampaignLog, guide_indexes,
 from Mercado import Market, listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
 from Progresso import (CAMPAIGN_KEY, act_status, character_state, compact_info, dump_progress, load_progress,
-                       log_changes, missing_report, missing_summary, quarantine, reward_kind, step_key, step_reward,
+                       local_names, log_changes, missing_report, missing_summary, next_zone, quarantine, reward_kind, step_key, step_reward,
                        step_text, update_state, validate_guide, visited_zone_key, zone_key)
 
 GUIA = json.loads((Path(__file__).resolve().parent / "Atos.json").read_text(encoding="utf-8"))
@@ -210,6 +210,26 @@ class LogDoJogo(unittest.TestCase):
         self.assertIn(("level", "Markoski", 5), eventos)
         self.assertNotIn(("level", "Markoski", 99), eventos)
         self.assertEqual(leitor.zone, "Red Vale")
+
+    def test_percebe_o_idioma_do_jogo(self):
+        leitor = self.leitor()
+        self.escreve(entrou("Clearfell"))
+        leitor.poll()
+        self.assertFalse(leitor.portuguese)
+        self.escreve(linha(": Você entrou em: Margem do Rio."), entrou("Clearfell"))
+        leitor.poll()
+        self.assertTrue(leitor.portuguese)  # Clearfell tem o mesmo nome nos dois idiomas
+        self.escreve(entrou("Riverbank"))
+        leitor.poll()
+        self.assertFalse(leitor.portuguese)
+
+    def test_proxima_area_da_rota(self):
+        zonas = GUIA["acts"][0]["zones"]
+        vazio = character_state({}, "x")
+        self.assertEqual(next_zone(GUIA, 0, "", vazio), 0)
+        self.assertGreater(next_zone(GUIA, 0, "Clearfell", vazio), [z["name"] for z in zonas].index("Clearfell"))
+        self.assertIsNone(next_zone(GUIA, 0, zonas[-1]["name"], vazio))
+        self.assertEqual(local_names(GUIA)["red vale"], "O Vale Vermelho")
 
     def test_nome_do_personagem_confirma_as_areas(self):
         leitor = self.leitor(expected="Markoski")

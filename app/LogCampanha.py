@@ -131,6 +131,7 @@ class CampaignLog:
         self.path = Path(path)
         self.expected = expected
         self.zone = ""
+        self.portuguese = False  # o jogo está mostrando os nomes das áreas em português
         self.character = ""
         self.waiting = []
         self.released = []
@@ -171,7 +172,10 @@ class CampaignLog:
         self.waiting = []
 
     def entered(self, zone):
-        zone = self.aliases.get(normalized(zone), zone)
+        if english := self.aliases.get(normalized(zone)):
+            zone, self.portuguese = english, True
+        elif zone in self.aliases.values():
+            self.portuguese = False
         self.zone = zone
         if self.character:
             self.released.append(("visit", zone, self.character))

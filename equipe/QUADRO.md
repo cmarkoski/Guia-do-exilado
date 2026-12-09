@@ -37,6 +37,10 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   entrou em:", e `app/Idioma.py` (afixo PT → inglês). Fontes: poe2db.tw/pt, uma cópia real de item e linhas de log do PoE 1.
   Falta: confirmar no Client.txt do PoE 2 em português; texto de "recebeu" (recompensa) e "Character name is";
   preço de único/moeda e Trade (poe.ninja só tem nomes em inglês).
+- 2026-12-09 · Branch `equipe/visual` (1.0.6, aprovada pelo Markoski), a partir dos prints e da avaliação do design e do
+  jogador: botões escondidos na campanha, telas baixas, cores das barras, compacto opaco com posição salva, nomes PT na
+  tela, rota na área atual, "Importar build" em Habilidades. `teste_telas.py` acusa botão ou texto cortado.
+  Fica para depois: resumo de "O que falta" em lista, plural "(s)" e mensagem de erro no Preço.
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa

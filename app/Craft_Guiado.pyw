@@ -11,7 +11,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from Atualizacao import can_update, download, latest_release, start_installer
-from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, open_campaign, pin_on_top,
+from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, fit_window, open_campaign, pin_on_top,
                       reassert_topmost, show_illustration, show_on_top)
 from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, data_file, resource,
                           setup_logging, write_atomic)
@@ -59,11 +59,26 @@ def apply_theme(root):
     style.map("TButton", background=[("active", ACCENT)], foreground=[("active", BG)])
     style.configure("Accent.TButton", background=ACCENT, foreground=BG,
                     bordercolor=ACCENT, lightcolor=ACCENT, darkcolor=ACCENT)
-    style.configure("TEntry", fieldbackground=PANEL, insertcolor=TEXT, bordercolor=EDGE)
+    style.configure("TEntry", fieldbackground=PANEL, insertcolor=TEXT, bordercolor=EDGE,
+                    lightcolor=PANEL, darkcolor=PANEL, padding=3)
+    style.map("TEntry", bordercolor=[("focus", ACCENT)], lightcolor=[("focus", PANEL)])
+    for name in ("Vertical.TScrollbar", "Horizontal.TScrollbar"):
+        style.configure(name, background=EDGE, troughcolor=BG, bordercolor=BG, lightcolor=EDGE,
+                        darkcolor=EDGE, arrowcolor=MUTED, gripcount=0)
+        style.map(name, background=[("disabled", BG), ("active", ACCENT)],
+                  lightcolor=[("disabled", BG)], darkcolor=[("disabled", BG)],
+                  arrowcolor=[("disabled", EDGE), ("active", BG)])
+    style.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor=BG, bordercolor=EDGE,
+                    lightcolor=ACCENT, darkcolor=ACCENT, thickness=10)
+    style.configure("TCheckbutton", background=BG, foreground=TEXT, indicatorbackground=PANEL,
+                    indicatorforeground=ACCENT, upperbordercolor=EDGE, lowerbordercolor=EDGE)
+    style.map("TCheckbutton", background=[("active", BG)], foreground=[("active", ACCENT)],
+              indicatorbackground=[("active", EDGE)])
     for name in ("TCombobox", "TSpinbox"):
         style.configure(name, fieldbackground=PANEL, background=EDGE, bordercolor=EDGE,
-                        arrowcolor=TEXT, insertcolor=TEXT)
-        style.map(name, fieldbackground=[("readonly", PANEL), ("disabled", BG)],
+                        arrowcolor=TEXT, insertcolor=TEXT, lightcolor=PANEL, darkcolor=PANEL, padding=3)
+        style.map(name, bordercolor=[("focus", ACCENT)], lightcolor=[("focus", PANEL)],
+                  fieldbackground=[("readonly", PANEL), ("disabled", BG)],
                   foreground=[("disabled", MUTED), ("readonly", TEXT)])
     root.option_add("*TCombobox*Listbox.background", PANEL)
     root.option_add("*TCombobox*Listbox.foreground", TEXT)
@@ -91,7 +106,7 @@ class Overlay:
         self.item = None
         self.attempts = 0
         root.title(f"{DISPLAY_NAME} · PoE2")
-        root.geometry("720x700+24+90")
+        fit_window(root, 720, 700, 24, 90)
         root.minsize(640, 600)
         pin_on_top(root)
         self.ticks = 0
@@ -236,7 +251,7 @@ class Overlay:
         self.last_capture = None
         self.setup_price()
         self.skill_cards = SkillCards(self.skills_page, self.profile, self.profile_picker["values"],
-                                      self.selected_profile, self.change_skills_profile)
+                                      self.selected_profile, self.change_skills_profile, self.open_import)
         self.show_page("Craft")
         self.render()
         self.root.after(180, self.poll)
@@ -247,7 +262,7 @@ class Overlay:
         ttk.Label(card, text=title, style="Section.TLabel").pack(anchor="w", pady=(0, 4))
         scroll = ttk.Scrollbar(card)
         scroll.pack(side="right", fill="y")
-        body = tk.Text(card, width=1, height=8, font=("Segoe UI", 10), wrap="word", state="disabled",
+        body = tk.Text(card, width=1, height=5, font=("Segoe UI", 10), wrap="word", state="disabled",
                        padx=3, pady=4, highlightthickness=0, yscrollcommand=scroll.set)
         body.tag_configure("title", foreground=TEXT, font=("Segoe UI", 11, "bold"))
         body.tag_configure("detail", foreground=MUTED)
@@ -400,7 +415,7 @@ class Overlay:
         ttk.Label(heading, text="Afixos da busca", style="Section.TLabel").pack(side="left")
         for label in ("Máx.", "Mín."):
             ttk.Label(heading, text=label, width=8, anchor="center", style="Card.TLabel").pack(side="right")
-        self.filter_canvas = tk.Canvas(frame, bg=PANEL, highlightthickness=0)
+        self.filter_canvas = tk.Canvas(frame, bg=PANEL, highlightthickness=0, height=90)
         scrollbar = ttk.Scrollbar(frame, command=self.filter_canvas.yview)
         scrollbar.pack(side="right", fill="y")
         self.filter_canvas.configure(yscrollcommand=scrollbar.set)
@@ -588,7 +603,7 @@ class Overlay:
         item, raw = self.item, self.raw
         window = tk.Toplevel(self.root)
         window.title("Planejar etapa · PoE2 0.5.5h")
-        window.geometry("675x710")
+        fit_window(window, 675, 710)
         window.transient(self.root)
         panel = ttk.Frame(window, padding=13)
         panel.pack(fill="both", expand=True)
@@ -752,6 +767,8 @@ class Overlay:
                 return
             self.profile.set(selected)
             self.change_profile()
+            if self.page == "Habilidades":
+                self.skill_cards.update_profile(self.profile_picker["values"])
             window.destroy()
 
         def wait(future, title):
@@ -1088,7 +1105,7 @@ class Overlay:
                     parsed = read_item(raw)
                     if parsed:
                         self.capture(parsed, raw)
-                        if self.root.state() == "iconic":
+                        if self.root.state() in ("iconic", "withdrawn"):
                             show_on_top(self.root)
                 self.sequence = sequence
         finally:
