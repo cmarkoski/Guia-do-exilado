@@ -69,11 +69,38 @@ def reassert_topmost():
             _pinned.remove(window)
 
 
+SW_SHOWNOACTIVATE = 4
+
+
+def show_without_focus(window):
+    """Mostra a janela sem tirar o foco do jogo.
+
+    O deiconify do Tk ativa a janela; com o PoE2 em tela cheia isso minimiza o jogo.
+    No Windows usamos ShowWindow(SW_SHOWNOACTIVATE), que só exibe.
+    """
+    if sys.platform == "win32":
+        try:
+            user32 = ctypes.windll.user32
+            user32.GetAncestor.restype = ctypes.c_void_p
+            user32.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+            if window.state() == "withdrawn":
+                window.wm_state("iconic")  # cria a janela sem mostrar; o ShowWindow abaixo exibe
+            handle = user32.GetAncestor(ctypes.c_void_p(window.winfo_id()), GA_ROOT)
+            if handle:
+                user32.ShowWindow(ctypes.c_void_p(handle), SW_SHOWNOACTIVATE)
+                window.update()  # deixa o Tk processar a mudança de estado vinda do Windows
+                if window.state() == "normal":
+                    return
+        except (AttributeError, OSError, tk.TclError):
+            pass
+    window.deiconify()
+
+
 def show_on_top(window):
     pin_on_top(window)
     if window.state() in ("iconic", "withdrawn"):
-        window.deiconify()
-    window.lift()
+        show_without_focus(window)
+    reassert_topmost()
 
 
 def fit_window(window, width, height, x=None, y=None):
