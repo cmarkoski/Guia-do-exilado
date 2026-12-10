@@ -1,5 +1,18 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.11
+• Craft: copiar outro item (para ver o preço, por exemplo) não apaga mais o
+  craft em andamento. Ao copiar de novo a peça, ele volta de onde parou.
+• Craft: Augment e Transmute no item mágico não zeram mais o histórico, mesmo
+  com o nome do item mudando.
+• Primeiro uso: a tela de Craft mostra "Importar build" logo no topo até você
+  ter uma build.
+• O painel lembra onde você o deixou. O compacto dos atos abre à esquerda,
+  sem cobrir o minimapa e o inventário.
+• Ícone oficial do orb na "Próxima ação" do craft (baixado uma vez).
+• Gemas coloridas pelo atributo no guia de habilidades (losango = habilidade,
+  círculo = suporte).
+
 1.0.10
 • Idioma dos atos e afixos: escolha Português ou English na barra lateral.
   Em English, o guia de atos mostra rota, dicas, recompensas e objetivos em

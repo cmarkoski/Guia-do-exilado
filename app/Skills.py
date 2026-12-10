@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import ttk
 
-from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT
+from Campanha import BG, EDGE, MUTED, PANEL, TEXT
+from Icones import GEM_COLORS, draw_gem
 
 
 def legacy_gem(label):
@@ -79,8 +80,9 @@ class SkillCards:
     def row(self, card, gem, active):
         row = tk.Frame(card, bg=PANEL, padx=10, pady=5)
         row.pack(fill="x")
-        marker = tk.Canvas(row, width=18, height=18, bg=PANEL, highlightthickness=0)
-        marker.create_polygon(9, 2, 16, 9, 9, 16, 2, 9, fill=ACCENT if active else EDGE, outline=ACCENT)
+        size = 22 if active else 18
+        marker = tk.Canvas(row, width=size, height=size, bg=PANEL, highlightthickness=0)
+        draw_gem(marker, gem["name"], size, active)
         marker.pack(side="left", padx=(0, 9))
         tk.Label(row, text=gem["name"], font=("Segoe UI", 12 if active else 10, "bold" if active else "normal"),
                  justify="left", wraplength=245, bg=PANEL, fg=TEXT).pack(side="left")
@@ -98,6 +100,12 @@ class SkillCards:
             ttk.Button(self.body, text="Importar build", style="Accent.TButton",
                        command=self.open_import).pack(anchor="w", pady=(4, 0))
             return
+        legend = tk.Frame(self.body, bg=BG)
+        legend.pack(anchor="w", pady=(0, 6))
+        for key, label in (("str", "Força"), ("dex", "Destreza"), ("int", "Inteligência")):
+            tk.Label(legend, text="◆", fg=GEM_COLORS[key], bg=BG, font=("Segoe UI", 11)).pack(side="left")
+            tk.Label(legend, text=label, fg=MUTED, bg=BG).pack(side="left", padx=(1, 10))
+        tk.Label(legend, text="◆ habilidade · ● suporte", fg=MUTED, bg=BG).pack(side="left")
         selected = self.sets[max(0, self.set_picker.current())]
         for group in selected["groups"]:
             actives, supports = card_group(group, selected["name"] == "Build Planner")

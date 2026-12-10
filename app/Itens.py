@@ -147,6 +147,45 @@ def read_item(text):
     return category, rarity, blocked, mods
 
 
+def craft_identity(raw, item):
+    """O que identifica a mesma peça durante o craft.
+
+    Raro e único: classe + nome + base. Normal e mágico: classe + nível do item, porque o nome do
+    mágico muda a cada Augment/Transmute ("Sleek Jacket of the Fox") e não pode zerar o histórico.
+    """
+    category, rarity = item[0], normalize(item[1])
+    if rarity in {"rare", "raro", "unique", "unico"}:
+        lines = raw.splitlines()
+        for index, line in enumerate(lines[:-1]):
+            if line.strip().lower().startswith(("rarity:", "raridade:")):
+                name = lines[index + 1].strip()
+                base = lines[index + 2].strip() if index + 2 < len(lines) else ""
+                return category, "raro", name, base.strip("-") and base
+        return category, "raro", "", ""
+    level = re.search(r"(?:item level|n[ií]vel do item)\s*:\s*(\d+)", raw, re.IGNORECASE)
+    return category, "magico", level[1] if level else ""
+
+
+RARITY_RANK = {"normal": 0, "magic": 1, "magico": 1, "rare": 2, "raro": 2}
+
+
+def same_craft(old_item, old_identity, item, identity):
+    """A peça copiada é a mesma que está sendo craftada?
+
+    Mesma classe e mesma identidade; subir a raridade (Transmute, Regal) continua o craft. Descer a
+    raridade ou virar único é outra peça.
+    """
+    if old_item[0] != item[0]:
+        return False
+    old_rank = RARITY_RANK.get(normalize(old_item[1]))
+    rank = RARITY_RANK.get(normalize(item[1]))
+    if old_rank is None or rank is None:
+        return identity == old_identity
+    if rank > old_rank:
+        return True
+    return rank == old_rank and identity == old_identity
+
+
 def recommendation(item, targets, attempts, limit, abyss_side="", abyss_mod="", raw=""):
     _, rarity, blocked, mods = item
     if blocked or rarity not in {"normal", "magic", "magico", "rare", "raro"}:

@@ -846,5 +846,43 @@ class IdiomaDosAtosEAfixos(unittest.TestCase):
                 self.assertTrue(zone.get("objective_en"), zone["name"])
 
 
+class SessaoDeCraft(unittest.TestCase):
+    def item(self, rarity, name, base=None, level=80):
+        from Itens import read_item
+        text = (f"Item Class: Body Armours\nRarity: {rarity}\n{name}\n" + (f"{base}\n" if base else "") +
+                f"--------\nItem Level: {level}\n--------\n{{ Prefix Modifier \"X\" (Tier: 1) }}\n+10 to maximum Life\n")
+        return text, read_item(text)
+
+    def test_augment_que_renomeia_o_magico_continua_o_craft(self):
+        from Itens import craft_identity, same_craft
+        (raw_a, a), (raw_b, b) = self.item("Magic", "Sleek Jacket"), self.item("Magic", "Hale Sleek Jacket of the Fox")
+        self.assertTrue(same_craft(a, craft_identity(raw_a, a), b, craft_identity(raw_b, b)))
+
+    def test_regal_continua_e_outro_raro_e_outra_peca(self):
+        from Itens import craft_identity, same_craft
+        raw_m, magic = self.item("Magic", "Sleek Jacket of the Fox")
+        raw_r, rare = self.item("Rare", "Doom Shell", "Sleek Jacket")
+        raw_o, other = self.item("Rare", "Other Coat", "Sleek Jacket")
+        self.assertTrue(same_craft(magic, craft_identity(raw_m, magic), rare, craft_identity(raw_r, rare)))
+        self.assertFalse(same_craft(rare, craft_identity(raw_r, rare), other, craft_identity(raw_o, other)))
+        self.assertFalse(same_craft(rare, craft_identity(raw_r, rare), magic, craft_identity(raw_m, magic)))
+
+
+class IconesDeMoedaEGema(unittest.TestCase):
+    def test_acha_a_moeda_mais_especifica(self):
+        from Icones import currency_index, find_currency
+        index = currency_index([{"entries": [{"text": "Exalted Orb", "image": "/gen/a.png"},
+                                             {"text": "Greater Exalted Orb", "image": "/gen/b.png"}]}])
+        self.assertEqual(index["exalted orb"], "https://web.poecdn.com/gen/a.png")
+        self.assertEqual(find_currency("Use um Greater Exalted Orb.", index), "greater exalted orb")
+        self.assertIsNone(find_currency("Copie um item para começar.", index))
+
+    def test_cor_da_gema(self):
+        from Icones import gem_info
+        self.assertEqual(gem_info("Ice Nova"), ("int", False))
+        self.assertEqual(gem_info("Leap Slam"), ("str", False))
+        self.assertEqual(gem_info("Gema inventada"), ("", False))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

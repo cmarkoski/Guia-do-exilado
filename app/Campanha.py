@@ -289,8 +289,8 @@ class Campaign:
             self.mini = tk.Toplevel(self.root)
             self.mini.title("Guia do Exilado · Rota")
             place = saved_position(self.compact_at, desktop_area(self.mini), 350, 175)
-            # À direita, abaixo do minimapa, e sem cobrir o painel principal (que abre à esquerda).
-            x, y = place or (max(0, self.mini.winfo_screenwidth() - 374), int(self.mini.winfo_screenheight() * 0.42))
+            # À esquerda, na altura do meio da tela: o lado direito é do minimapa e do inventário.
+            x, y = place or (24, int(self.mini.winfo_screenheight() * 0.42))
             self.mini.geometry(f"350x175+{x}+{y}")
             self.mini.bind("<Configure>", self.compact_moved)
             self.mini.configure(bg=BG)

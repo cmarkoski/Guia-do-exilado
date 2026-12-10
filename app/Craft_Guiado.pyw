@@ -11,17 +11,18 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from Atualizacao import can_update, download, latest_release, start_installer
-from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, fit_window, open_campaign, pin_on_top,
-                      reassert_topmost, show_illustration, show_on_top)
+from Campanha import (ACCENT, BG, EDGE, MUTED, PANEL, TEXT, dark_titlebar, desktop_area, fit_window, open_campaign, pin_on_top,
+                      reassert_topmost, saved_position, show_illustration, show_on_top)
 from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, data_file, resource,
                           setup_logging, write_atomic)
 from Comparar import upgrade_report
 from ImportarBuild import MAX_BYTES, build_link, download_build, import_build, mod_signature
+from Icones import CurrencyIcons
 from Idioma import LANGUAGES, current_language, show_affix
-from Itens import ABYSS_OMENS, compare_affixes, matches, normalize, read_item, recommendation, roll_gap, slot_targets
+from Itens import ABYSS_OMENS, compare_affixes, craft_identity, same_craft, matches, normalize, read_item, recommendation, roll_gap, slot_targets
 from Mercado import Market, item_names, listing_summary, read_trade_catalog, stashsage_price, supported_filters, trade_bounds, trade_link, weapon_filters
 from PainelBuild import BuildPanel
-from Preferencias import save_preference
+from Preferencias import load_preference, save_preference
 from Perfis import add_imported, delete_profile, rename_profile
 from PlanejarCraft import OPERATIONS, budget_summary, evaluate, metadata
 from Skills import SkillCards
@@ -107,9 +108,13 @@ class Overlay:
         self.sequence = self.user32.GetClipboardSequenceNumber()
         self.item = None
         self.attempts = 0
+        self.sessions = {}  # crafts guardados ao copiar outra peça: identidade → (item, texto, mudanças)
         root.title(f"{DISPLAY_NAME} · PoE2")
-        fit_window(root, 720, 700, 24, 90)
+        place = saved_position(load_preference("painel_posicao", None), desktop_area(root), 640, 300)
+        fit_window(root, 720, 700, *(place or (24, 90)))
         root.minsize(640, 600)
+        self.place_timer = None
+        root.bind("<Configure>", self.panel_moved, add="+")
         pin_on_top(root)
         self.ticks = 0
         root.bind_class("Toplevel", "<Map>", lambda event: dark_titlebar(event.widget), add="+")
@@ -167,8 +172,19 @@ class Overlay:
         self.settings_toggle.pack(side="right")
         ttk.Label(panel, text="Passe o mouse sobre o item no jogo e pressione Ctrl + Alt + C.",
                   wraplength=430, style="Muted.TLabel").pack(anchor="w", pady=(4, 12))
-        show_illustration(panel, "Arte_Craft.png")
-        item_card = ttk.Frame(panel, style="Card.TFrame", padding=13)
+        self.first_use = ttk.Frame(panel, style="Card.TFrame", padding=13)
+        ttk.Label(self.first_use, text="Primeiro passo: importe sua build", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(self.first_use, text="Cole o link do pobb.in / poe.ninja ou o código do Path of Building 2. "
+                  "Depois escolha a peça que quer craftar e copie o item no jogo.", style="Card.TLabel",
+                  wraplength=430, justify="left").pack(anchor="w", pady=(4, 8))
+        first_buttons = ttk.Frame(self.first_use, style="Card.TFrame")
+        first_buttons.pack(anchor="w")
+        ttk.Button(first_buttons, text="Importar build", style="Accent.TButton",
+                   command=self.open_import).pack(side="left")
+        ttk.Label(first_buttons, text="ou só copie um item para ver os afixos", style="Card.TLabel",
+                  foreground=MUTED).pack(side="left", padx=10)
+        self.first_use_anchor = show_illustration(panel, "Arte_Craft.png")
+        item_card = self.item_card = ttk.Frame(panel, style="Card.TFrame", padding=13)
         item_card.pack(fill="x", pady=(0, 8))
         self.item_title = ttk.Label(item_card, text="Aguardando item", style="Item.TLabel", wraplength=420)
         self.item_title.pack(anchor="w")
@@ -198,6 +214,7 @@ class Overlay:
         self.piece_picker.pack(fill="x", pady=4)
         self.piece_picker.bind("<<ComboboxSelected>>", self.select_piece)
         self.refresh_pieces()
+        self.refresh_first_use()
         ttk.Label(settings, text="Afixos prioritários no idioma do jogo, um por linha").pack(anchor="w")
         self.target_entry = tk.Text(settings, height=3, padx=9, pady=6, font=("Segoe UI", 10))
         self.target_entry.pack(fill="x")
@@ -225,6 +242,12 @@ class Overlay:
         self.craft_action_card = ttk.Frame(panel, style="Card.TFrame", padding=13)
         self.craft_action_card.pack(fill="x", pady=(0, 8))
         ttk.Label(self.craft_action_card, text="Próxima ação", style="Section.TLabel").pack(anchor="w")
+        self.orb_label = ttk.Label(self.craft_action_card, style="Card.TLabel")
+        self.orb_label.pack(side="left", anchor="n", padx=(0, 8), pady=(4, 0))
+        self.orb_image = None
+        self.orb_text = None
+        self.orb_future = None
+        self.currency_icons = CurrencyIcons()
         self.action = ttk.Label(self.craft_action_card, text="Copie um item para começar.", style="Card.TLabel",
                                 wraplength=440, justify="left")
         self.action.pack(fill="x", pady=(4, 0))
@@ -351,6 +374,28 @@ class Overlay:
                 rows.append(("O guia fornece uma referência sem lista de afixos.", "detail"))
         self.write_item_column(self.target_result, rows)
         self.comparison_status.configure(text=summary)
+
+    def refresh_first_use(self):
+        """Cartão de primeiro uso no topo do Craft, só enquanto nenhuma build foi importada ou salva."""
+        if self.custom:
+            self.first_use.pack_forget()
+        elif not self.first_use.winfo_ismapped():
+            self.first_use.pack(fill="x", pady=(0, 8), before=self.first_use_anchor or self.item_card)
+
+    def panel_moved(self, event):
+        """Lembra onde o jogador deixou o painel (salva um pouco depois de parar de arrastar)."""
+        if event.widget is self.root and self.root.state() == "normal":
+            if self.place_timer:
+                self.root.after_cancel(self.place_timer)
+            self.place_timer = self.root.after(700, self.remember_place)
+
+    def remember_place(self):
+        self.place_timer = None
+        place = re.search(r"\+(-?\d+)\+(-?\d+)$", self.root.geometry())
+        if place and self.root.state() == "normal":
+            value = [int(place[1]), int(place[2])]
+            if value != load_preference("painel_posicao", None):
+                save_preference("painel_posicao", value)
 
     def change_language(self, _event=None):
         code = next((key for key, name in LANGUAGES.items() if name == self.language.get()), "pt")
@@ -928,6 +973,7 @@ class Overlay:
         write_atomic(CUSTOM_PATH, json.dumps(profiles, ensure_ascii=False, indent=2))
         self.custom = profiles
         self.profile_picker.configure(values=[MANUAL, *self.built_in, *self.custom])
+        self.refresh_first_use()
         if self.page == "Habilidades":
             self.skill_cards.update_profile(self.profile_picker["values"])
 
@@ -1015,6 +1061,28 @@ class Overlay:
         self.worker.shutdown(wait=False, cancel_futures=True)
         self.root.destroy()
 
+    def show_orb(self, suggestion):
+        """Ícone oficial da moeda citada na próxima ação (baixado uma vez; sem internet fica sem ícone)."""
+        if suggestion == self.orb_text:
+            return
+        self.orb_text = suggestion
+        if self.orb_future:
+            self.orb_future.cancel()
+        self.orb_future = self.worker.submit(self.currency_icons.path_for, suggestion)
+
+    def set_orb_image(self, path):
+        image = None
+        if path:
+            try:
+                image = tk.PhotoImage(master=self.root, file=str(path))
+                factor = max(1, round(max(image.width(), image.height()) / 40))
+                if factor > 1:
+                    image = image.subsample(factor)
+            except tk.TclError:
+                image = None
+        self.orb_image = image
+        self.orb_label.configure(image=image or "")
+
     def update_market(self, suggestion):
         league = self.league.get().strip()
         key = (self.raw, league, suggestion)
@@ -1029,6 +1097,7 @@ class Overlay:
     def reset(self):
         self.item = None
         self.attempts = 0
+        self.sessions.clear()
         self.render()
 
     def poll_update(self):
@@ -1097,6 +1166,14 @@ class Overlay:
                 self.catalog_future = None
                 if self.last_capture and self.page == "Preço":
                     self.populate_price_filters(*self.last_capture, preserve=True)
+            if self.orb_future and self.orb_future.done():
+                try:
+                    path = self.orb_future.result()
+                except Exception:
+                    log.exception("Falha ao baixar o ícone da moeda")
+                    path = None
+                self.orb_future = None
+                self.set_orb_image(path)
             if self.price_future and self.price_future.done():
                 try:
                     quote = self.price_future.result()
@@ -1144,13 +1221,19 @@ class Overlay:
         if item[1] in {"currency", "moeda"}:
             return
         self.apply_profile(item[0])
-        identity = item_names(raw, item[1])
-        current_identity = item_names(self.raw, self.item[1]) if self.item else None
-        # A new rarity may rename the same craft; only reset on changed names within a rarity.
-        changed_piece = (self.item and self.item[1] == item[1] and identity != current_identity)
-        if self.item and (self.item[0] != item[0] or changed_piece):
-            self.attempts = 0
-            self.item = None
+        identity = craft_identity(raw, item)
+        current_identity = craft_identity(self.raw, self.item) if self.item else None
+        # Subir a raridade (Transmute, Regal) continua o mesmo craft; peça diferente guarda a sessão atual
+        # e, se essa peça já foi craftada antes, retoma de onde parou (checar o preço de outro item não zera).
+        if self.item and not same_craft(self.item, current_identity, item, identity):
+            self.sessions[current_identity] = (self.item, self.raw, self.attempts)
+            while len(self.sessions) > 6:
+                self.sessions.pop(next(iter(self.sessions)))
+            restored = self.sessions.pop(identity, None)
+            self.item, self.raw, self.attempts = restored or (None, "", 0)
+            self.resumed = restored is not None
+        else:
+            self.resumed = False
         previous = self.item
         if previous and (previous[1], previous[2], set(previous[3])) != (item[1], item[2], set(item[3])):
             self.attempts += 1
@@ -1162,6 +1245,7 @@ class Overlay:
         piece = self.selected_profile()["pieces"][self.piece_index] if self.piece_index is not None else None
         if not self.item:
             self.action.configure(text="Copie um item para começar.")
+            self.show_orb("")
             self.item_title.configure(text="Aguardando item")
             self.status.configure(text="Nenhum item copiado ainda. Os afixos aparecem aqui assim que você copiar.")
             self.market_label.configure(text="")
@@ -1184,7 +1268,8 @@ class Overlay:
         self.item_title.configure(text=name)
         label = {"normal": "Normal", "magic": "Mágico", "rare": "Raro", "unique": "Único"}.get(rarity, rarity.title())
         detail = [base if base != name else "", label, *[f"{key}: {value}" for key, value in metadata(self.raw).items()]]
-        self.status.configure(text=" · ".join(filter(None, detail)) + f" · {self.attempts} mudanças")
+        resumed = " · craft retomado de onde parou" if getattr(self, "resumed", False) else ""
+        self.status.configure(text=" · ".join(filter(None, detail)) + f" · {self.attempts} mudanças{resumed}")
         abyss_side = self.abyss_side.get()
         suggestion = recommendation(self.item, targets, self.attempts, limit,
                                     abyss_side, self.abyss_mod.get().strip() if abyss_side in ABYSS_OMENS else "",
@@ -1192,6 +1277,7 @@ class Overlay:
         if piece and piece.get("rarity") == "unique":
             suggestion = "A meta da build é um item único. Procure a própria peça no mercado."
         self.action.configure(text=suggestion)
+        self.show_orb(suggestion)
         self.update_market(suggestion)
         rows = [(name, "title"), (" · ".join(filter(None, detail)), "detail"), ("", "")]
         previous_mods = previous[3] if previous else ()
