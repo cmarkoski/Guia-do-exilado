@@ -25,7 +25,7 @@ if exist %ISCC% (
     echo == Instalador ==
     %ISCC% empacotamento\instalador.iss || goto erro
     echo.
-    echo Pronto: dist\GuiaDoExilado-Setup-1.0.7.exe
+    echo Pronto: dist\GuiaDoExilado-Setup-1.0.8.exe
 ) else (
     echo.
     echo Pronto: dist\GuiaDoExilado\GuiaDoExilado.exe
