@@ -65,9 +65,16 @@ def download(url, size, progress=None):
     return target
 
 
+def installer_command(path):
+    """Linha de comando do instalador silencioso; /ATUALIZAR=1 faz ele reabrir o programa no fim."""
+    return [str(path), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/ATUALIZAR=1"]
+
+
 def start_installer(path):
-    """Espera o programa fechar e roda o instalador sem perguntas; ele reabre o programa no fim."""
-    command = f'ping -n 3 127.0.0.1 >nul & "{path}" /SILENT /SUPPRESSMSGBOXES /NORESTART /ATUALIZAR=1'
-    subprocess.Popen(["cmd", "/c", command], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                     close_fds=True)
+    """Roda o instalador direto (sem cmd, cujas aspas quebravam o caminho) e deixa o programa fechar.
+
+    O instalador fecha o programa sozinho se ele ainda estiver aberto (CloseApplications) e o reabre no fim.
+    """
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    subprocess.Popen(installer_command(path), creationflags=flags, close_fds=True)
     log.info("Instalador iniciado: %s", path)

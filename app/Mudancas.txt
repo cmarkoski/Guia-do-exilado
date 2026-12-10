@@ -1,5 +1,10 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.8
+• Corrigido: o botão "Atualizar" baixava a versão nova mas não instalava nem
+  reabria o programa. Quem está na 1.0.7 ou anterior precisa instalar a 1.0.8
+  uma vez pelo instalador; daí em diante o botão funciona.
+
 1.0.7
 • Corrigido: o guia de atos não achava o Client.txt quando o jogo estava em
   outro disco ou na pasta "Path of Exile 2 - poe2_production" (instalador atual

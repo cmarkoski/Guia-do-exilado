@@ -775,5 +775,13 @@ class TradeDaPecaDaBuild(unittest.TestCase):
         self.assertNotIn("stat_", link)
 
 
+class InstaladorDaAtualizacao(unittest.TestCase):
+    def test_caminho_com_espacos_vai_inteiro(self):
+        from Atualizacao import installer_command
+        comando = installer_command(r"F:\TEMP\Guia do Exilado\GuiaDoExilado-Setup-1.0.8.exe")
+        self.assertEqual(comando[0], r"F:\TEMP\Guia do Exilado\GuiaDoExilado-Setup-1.0.8.exe")
+        self.assertIn("/ATUALIZAR=1", comando)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
