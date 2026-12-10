@@ -6,7 +6,8 @@ from tkinter import messagebox, ttk
 
 from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT, fit_window
 from Comparar import piece_lines
-from Mercado import piece_trade_link
+from Mercado import DEFAULT_MARGIN, piece_trade_link
+from Preferencias import load_preference, save_preference
 from Perfis import headline, price_total, summary_cards, summary_note
 
 log = logging.getLogger("overlay")
@@ -18,6 +19,7 @@ class BuildPanel:
     def __init__(self, root, name, profile, worker, market, league, league_choices, request_leagues,
                  trade_catalog=lambda: {}, load_trade_catalog=lambda: None):
         self.trade_catalog = trade_catalog
+        self.margin = tk.StringVar(master=root, value=f"{load_preference('margem_trade', DEFAULT_MARGIN):g}")
         self.load_trade_catalog = load_trade_catalog
         self.root = root
         self.profile = profile
@@ -135,6 +137,14 @@ class BuildPanel:
         picker.pack(side="left", padx=6)
         picker.bind("<<ComboboxSelected>>", lambda _event: self.load_prices())
         ttk.Button(bar, text="Atualizar preços", command=self.load_prices).pack(side="left")
+        margin_bar = tk.Frame(self.body, bg=BG)
+        margin_bar.pack(fill="x", pady=(0, 6))
+        tk.Label(margin_bar, text="No Trade, aceitar rolls até", bg=BG, fg=TEXT,
+                 font=("Segoe UI", 10)).pack(side="left")
+        ttk.Spinbox(margin_bar, from_=0, to=50, increment=5, width=4, textvariable=self.margin,
+                    command=self.save_margin).pack(side="left", padx=6)
+        tk.Label(margin_bar, text="% abaixo da build (ex.: 10% em +45 de fogo aceita de 40 para cima)",
+                 bg=BG, fg=MUTED, font=("Segoe UI", 9)).pack(side="left")
         self.total = self.wrap(tk.Label(self.body, text="", bg=BG, fg=TEXT, font=("Segoe UI", 10, "bold"),
                                         anchor="w", justify="left", wraplength=560))
         self.total.pack(fill="x", pady=(0, 6))
@@ -219,12 +229,13 @@ class BuildPanel:
         if not league:
             messagebox.showinfo("Procurar no Trade", "Escolha a liga antes de pesquisar.", parent=self.window)
             return
+        self.save_margin()
         catalog = self.trade_catalog()
         if catalog is None:  # catálogo de afixos do Trade ainda não baixado: pede e espera um pouco
             self.load_trade_catalog()
             self.wait_catalog(piece, league, tries=25)
             return
-        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog))
+        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog, self.margin_value()))
 
     def wait_catalog(self, piece, league, tries):
         if not self.window.winfo_exists():
@@ -233,7 +244,16 @@ class BuildPanel:
         if catalog is None and tries > 0:
             self.window.after(400, self.wait_catalog, piece, league, tries - 1)
             return
-        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog or {}))
+        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog or {}, self.margin_value()))
+
+    def margin_value(self):
+        try:
+            return min(max(float(str(self.margin.get()).replace(",", ".")), 0), 50)
+        except (ValueError, tk.TclError):
+            return DEFAULT_MARGIN
+
+    def save_margin(self):
+        save_preference("margem_trade", self.margin_value())
 
     def set_prices(self, text):
         for labels in self.price_labels.values():

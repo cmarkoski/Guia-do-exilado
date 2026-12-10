@@ -765,7 +765,7 @@ class TradeDaPecaDaBuild(unittest.TestCase):
         query = json.loads(parse_qs(urlsplit(link).query)["q"][0])["query"]
         self.assertEqual(query["type"], "Sleek Jacket")
         minimos = {f["id"]: f["value"]["min"] for f in query["stats"][0]["filters"]}
-        self.assertEqual(minimos, {"explicit.stat_3261801346": 26, "explicit.stat_4220027924": 32})
+        self.assertEqual(minimos, {"explicit.stat_3261801346": 27, "explicit.stat_4220027924": 34})
 
     def test_unico_continua_por_nome(self):
         from Mercado import piece_trade_link
@@ -781,6 +781,43 @@ class InstaladorDaAtualizacao(unittest.TestCase):
         comando = installer_command(r"F:\TEMP\Guia do Exilado\GuiaDoExilado-Setup-1.0.8.exe")
         self.assertEqual(comando[0], r"F:\TEMP\Guia do Exilado\GuiaDoExilado-Setup-1.0.8.exe")
         self.assertIn("/ATUALIZAR=1", comando)
+
+
+class TradeAfixoLocal(unittest.TestCase):
+    CATALOGO = {"stats": [{"entries": [
+        {"id": "explicit.stat_1", "text": "+# to maximum Energy Shield"},
+        {"id": "explicit.stat_2", "text": "+# to maximum Energy Shield (Local)"},
+        {"id": "explicit.stat_3", "text": "+#% to Fire Resistance"},
+    ]}]}
+
+    def test_elmo_usa_id_local(self):
+        from Mercado import supported_filters
+        item = ("Helmets", "rare", False, [("Afixo", "+29 to maximum Energy Shield"), ("Afixo", "+45% to Fire Resistance")])
+        ids = [chave for chave, _, _ in supported_filters(item, self.CATALOGO)]
+        self.assertEqual(ids, ["explicit.stat_2", "explicit.stat_3"])
+
+    def test_anel_usa_id_global(self):
+        from Mercado import supported_filters
+        item = ("Rings", "rare", False, [("Afixo", "+29 to maximum Energy Shield")])
+        self.assertEqual(supported_filters(item, self.CATALOGO)[0][0], "explicit.stat_1")
+
+    def test_muitos_afixos_pede_todos_menos_um(self):
+        import json
+        from urllib.parse import parse_qs, urlsplit
+        from Mercado import piece_trade_link
+        peca = {"rarity": "rare", "name": "Plague Brow", "base": "Grinning Mask", "slot": "Helmet"}
+        linhas = ["+45% to Fire Resistance", "+31 to Dexterity", "+38% to Cold Resistance", "+20 to maximum Life"]
+        query = json.loads(parse_qs(urlsplit(piece_trade_link(peca, "Standard", linhas)).query)["q"][0])["query"]
+        self.assertEqual(query["stats"][0]["type"], "count")
+        self.assertEqual(query["stats"][0]["value"], {"min": 3})
+
+
+class MargemDoTrade(unittest.TestCase):
+    def test_margem_de_10_em_45_aceita_40(self):
+        from Mercado import margin_minimum
+        self.assertEqual(margin_minimum(45, 10), 40)
+        self.assertEqual(margin_minimum(45, 0), 45)
+        self.assertEqual(margin_minimum(1.5, 20), 1.5)
 
 
 if __name__ == "__main__":
