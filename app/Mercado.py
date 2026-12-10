@@ -354,8 +354,23 @@ def weapon_filters(raw, catalog=None):
             for key, label, value in metrics if value > 0]
 
 
-def supported_filters(item, catalog=None):
+# Em armas, armaduras e escudos, afixos como "+# to Evasion Rating" e "+# to maximum Energy Shield"
+# são locais: no Trade têm outro id, com " (Local)" no texto. Usar o id global não acha nada.
+LOCAL_CLASSES = re.compile(
+    r"helmet|body armour|armour|glove|boot|shield|buckler|focus|weapon|bow|crossbow|sword|axe|mace|"
+    r"staff|quarterstaff|wand|sceptre|spear|flail|claw|dagger|talisman|elmo|capacete|armadura|luva|bota|"
+    r"escudo|foco|arma|arco|besta|espada|machado|ma[cç]a|cajado|varinha|cetro|lan[cç]a|mangual|garra|adaga",
+    re.IGNORECASE)
+
+
+def is_local_class(category):
+    return bool(category and LOCAL_CLASSES.search(category) and not re.search(r"quiver|aljava", category, re.I))
+
+
+def supported_filters(item, catalog=None, local=None):
     templates = explicit_catalog(catalog or {})
+    if local is None:
+        local = is_local_class(item[0])
     result = {}
     for side, mod in item[3]:
         if any(flag in side for flag in ("Abissal", "Fraturado", "Craftado")):
@@ -368,7 +383,7 @@ def supported_filters(item, catalog=None):
             name = unicodedata.normalize("NFKD", match[2].casefold())
             name = " ".join("".join(c for c in name if not unicodedata.combining(c)).split())
             template = line[:match.start(1)] + "#" + line[match.end(1):]
-            key = templates.get(trade_template(template))
+            key = (local and templates.get(trade_template(template + " (Local)"))) or templates.get(trade_template(template))
             if not key and (fallback := TRADE_STATS.get(name)):
                 key = "explicit.stat_" + fallback
             if key:
@@ -399,7 +414,7 @@ def trade_bounds(minimum, maximum):
     return bounds
 
 
-def trade_link(raw, item, league_name, filters=(), same_base=True):
+def trade_link(raw, item, league_name, filters=(), same_base=True, minimum_matches=None):
     origin = "https://www.pathofexile.com/trade2/search/poe2"
     if not league_name:
         return origin
@@ -419,7 +434,9 @@ def trade_link(raw, item, league_name, filters=(), same_base=True):
         else:
             stat_id = identifier if identifier.startswith("explicit.") else "explicit.stat_" + identifier
             stats.append({"id": stat_id, "disabled": False, "value": value})
-    if stats:
+    if stats and minimum_matches:
+        query["stats"] = [{"type": "count", "value": {"min": minimum_matches}, "filters": stats}]
+    elif stats:
         query["stats"] = [{"type": "and", "filters": stats}]
     path = origin + "/" + quote(league_name, safe="")
     if len(query) > 1:
@@ -431,9 +448,9 @@ SIMILAR_RATIO = 0.85  # aceita anúncios com rolls até 15% abaixo da peça da b
 MAX_PIECE_FILTERS = 6
 
 
-def piece_filters(lines, catalog=None):
+def piece_filters(lines, catalog=None, slot=""):
     """Filtros do Trade para os afixos de uma peça rara da build (mínimo ~85% do roll)."""
-    item = ("", "rare", False, [("Afixo", line) for line in lines])
+    item = (slot, "rare", False, [("Afixo", line) for line in lines])
     result = []
     for key, _label, value in supported_filters(item, catalog)[:MAX_PIECE_FILTERS]:
         minimum = int(value * SIMILAR_RATIO) if value >= 2 else value
@@ -454,10 +471,12 @@ def piece_trade_link(piece, league_name, lines=(), catalog=None):
         raw = f"Rarity: Unique\n{name}\n{base or '--'}"
     elif base:
         raw, rarity = f"Rarity: Rare\n{name}\n{base}", "rare"
-        filters = piece_filters(lines, catalog)
+        filters = piece_filters(lines, catalog, piece.get("slot", ""))
     else:
         raw = ""
-    return trade_link(raw, ("", rarity, False, ()), league_name, filters)
+    # Com muitos afixos, exigir todos quase nunca acha nada: pede todos menos um.
+    matches = len(filters) - 1 if len(filters) >= 4 else None
+    return trade_link(raw, ("", rarity, False, ()), league_name, filters, minimum_matches=matches)
 
 
 def item_names(raw, rarity):

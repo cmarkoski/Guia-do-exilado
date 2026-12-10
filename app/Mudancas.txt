@@ -1,5 +1,13 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.9
+• Corrigido: a busca no Trade de armaduras e armas raras voltava "No results
+  found". Afixos como Evasão e Escudo de Energia são locais nessas peças e
+  usam outro código no Trade; agora o programa usa o código certo (também na
+  tela Preço).
+• "Procurar no Trade" da build: com 4 ou mais afixos, pede todos menos um, para
+  achar itens parecidos em vez de exigir uma cópia exata.
+
 1.0.8
 • Corrigido: o botão "Atualizar" baixava a versão nova mas não instalava nem
   reabria o programa. Quem está na 1.0.7 ou anterior precisa instalar a 1.0.8
