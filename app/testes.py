@@ -727,5 +727,35 @@ class MercadoComPausa(unittest.TestCase):
         self.assertEqual(len(urls), antes + 1)
 
 
+class LogAutomatico(unittest.TestCase):
+    def test_acha_cliente_avulso_poe2_production(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import LogCampanha
+        with tempfile.TemporaryDirectory() as raiz:
+            log = Path(raiz) / "Grinding Gear Games" / "Path of Exile 2 - poe2_production" / "logs" / "Client.txt"
+            log.parent.mkdir(parents=True)
+            log.write_text("", encoding="utf-8")
+            with mock.patch.dict(os.environ, {"ProgramFiles": raiz, "ProgramFiles(x86)": raiz}), \
+                    mock.patch.object(LogCampanha, "running_game_folder", return_value=None), \
+                    mock.patch.object(LogCampanha.os, "name", "posix"):
+                self.assertEqual(LogCampanha.automatic_log(), log)
+
+    def test_prefere_pasta_do_jogo_aberto(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import LogCampanha
+        with tempfile.TemporaryDirectory() as raiz:
+            log = Path(raiz) / "Jogos" / "PoE2" / "logs" / "Client.txt"
+            log.parent.mkdir(parents=True)
+            log.write_text("", encoding="utf-8")
+            with mock.patch.object(LogCampanha, "running_game_folder", return_value=log.parent.parent), \
+                    mock.patch.object(LogCampanha.os, "name", "posix"):
+                self.assertEqual(LogCampanha.automatic_log(), log)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
