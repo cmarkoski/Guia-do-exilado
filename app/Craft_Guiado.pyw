@@ -17,9 +17,11 @@ from Configuracao import (CONTACT, DISPLAY_NAME, THIRD_PARTY_NOTICE, VERSION, da
                           setup_logging, write_atomic)
 from Comparar import upgrade_report
 from ImportarBuild import MAX_BYTES, build_link, download_build, import_build, mod_signature
+from Idioma import LANGUAGES, current_language, show_affix
 from Itens import ABYSS_OMENS, compare_affixes, matches, normalize, read_item, recommendation, roll_gap, slot_targets
 from Mercado import Market, item_names, listing_summary, read_trade_catalog, stashsage_price, supported_filters, trade_bounds, trade_link, weapon_filters
 from PainelBuild import BuildPanel
+from Preferencias import save_preference
 from Perfis import add_imported, delete_profile, rename_profile
 from PlanejarCraft import OPERATIONS, budget_summary, evaluate, metadata
 from Skills import SkillCards
@@ -145,6 +147,15 @@ class Overlay:
         self.update_info = None
         self.update_future = None
         self.update_progress = 0.0
+        language = ttk.Frame(footer, style="Card.TFrame")
+        language.pack(anchor="w", fill="x", pady=(0, 8))
+        ttk.Label(language, text="Idioma dos atos e afixos", style="Card.TLabel", foreground=MUTED,
+                  font=("Segoe UI", 8)).pack(anchor="w")
+        self.language = tk.StringVar(value=LANGUAGES[current_language()])
+        chooser = ttk.Combobox(language, textvariable=self.language, values=list(LANGUAGES.values()),
+                               state="readonly", width=11)
+        chooser.pack(anchor="w", pady=(2, 0))
+        chooser.bind("<<ComboboxSelected>>", self.change_language)
         self.version_label = ttk.Label(footer, text=f"Versão {VERSION}", style="Card.TLabel", foreground=MUTED)
         self.version_label.pack(anchor="w")
         ttk.Label(footer, text=THIRD_PARTY_NOTICE, style="Card.TLabel", foreground=MUTED,
@@ -309,7 +320,7 @@ class Overlay:
                 rows.append(("Mesmos valores de vida, ES, mana, resistências, atributos e armadura/evasão.", "detail"))
             if report["missing"]:
                 rows.append(("Afixos da build que faltam no seu item:", "detail"))
-                rows.extend(("• " + affix, "below") for affix in report["missing"])
+                rows.extend(("• " + show_affix(affix), "below") for affix in report["missing"])
                 if report["portuguese"]:
                     rows.append(("Item em português: um afixo menos comum pode aparecer como faltando mesmo "
                                  "estando no item. Confira pelo texto.", "detail"))
@@ -320,7 +331,7 @@ class Overlay:
             below = 0
             for goal, current in affixes:
                 status = ("Presente no seu item" if current else "Falta no seu item") if self.item else ""
-                rows.append((goal, ""))
+                rows.append((show_affix(goal), ""))
                 values = roll_gap(current, goal) if current else None
                 if values and values[0] < values[1]:
                     actual, target, unit = values
@@ -340,6 +351,14 @@ class Overlay:
                 rows.append(("O guia fornece uma referência sem lista de afixos.", "detail"))
         self.write_item_column(self.target_result, rows)
         self.comparison_status.configure(text=summary)
+
+    def change_language(self, _event=None):
+        code = next((key for key, name in LANGUAGES.items() if name == self.language.get()), "pt")
+        save_preference("idioma", code)
+        campaign = getattr(self.root, "campaign", None)
+        if campaign and campaign.window.winfo_exists():
+            campaign.set_language(code)
+        self.render()
 
     def show_campaign(self):
         open_campaign(self.root, self.navigation)
@@ -626,7 +645,7 @@ class Overlay:
             row = ttk.Frame(panel)
             row.pack(fill="x", pady=1)
             ttk.Radiobutton(row, variable=wanted, value=index).pack(side="left")
-            ttk.Label(row, text=f"{label}: {affix}", wraplength=440).pack(side="left")
+            ttk.Label(row, text=f"{label}: {show_affix(affix)}", wraplength=440).pack(side="left")
             keep = tk.BooleanVar()
             ttk.Checkbutton(row, text="Preservar", variable=keep).pack(side="right")
             protected.append(keep)
@@ -1180,10 +1199,10 @@ class Overlay:
             entered = previous is not None and (side, text) not in previous_mods
             role = "Prioritário" if matches(text, targets) else "Fora das metas"
             rows.append((f"{'Entrou · ' if entered else ''}{side} · {role}", "added" if entered else "detail"))
-            rows.extend(((text, ""), ("", "")))
+            rows.extend(((show_affix(text), ""), ("", "")))
         if not mods:
             rows.append(("Sem afixos explícitos identificados.", "detail"))
-        rows.extend((f"Saiu: {text}", "removed") for side, text in previous_mods if (side, text) not in mods)
+        rows.extend((f"Saiu: {show_affix(text)}", "removed") for side, text in previous_mods if (side, text) not in mods)
         self.write_item_column(self.result, rows)
         self.render_target(piece, mods)
 

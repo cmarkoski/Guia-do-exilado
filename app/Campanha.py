@@ -11,9 +11,10 @@ import webbrowser
 
 from Configuracao import data_file, resource, write_atomic
 from LogCampanha import CampaignLog, automatic_log, normalized
+from Idioma import current_language
 from Progresso import (DEFAULT_CHARACTER, act_index_of, act_status, character_state, compact_info, dump_progress,
                        load_progress, local_names, log_changes, missing_report, missing_summary, next_zone, quarantine,
-                       reward_kind, step_key, step_parts, step_zones, update_state, zone_key)
+                       localized_guide, reward_kind, step_key, step_parts, step_zones, update_state, zone_key)
 
 log = logging.getLogger("campanha")
 
@@ -211,6 +212,7 @@ class Campaign:
         self.compact_timer = None
         self.last_zone = ""
         self.portuguese_names = local_names(guide)
+        self.language = current_language()
         self.route_text = None
         self.route_shown = None
         self.unsaved = []  # eventos do log que ainda não foram gravados no progresso
@@ -328,7 +330,7 @@ class Campaign:
     def zone_label(self, name):
         """Nome da área com o nome em português ao lado, quando o jogo usa outro."""
         local = self.portuguese_names.get(normalized(name))
-        return f"{name} ({local})" if local else name
+        return f"{name} ({local})" if local and self.language == "pt" else name
 
     def game_name(self, name):
         """Nome da área no idioma em que o jogo está."""
@@ -533,6 +535,21 @@ class Campaign:
         self.render()
         self.refresh_compact()
         return True
+
+    def set_language(self, language):
+        """Troca o idioma do guia sem fechar a janela (progresso e log continuam)."""
+        try:
+            original = json.loads(GUIDE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            log.exception("Não foi possível recarregar o guia")
+            return
+        self.guide = localized_guide(original, language)
+        self.acts = self.guide["acts"]
+        self.language = language
+        if self.window.winfo_exists():
+            self.render()
+        if self.mini and self.mini.winfo_exists():
+            self.refresh_compact()
 
     def render(self):
         scrolled = self.route_text.index("@0,0") if self.route_text else None
@@ -744,7 +761,7 @@ def open_campaign(root, navigation=()):
         existing.restore_full()
         return
     try:
-        guide = json.loads(GUIDE.read_text(encoding="utf-8"))
+        guide = localized_guide(json.loads(GUIDE.read_text(encoding="utf-8")), current_language())
         progress, damaged = read_progress({})
     except (OSError, ValueError):
         log.exception("Não foi possível abrir a campanha")

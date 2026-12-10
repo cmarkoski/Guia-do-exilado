@@ -1,6 +1,7 @@
 """Testes rápidos das funções sem interface. Rode com: python testes.py"""
 import base64
 import io
+import copy
 import json
 import tempfile
 import unittest
@@ -818,6 +819,31 @@ class MargemDoTrade(unittest.TestCase):
         self.assertEqual(margin_minimum(45, 10), 40)
         self.assertEqual(margin_minimum(45, 0), 45)
         self.assertEqual(margin_minimum(1.5, 20), 1.5)
+
+
+class IdiomaDosAtosEAfixos(unittest.TestCase):
+    def test_afixo_vai_e_volta(self):
+        from Idioma import translate_affix
+        self.assertEqual(translate_affix("+45 to maximum Life", "pt"), "+45 de vida máxima")
+        self.assertEqual(translate_affix("+38% à resistência a dano de frio", "en"), "+38% to Cold Resistance")
+        self.assertEqual(translate_affix("Adds 5 to 10 Fire Damage", "pt"), "Adiciona de 5 a 10 de dano de fogo")
+        self.assertEqual(translate_affix("Afixo desconhecido 12", "en"), "Afixo desconhecido 12")
+
+    def test_guia_em_ingles_completo_e_mesmas_chaves(self):
+        from Progresso import localized_guide, step_key, step_reward, step_zones
+        guide = copy.deepcopy(GUIA)
+        english = localized_guide(guide, "en")
+        self.assertIs(localized_guide(guide, "pt"), guide)
+        for act, other in zip(guide["acts"], english["acts"]):
+            self.assertEqual(len(act["en"]["steps"]), len(act["steps"]), act["name"])
+            self.assertEqual(len(act["en"]["route_steps"]), len(act["route_steps"]), act["name"])
+            for index, (step, translated) in enumerate(zip(act["steps"], other["steps"])):
+                self.assertEqual(step_key(guide["version"], act, index), step_key(english["version"], other, index))
+                self.assertEqual(step_reward(step), step_reward(translated))
+                if act["name"] != "Doryani" or index != 3:
+                    self.assertEqual(step_zones(step), step_zones(translated))
+            for zone in act.get("zones", []):
+                self.assertTrue(zone.get("objective_en"), zone["name"])
 
 
 if __name__ == "__main__":

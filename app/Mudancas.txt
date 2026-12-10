@@ -1,5 +1,13 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.10
+• Idioma dos atos e afixos: escolha Português ou English na barra lateral.
+  Em English, o guia de atos mostra rota, dicas, recompensas e objetivos em
+  inglês (sem os nomes das áreas em português). Os afixos conhecidos (vida,
+  resistências, atributos, velocidade, dano adicionado…) aparecem no idioma
+  escolhido, mesmo que o item tenha sido copiado no outro. O progresso salvo
+  não muda.
+
 1.0.9
 • Corrigido: a busca no Trade de armaduras e armas raras voltava "No results
   found". Afixos como Evasão e Escudo de Energia são locais nessas peças e
