@@ -5,6 +5,7 @@ import webbrowser
 from tkinter import messagebox, ttk
 
 from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT, fit_window
+from Comparar import piece_lines
 from Mercado import piece_trade_link
 from Perfis import headline, price_total, summary_cards, summary_note
 
@@ -14,7 +15,10 @@ RARITY = {"unique": "Único", "rare": "Raro", "magic": "Mágico", "normal": "Nor
 
 
 class BuildPanel:
-    def __init__(self, root, name, profile, worker, market, league, league_choices, request_leagues):
+    def __init__(self, root, name, profile, worker, market, league, league_choices, request_leagues,
+                 trade_catalog=lambda: {}, load_trade_catalog=lambda: None):
+        self.trade_catalog = trade_catalog
+        self.load_trade_catalog = load_trade_catalog
         self.root = root
         self.profile = profile
         self.worker = worker
@@ -215,7 +219,21 @@ class BuildPanel:
         if not league:
             messagebox.showinfo("Procurar no Trade", "Escolha a liga antes de pesquisar.", parent=self.window)
             return
-        webbrowser.open(piece_trade_link(piece, league))
+        catalog = self.trade_catalog()
+        if catalog is None:  # catálogo de afixos do Trade ainda não baixado: pede e espera um pouco
+            self.load_trade_catalog()
+            self.wait_catalog(piece, league, tries=25)
+            return
+        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog))
+
+    def wait_catalog(self, piece, league, tries):
+        if not self.window.winfo_exists():
+            return
+        catalog = self.trade_catalog()
+        if catalog is None and tries > 0:
+            self.window.after(400, self.wait_catalog, piece, league, tries - 1)
+            return
+        webbrowser.open(piece_trade_link(piece, league, piece_lines(piece), catalog or {}))
 
     def set_prices(self, text):
         for labels in self.price_labels.values():

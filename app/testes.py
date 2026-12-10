@@ -757,5 +757,25 @@ class LogAutomatico(unittest.TestCase):
                 self.assertEqual(LogCampanha.automatic_log(), log)
 
 
+class TradeDaPecaDaBuild(unittest.TestCase):
+    def test_raro_leva_afixos_como_filtro(self):
+        import json
+        from urllib.parse import parse_qs, urlsplit
+        from Mercado import piece_trade_link
+        peca = {"rarity": "rare", "name": "Chimeric Ward", "base": "Sleek Jacket"}
+        link = piece_trade_link(peca, "Standard", ["+31 to Dexterity", "+38% to Cold Resistance"])
+        query = json.loads(parse_qs(urlsplit(link).query)["q"][0])["query"]
+        self.assertEqual(query["type"], "Sleek Jacket")
+        minimos = {f["id"]: f["value"]["min"] for f in query["stats"][0]["filters"]}
+        self.assertEqual(minimos, {"explicit.stat_3261801346": 26, "explicit.stat_4220027924": 32})
+
+    def test_unico_continua_por_nome(self):
+        from Mercado import piece_trade_link
+        link = piece_trade_link({"rarity": "unique", "name": "Tabula", "base": "Garb"}, "Standard",
+                                ["+10 to Dexterity"])
+        self.assertIn("Tabula", link)
+        self.assertNotIn("stat_", link)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

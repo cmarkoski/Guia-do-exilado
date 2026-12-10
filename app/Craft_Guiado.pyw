@@ -954,7 +954,12 @@ class Overlay:
             messagebox.showinfo("Guia de build", "Escolha uma build ou salve suas metas por slot.", parent=self.root)
             return
         BuildPanel(self.root, self.profile.get(), profile, self.worker, self.market, self.league,
-                   lambda: list(self.price_league["values"]), self.request_leagues)
+                   lambda: list(self.price_league["values"]), self.request_leagues,
+                   lambda: self.trade_catalog, self.load_trade_catalog)
+
+    def load_trade_catalog(self):
+        if self.trade_catalog is None and self.catalog_future is None:
+            self.catalog_future = self.worker.submit(read_trade_catalog)
 
     def save_profile(self):
         category = self.item[0] if self.item else simpledialog.askstring(

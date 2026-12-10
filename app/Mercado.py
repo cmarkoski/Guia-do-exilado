@@ -427,17 +427,37 @@ def trade_link(raw, item, league_name, filters=(), same_base=True):
     return path
 
 
-def piece_trade_link(piece, league_name):
-    """Trade2 para uma peça da build: nome + base para únicos, só a base para os demais."""
+SIMILAR_RATIO = 0.85  # aceita anúncios com rolls até 15% abaixo da peça da build
+MAX_PIECE_FILTERS = 6
+
+
+def piece_filters(lines, catalog=None):
+    """Filtros do Trade para os afixos de uma peça rara da build (mínimo ~85% do roll)."""
+    item = ("", "rare", False, [("Afixo", line) for line in lines])
+    result = []
+    for key, _label, value in supported_filters(item, catalog)[:MAX_PIECE_FILTERS]:
+        minimum = int(value * SIMILAR_RATIO) if value >= 2 else value
+        result.append((key, {"min": minimum}))
+    return result
+
+
+def piece_trade_link(piece, league_name, lines=(), catalog=None):
+    """Trade2 para uma peça da build.
+
+    Únicos: nome + base. Raros e mágicos: a base mais os afixos da peça, com mínimo um pouco
+    abaixo do roll da build, para achar itens parecidos.
+    """
     rarity = piece.get("rarity") or ""
     name, base = piece.get("name", ""), piece.get("base", "")
+    filters = ()
     if rarity == "unique":
         raw = f"Rarity: Unique\n{name}\n{base or '--'}"
     elif base:
         raw, rarity = f"Rarity: Rare\n{name}\n{base}", "rare"
+        filters = piece_filters(lines, catalog)
     else:
         raw = ""
-    return trade_link(raw, ("", rarity, False, ()), league_name)
+    return trade_link(raw, ("", rarity, False, ()), league_name, filters)
 
 
 def item_names(raw, rarity):
