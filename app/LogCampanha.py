@@ -76,6 +76,44 @@ ACT_BY_NAME, REWARD_BY_TEXT = guide_indexes(_default_guide())
 ZONE_ALIASES = zone_aliases(_default_guide())
 
 
+# Pastas do cliente avulso da GGG (o instalador atual usa o sufixo "- poe2_production").
+STANDALONE_FOLDERS = ("Path of Exile 2", "Path of Exile 2 - poe2_production")
+GAME_WINDOW = "Path of Exile 2"
+
+
+def running_game_folder():
+    """Pasta do PoE2 aberto agora, achada pela janela do jogo (funciona em qualquer disco).
+
+    Só consulta o caminho do executável do processo; não lê nem altera nada no jogo.
+    """
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+        user32.FindWindowW.restype = wintypes.HWND
+        window = user32.FindWindowW(None, GAME_WINDOW)
+        if not window:
+            return None
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(window, ctypes.byref(pid))
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        process = kernel32.OpenProcess(0x1000, False, pid.value)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not process:
+            return None
+        try:
+            buffer = ctypes.create_unicode_buffer(1024)
+            size = wintypes.DWORD(len(buffer))
+            if not kernel32.QueryFullProcessImageNameW(process, 0, buffer, ctypes.byref(size)):
+                return None
+            return Path(buffer.value).parent
+        finally:
+            kernel32.CloseHandle(process)
+    except (AttributeError, OSError, ValueError):
+        return None
+
+
 def automatic_log():
     roots = {Path(value) for key in ("ProgramFiles", "ProgramFiles(x86)") if (value := os.environ.get(key))}
     steam = {root / "Steam" for root in roots}
@@ -92,7 +130,10 @@ def automatic_log():
                             pass
             except OSError:
                 pass
-    candidates = {root / "Grinding Gear Games" / "Path of Exile 2" / "logs" / "Client.txt" for root in roots}
+    candidates = {root / "Grinding Gear Games" / folder / "logs" / "Client.txt"
+                  for root in roots for folder in STANDALONE_FOLDERS}
+    if running := running_game_folder():
+        candidates.add(running / "logs" / "Client.txt")
     for root in steam:
         libraries = {root}
         try:

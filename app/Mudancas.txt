@@ -1,5 +1,14 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.0.7
+• Corrigido: o guia de atos não achava o Client.txt quando o jogo estava em
+  outro disco ou na pasta "Path of Exile 2 - poe2_production" (instalador atual
+  da GGG). Agora ele procura também na pasta do jogo que está aberto.
+• Corrigido: copiar um item com o painel escondido podia minimizar o PoE2 em
+  tela cheia. O painel agora volta sem tirar o foco do jogo.
+• Guia da build: "Procurar no Trade" de uma peça rara agora leva os afixos da
+  peça como filtro (com mínimo um pouco abaixo do roll), não só a base.
+
 1.0.6
 • Corrigido: na campanha, "Marcar como coletada" e "Ir à próxima pendente"
   ficavam escondidos no tamanho normal da janela.
