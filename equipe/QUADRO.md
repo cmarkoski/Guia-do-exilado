@@ -82,6 +82,14 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 ### design
 - Validar nos prints: barra de título escura (Win 11), ilustrações largas, modo compacto transparente.
 
+## Teste real no PC do Markoski (2026-12-09)
+- 1.0.6 instalada em F:\Markoski\Guia do Exilado (C: está cheio: download falhou e %APPDATA% pode não gravar — avaliar guardar dados ao lado do .exe quando o C: não tiver espaço).
+- Overlay fica por cima do PoE2 com o jogo em foco. OK.
+- Compacto abre no canto superior direito e cobre o topo do inventário → precisa arrastar/lembrar posição.
+- Client.txt real (cliente em inglês): área entra por `[SCENE] Set Source [Nome]` (ex.: "Stones of Serle", "Qimah Reservoir") e `Generating level N area "P2_7"` / `"P1_2"`. Não há linha "You have entered". Áreas do prelúdio usam código P1_x/P2_x (a regex AREA só aceita G\d+) e não estão no Atos.json → compacto mostra "Aguardando área". Incluir prelúdio/novos códigos na atualização 1.0.
+- Ctrl+Alt+C simulado pelo Claude foi lido pelo jogo como habilidade; teste do atalho fica com o Markoski no teclado real.
+- "Guia da build" sem build abre messagebox com "slot" em inglês → trocar por cartão explicando como importar.
+
 ## Histórico
 - 2026-12-09 · 1.0.0 a 1.0.3 publicadas: programa Windows, instalador, nome Guia do Exilado,
   contato via variável, overlay por cima do jogo, atualização automática e ajustes visuais.
