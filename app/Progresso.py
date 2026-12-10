@@ -7,6 +7,7 @@ como no formato antigo, para que versões anteriores do programa continuem lendo
      "#campanha": {"markoski": {"areas": ["<versão>|Ato 1|area:clearfell", ...], "level": 12}}}
 """
 from datetime import datetime
+import copy
 import json
 import re
 
@@ -343,3 +344,29 @@ def validate_guide(guide):
             if "log" in step and not isinstance(step["log"], str):
                 problems.append(f"{where}: 'log' precisa ser texto")
     return problems
+
+
+def localized_guide(guide, language):
+    """Cópia do guia com rota, dicas, etapas e objetivos no idioma escolhido ("pt" é o original).
+
+    As chaves do progresso não mudam: dependem só de versão, nome do ato e posição.
+    """
+    if language != "en":
+        return guide
+    guide = copy.deepcopy(guide)
+    guide["notice"] = guide.get("notice_en", guide.get("notice", ""))
+    for act in guide.get("acts", []):
+        english = act.get("en") or {}
+        for field in ("route", "tip", "route_steps"):
+            if field in english:
+                act[field] = english[field]
+        texts = english.get("steps") or []
+        for index, text in enumerate(texts[:len(act.get("steps", []))]):
+            step = act["steps"][index]
+            if isinstance(step, dict):
+                step["text"] = text
+            else:
+                act["steps"][index] = text
+        for zone in act.get("zones", []):
+            zone["objective"] = zone.get("objective_en", zone.get("objective", ""))
+    return guide

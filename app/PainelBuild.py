@@ -6,6 +6,7 @@ from tkinter import messagebox, ttk
 
 from Campanha import ACCENT, BG, EDGE, MUTED, PANEL, TEXT, fit_window
 from Comparar import piece_lines
+from Idioma import show_affix
 from Mercado import DEFAULT_MARGIN, piece_trade_link
 from Preferencias import load_preference, save_preference
 from Perfis import headline, price_total, summary_cards, summary_note
@@ -168,7 +169,7 @@ class BuildPanel:
                 tk.Label(left, text=piece["base"], bg=PANEL, fg=TEXT, font=("Segoe UI", 10),
                          anchor="w").pack(fill="x")
             for affix in (piece.get("affixes") or [])[:6]:
-                self.muted(left, "• " + affix, PANEL, 200).pack(fill="x")
+                self.muted(left, "• " + show_affix(affix), PANEL, 200).pack(fill="x")
             if piece.get("rarity") == "unique":
                 price = tk.Label(right, text="", bg=PANEL, fg=ACCENT, font=("Segoe UI", 10, "bold"))
                 price.pack(anchor="e", pady=(6, 0))
