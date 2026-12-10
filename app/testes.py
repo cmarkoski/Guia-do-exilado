@@ -765,7 +765,7 @@ class TradeDaPecaDaBuild(unittest.TestCase):
         query = json.loads(parse_qs(urlsplit(link).query)["q"][0])["query"]
         self.assertEqual(query["type"], "Sleek Jacket")
         minimos = {f["id"]: f["value"]["min"] for f in query["stats"][0]["filters"]}
-        self.assertEqual(minimos, {"explicit.stat_3261801346": 26, "explicit.stat_4220027924": 32})
+        self.assertEqual(minimos, {"explicit.stat_3261801346": 27, "explicit.stat_4220027924": 34})
 
     def test_unico_continua_por_nome(self):
         from Mercado import piece_trade_link
@@ -810,6 +810,14 @@ class TradeAfixoLocal(unittest.TestCase):
         query = json.loads(parse_qs(urlsplit(piece_trade_link(peca, "Standard", linhas)).query)["q"][0])["query"]
         self.assertEqual(query["stats"][0]["type"], "count")
         self.assertEqual(query["stats"][0]["value"], {"min": 3})
+
+
+class MargemDoTrade(unittest.TestCase):
+    def test_margem_de_10_em_45_aceita_40(self):
+        from Mercado import margin_minimum
+        self.assertEqual(margin_minimum(45, 10), 40)
+        self.assertEqual(margin_minimum(45, 0), 45)
+        self.assertEqual(margin_minimum(1.5, 20), 1.5)
 
 
 if __name__ == "__main__":

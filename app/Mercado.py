@@ -444,21 +444,26 @@ def trade_link(raw, item, league_name, filters=(), same_base=True, minimum_match
     return path
 
 
-SIMILAR_RATIO = 0.85  # aceita anúncios com rolls até 15% abaixo da peça da build
+DEFAULT_MARGIN = 10  # % abaixo do roll da build que ainda aceitamos (45 de fogo, 10% → a partir de 40)
 MAX_PIECE_FILTERS = 6
 
 
-def piece_filters(lines, catalog=None, slot=""):
-    """Filtros do Trade para os afixos de uma peça rara da build (mínimo ~85% do roll)."""
+def margin_minimum(value, margin):
+    """Mínimo aceito para um roll: margem 10 em 45 → 40 (arredonda para baixo)."""
+    margin = min(max(float(margin), 0), 90)
+    if value < 2:
+        return value
+    return int(value * (1 - margin / 100))
+
+
+def piece_filters(lines, catalog=None, slot="", margin=DEFAULT_MARGIN):
+    """Filtros do Trade para os afixos de uma peça rara da build (mínimo = roll menos a margem)."""
     item = (slot, "rare", False, [("Afixo", line) for line in lines])
-    result = []
-    for key, _label, value in supported_filters(item, catalog)[:MAX_PIECE_FILTERS]:
-        minimum = int(value * SIMILAR_RATIO) if value >= 2 else value
-        result.append((key, {"min": minimum}))
-    return result
+    return [(key, {"min": margin_minimum(value, margin)})
+            for key, _label, value in supported_filters(item, catalog)[:MAX_PIECE_FILTERS]]
 
 
-def piece_trade_link(piece, league_name, lines=(), catalog=None):
+def piece_trade_link(piece, league_name, lines=(), catalog=None, margin=DEFAULT_MARGIN):
     """Trade2 para uma peça da build.
 
     Únicos: nome + base. Raros e mágicos: a base mais os afixos da peça, com mínimo um pouco
@@ -471,7 +476,7 @@ def piece_trade_link(piece, league_name, lines=(), catalog=None):
         raw = f"Rarity: Unique\n{name}\n{base or '--'}"
     elif base:
         raw, rarity = f"Rarity: Rare\n{name}\n{base}", "rare"
-        filters = piece_filters(lines, catalog, piece.get("slot", ""))
+        filters = piece_filters(lines, catalog, piece.get("slot", ""), margin)
     else:
         raw = ""
     # Com muitos afixos, exigir todos quase nunca acha nada: pede todos menos um.

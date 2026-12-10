@@ -7,6 +7,8 @@ GUIA DO EXILADO · MUDANÇAS
   tela Preço).
 • "Procurar no Trade" da build: com 4 ou mais afixos, pede todos menos um, para
   achar itens parecidos em vez de exigir uma cópia exata.
+• Guia da build: margem ajustável para o Trade ("aceitar rolls até 10% abaixo
+  da build"). Com 10%, +45 de fogo vira "40 ou mais". O valor fica salvo.
 
 1.0.8
 • Corrigido: o botão "Atualizar" baixava a versão nova mas não instalava nem
