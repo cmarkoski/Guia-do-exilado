@@ -1,6 +1,6 @@
 GUIA DO EXILADO · MUDANÇAS
 
-1.0.11
+1.0.12
 • Guia de atos: os Interlúdios saíram do guia, porque a 1.0 do jogo os removeu.
   As áreas e recompensas deles não são mais cobradas no progresso nem em "O que
   falta". O que você marcou nos Atos 1–4 continua salvo.
