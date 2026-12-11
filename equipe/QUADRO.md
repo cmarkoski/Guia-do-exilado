@@ -90,6 +90,17 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - Ctrl+Alt+C simulado pelo Claude foi lido pelo jogo como habilidade; teste do atalho fica com o Markoski no teclado real.
 - "Guia da build" sem build abre messagebox com "slot" em inglês → trocar por cartão explicando como importar.
 
+## Novidades do jogo
+Últimos 30 dias. Notas oficiais da 1.0.0 não puderam ser abertas na vigilância de 11/12: o conteúdo delas vem de terceiros.
+- 2026-12-07 · GGG publica as notas da 1.0.0 (Atos 5 e 6, liga Conquerors of Wraeclast, personagem novo na liga) · Exige atualização · https://www.pathofexile.com/forum/view-thread/4023062
+- 2026-12-07 · Interlúdios removidos, conteúdo "movido para outro lugar" (destino do +40 de Espírito não informado) · Quebra algo: `Atos.json` ainda cobra Holten, Barya e Doryani · https://www.poe2way.com/patch-notes/1.0.0
+- 2026-12-07 · Atos 5 e 6 (24 áreas): nomes, códigos G5/G6 e textos de recompensa só confirmáveis no Client.txt · Exige atualização · https://exilesbase.com/poe2/patch-notes/1.0.0
+- 2026-12-07 · Escudos divididos em Tower, Crest e Targes: conferir `Item Class` com item real (`Itens.py`, `Mercado.py`) · Exige conferência · https://exilesbase.com/poe2/patch-notes/1.0.0
+- 2026-12-07 · Mods Desecrated não podem mais ser fraturados; texto de `PlanejarCraft.py` fica incompleto · Exige atualização (texto) · https://exilesbase.com/poe2/patch-notes/1.0.0
+- 2026-12-07 · Missões do Ato 1 mudaram ("Finding the Forge", "Audience with the King"): rota a conferir · Exige conferência · https://exilesbase.com/poe2/patch-notes/1.0.0
+- 2026-12-07 · Qualidade até 50%, joias sem chance de crítico, charms até 6 slots, mods de caster alterados · Só informativo · https://exilesbase.com/poe2/patch-notes/1.0.0
+- 2026-12-10 · 1.0 abre em 11/12 às 16h de Brasília (fonte de terceiros) · Só informativo; conferir a liga selecionada no preço enquanto o poe.ninja não lista a nova · https://www.techtimes.com/articles/332454/20261210/path-exile-2-release-time-2-pm-et-friday-new-league-needs-new-characters.htm
+
 ## Histórico
 - 2026-12-09 · 1.0.0 a 1.0.3 publicadas: programa Windows, instalador, nome Guia do Exilado,
   contato via variável, overlay por cima do jogo, atualização automática e ajustes visuais.
