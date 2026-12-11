@@ -4,6 +4,7 @@ Leia antes de começar. Ao terminar, escreva na sua seção (data, o que fez, o 
 Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com uma linha.
 
 ## Em andamento
+- 2026-12-11 · PR #9 `equipe/sem-interludios` (1.0.12): tira os Interlúdios do guia; revisado, 81 testes ok, aguarda o Markoski. Renumerar 1.0.9–1.0.11 se ele entrar primeiro.
 - `equipe/atos` · acompanhamento de progresso da campanha (programa → aguarda revisa).
 
 ## Decisões em aberto (o Markoski decide)
