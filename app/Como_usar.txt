@@ -126,7 +126,8 @@ Guia do Exilado. Suas builds e o progresso dos atos são mantidos.
 
 Em Guia de atos, informe o nome do personagem, selecione a etapa e marque
 cada bônus após resgatá-lo. O progresso fica salvo por personagem. A rota
-é da versão 0.5.5h, com Atos 1–4 e os três interlúdios.
+é da versão 0.5.5h, com os Atos 1–4. A 1.0 do jogo removeu os Interlúdios;
+os Atos 5 e 6 ainda não estão no guia.
 
 Na campanha, selecione o ato na coluna da esquerda. Use Anterior e Próxima
 para navegar pelas paradas ou selecione uma recompensa na lista do ato.

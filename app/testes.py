@@ -285,8 +285,8 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertEqual(ACT_BY_NAME[normalized("The Molten Vault")], "Ato 3")
         self.assertEqual(REWARD_BY_TEXT[(normalized("Journey's End"), normalized("2 Passive Skill Points"))],
                          ("Ato 4", 1))
-        # As 18 recompensas reconhecidas pelo log; "Kedge Bay / Journey's End" conta nas duas áreas.
-        self.assertEqual(len(set(REWARD_BY_TEXT.values())), 18)
+        # As 14 recompensas reconhecidas pelo log; "Kedge Bay / Journey's End" conta nas duas áreas.
+        self.assertEqual(len(set(REWARD_BY_TEXT.values())), 14)
 
     def test_mudancas_so_do_personagem_e_do_guia(self):
         eventos = [("zone", "Clearfell", "Ato 1", "Alt"), ("visit", "Clearfell", "Alt"),
@@ -320,6 +320,30 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertEqual(salvo[CAMPAIGN_KEY], {"markoski": {"areas": [], "level": 12}})
         self.assertEqual(character_state(salvo, "markoski")["level"], 12)
 
+    def test_guia_sem_interludios_mantem_a_chave_dos_atos(self):
+        self.assertEqual([ato["name"] for ato in GUIA["acts"]], ["Ato 1", "Ato 2", "Ato 3", "Ato 4"])
+        # Mudar "version" zeraria as marcações salvas; o rodapé usa "label".
+        self.assertEqual(GUIA["version"], "0.5.5h · Atos 1–4 e Interlúdios")
+        self.assertNotIn("Interlúdios", GUIA["label"])
+
+    def test_progresso_dos_interludios_e_ignorado_sem_ser_apagado(self):
+        versao = GUIA["version"]
+        valida = step_key(versao, GUIA["acts"][0], 0)
+        antigas = [f"{versao}|{nome}|1" for nome in ("Holten", "Barya", "Doryani")]
+        area = f"{versao}|Holten|area:refuge"
+        progresso = load_progress(json.dumps({"x": [valida, *antigas],
+                                              CAMPAIGN_KEY: {"x": {"areas": [area], "level": 40}}}))
+        estado = character_state(progresso, "x")
+        atual, relatorio = missing_report(GUIA, estado)
+        self.assertEqual((atual, sum(ato["done"] for ato in relatorio)), (0, 1))
+        self.assertNotIn("+40", missing_summary(GUIA, estado))
+        # Eventos antigos do log (área ou recompensa de interlúdio) não geram marcação.
+        eventos = [("zone", "Refuge", None, "x"), ("visit", "Refuge", "x"), ("reward", "x", ("Doryani", 0))]
+        self.assertEqual(log_changes(GUIA, "x", eventos), (set(), set(), None, None))
+        self.assertIsNone(compact_info(GUIA, "Refuge", estado)[2])
+        salvo = character_state(update_state(progresso, "x", level=41), "x")
+        self.assertEqual((set(salvo["rewards"]), salvo["areas"]), ({valida, *antigas}, [area]))
+
     def test_progresso_corrompido_nao_e_sobrescrito(self):
         with self.assertRaises(ValueError):
             load_progress("{quebrado")
@@ -346,7 +370,7 @@ class ProgressoDaCampanha(unittest.TestCase):
         texto = missing_summary(GUIA, character_state({}, "x"))
         self.assertIn("+10% res. fogo", texto)
         self.assertIn("+20% res. raio", texto)
-        self.assertIn("+100 de espírito", texto)
+        self.assertIn("+60 de espírito", texto)
         coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][2], 3)])
         self.assertNotIn("fogo", missing_summary(GUIA, character_state(coletou, "x")))
 
