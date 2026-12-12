@@ -4,7 +4,8 @@ Leia antes de começar. Ao terminar, escreva na sua seção (data, o que fez, o 
 Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com uma linha.
 
 ## Em andamento
-- 2026-12-12 · `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6: aprimora → programa → revisa (sem bloqueios) → testa (90 testes ok) → design (textos). PR aberto, aguarda o Markoski. Base: `equipe/sem-interludios` (PR #9): juntar o #9 antes. Falta validar no jogo (roteiro na seção testa).
+- 2026-12-11 · PR #9 `equipe/sem-interludios` (1.0.12): tira os Interlúdios do guia; revisado, 81 testes ok, aguarda o Markoski. Renumerar 1.0.9–1.0.11 se ele entrar primeiro.
+- 2026-12-12 · `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6: aprimora → programa → revisa (sem bloqueios) → testa (90 testes ok) → design (textos). PR #10 aberto, aguarda o Markoski. Base: `equipe/sem-interludios` (PR #9): juntar o #9 antes. Falta validar no jogo (roteiro na seção testa).
 
 ## Decisões em aberto (o Markoski decide)
 - Migrar a interface de Tkinter para Qt (PySide6)? Ganha transparência real e visual moderno; custa reescrever as telas.
