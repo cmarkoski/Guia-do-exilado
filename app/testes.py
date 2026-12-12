@@ -21,7 +21,7 @@ from Mercado import Market, listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
 from Progresso import (CAMPAIGN_KEY, act_status, character_state, compact_info, dump_progress, load_progress,
                        local_names, log_changes, missing_report, missing_summary, next_zone, quarantine, reward_kind, step_key, step_reward,
-                       step_text, update_state, validate_guide, visited_zone_key, zone_key)
+                       step_parts, step_text, update_state, validate_guide, visited_zone_key, zone_key)
 
 GUIA = json.loads((Path(__file__).resolve().parent / "Atos.json").read_text(encoding="utf-8"))
 
@@ -279,6 +279,23 @@ class LogDoJogo(unittest.TestCase):
                        for codigo in ("G1_4", "G4_town", "G5_1", "G6_2_1", "G9_1", "MapX")))
         self.assertEqual(leitor.poll(), [("act", "Ato 1"), ("act", "Ato 4"), ("act", "Ato 5"), ("act", "Ato 6")])
 
+    def test_areas_dos_atos_5_e_6_em_ingles_e_portugues(self):
+        for ato in GUIA["acts"][4:]:
+            for zona in ato["zones"]:
+                for nome in (zona["name"], zona["pt"]):
+                    with self.subTest(ato=ato["name"], nome=nome):
+                        leitor = self.leitor()
+                        cena = f"2026/12/09 10:00:00 1 2 [DEBUG Client 1] [SCENE] Set Source [{nome}]\n"
+                        gerada = ('2026/12/09 10:00:00 1 2 [DEBUG Client 1] Generating level 60 area '
+                                  f'"{"G5" if ato["name"] == "Ato 5" else "G6"}_1" with seed 1\n')
+                        self.escreve(LOGIN, eh("Markoski"), gerada, cena)
+                        eventos = leitor.poll()
+                        self.assertIn(("zone", zona["name"], ato["name"], "Markoski"), eventos)
+                        self.assertIn(("visit", zona["name"], "Markoski"), eventos)
+                        self.assertIn(("act", ato["name"]), eventos)
+                        self.assertEqual(leitor.zone, zona["name"])
+                        self.assertEqual(leitor.portuguese, nome == zona["pt"] and nome != zona["name"])
+
 
 class ProgressoDaCampanha(unittest.TestCase):
     def test_guia_bem_formado(self):
@@ -359,6 +376,28 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertTrue(relatorio[3]["behind"])
         self.assertFalse(relatorio[5]["behind"])
 
+    def test_nomes_de_area_unicos_entre_os_atos(self):
+        ingles, portugues = {}, {}
+        for ato in GUIA["acts"]:
+            for zona in ato["zones"]:
+                chave = normalized(zona["name"])
+                self.assertNotIn(chave, ingles, f'{zona["name"]} repetida ({ato["name"]})')
+                ingles[chave] = ato["name"]
+                if zona.get("pt"):
+                    pt = normalized(zona["pt"])
+                    self.assertNotIn(pt, portugues, f'{zona["pt"]} repetida ({ato["name"]})')
+                    portugues[pt] = ato["name"]
+        # Um nome em português que coincide com um nome em inglês de outra área trocaria a área no log.
+        for pt in portugues:
+            if pt in ingles:
+                self.assertEqual(normalized(ZONE_ALIASES[pt]), pt)
+
+    def test_atos_5_e_6_vem_logo_depois_do_ato_4(self):
+        nomes = [ato["name"] for ato in GUIA["acts"]]
+        self.assertEqual(nomes[3:6], ["Ato 4", "Ato 5", "Ato 6"])
+        self.assertEqual(len(set(nomes)), len(nomes))
+
+
     def test_marcacoes_do_guia_antigo_nao_contam(self):
         antiga = "0.5.5h · Atos 1–4 e Interlúdios|Ato 1|1"
         estado = character_state(load_progress(json.dumps({"x": [antiga]})), "x")
@@ -414,6 +453,48 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertIn("+100 de espírito", texto)
         coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][2], 3)])
         self.assertNotIn("fogo", missing_summary(GUIA, character_state(coletou, "x")))
+
+    def test_recompensas_da_1_0_e_areas_opcionais(self):
+        esperado = {("Ato 5", "The Cisterns"): ("life_pct", 5), ("Ato 5", "The Grand Arena"): ("passive", 2),
+                    ("Ato 5", "Blighted Crypt"): ("spirit", 40), ("Ato 5", "Den of Pleasure"): ("passive", 2),
+                    ("Ato 6", "Oriana's Dream"): ("passive", 2), ("Ato 6", "Nexus of Nightmare"): ("passive", 2)}
+        achadas = {}
+        for ato in GUIA["acts"][4:]:
+            for step in ato["steps"]:
+                reward = step_reward(step)
+                achadas[(ato["name"], step_parts(step)[0])] = (reward["type"], reward["value"])
+        self.assertEqual(achadas, esperado)
+        texto = missing_summary(GUIA, character_state({}, "x"))
+        self.assertIn("+5% de vida", texto)
+        self.assertIn("+100 de espírito", texto)
+        # Passivas: 2 dos Atos 1-4 (se houver) + 8 novos; confere só o acréscimo dos Atos 5 e 6.
+        def passivas(guia):
+            return sum(step_reward(s)["value"] for a in guia["acts"] for s in a["steps"]
+                       if step_reward(s) and step_reward(s)["type"] == "passive")
+        antigo = {"version": GUIA["version"], "acts": GUIA["acts"][:4]}
+        self.assertEqual(passivas(GUIA) - passivas(antigo), 8)
+        # Coletar a recompensa da Blighted Crypt tira só 40 de espírito do resumo.
+        coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][4], 2)])
+        antes = missing_summary(GUIA, character_state({}, "x"))
+        depois = missing_summary(GUIA, character_state(coletou, "x"))
+        self.assertIn("+60 de espírito", depois)
+        self.assertNotEqual(antes, depois)
+
+    def test_areas_opcionais_nao_contam_na_barra(self):
+        ato = GUIA["acts"][4]
+        opcionais = [z["name"] for z in ato["zones"] if z.get("optional")]
+        self.assertEqual(opcionais, ["Blighted Crypt", "Den of Pleasure"])
+        obrigatorias = [z for z in ato["zones"] if not z.get("optional")]
+        vazio = act_status(GUIA, 4, character_state({}, "x"))
+        self.assertEqual(vazio["total"], len(obrigatorias) + len(ato["steps"]))
+        chaves = [zone_key(GUIA["version"], ato, z) for z in opcionais]
+        estado = character_state(update_state({}, "x", areas_add=chaves), "x")
+        status = act_status(GUIA, 4, estado)
+        self.assertEqual(status["done"], 0)
+        self.assertTrue(status["visited_any"])
+        todas = [zone_key(GUIA["version"], ato, z["name"]) for z in obrigatorias]
+        estado = character_state(update_state({}, "x", areas_add=todas), "x")
+        self.assertEqual(act_status(GUIA, 4, estado)["done"], len(obrigatorias))
 
     def test_recompensa_de_ato_anterior_fica_para_tras(self):
         area = visited_zone_key(GUIA, "Sandswept Marsh")

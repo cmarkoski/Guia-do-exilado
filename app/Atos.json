@@ -489,7 +489,7 @@
           "log": "+10% to Lightning Resistance"
         },
         {
-          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas (2 pontos; a confirmar na 1.0).",
+          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas (2 pontos) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
@@ -628,28 +628,28 @@
       "route": "Oriath Harbour → Slums of Theopolis → The Cisterns → Plaza of Patrons. Siga por Grand Arena, Eternal Pantheon e Hallowed Tombs, depois Gardens of Cecilia e Fallen Estates. Passe por Estate of the High Templar, Undercroft, Cradle of the Nine, Procession Hall e Noble Terraces até Lumerius em Square of the Saviour.",
       "steps": [
         {
-          "text": "The Cisterns · Restoring the Supply: desobstrua com o Mysterious Vial para +5% de vida máxima (segundo guias, a confirmar).",
+          "text": "The Cisterns · Restoring the Supply: desobstrua com o Mysterious Vial para +5% de vida máxima · a confirmar",
           "reward": {
             "type": "life_pct",
             "value": 5
           }
         },
         {
-          "text": "The Grand Arena · Dear Veronica: derrote Thrax e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "text": "The Grand Arena · Dear Veronica: derrote Thrax e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
           }
         },
         {
-          "text": "Blighted Crypt · The Blighted: derrote o Heart of the Blight e use o Gemcrust Skull para +40 de Espírito (segundo guias, a confirmar).",
+          "text": "Blighted Crypt · The Blighted: derrote o Heart of the Blight e use o Gemcrust Skull para +40 de Espírito · a confirmar",
           "reward": {
             "type": "spirit",
             "value": 40
           }
         },
         {
-          "text": "Den of Pleasure · Pleasure and Pain: derrote Armando e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "text": "Den of Pleasure · Pleasure and Pain: derrote Armando e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
@@ -774,14 +774,14 @@
       "route": "Corrupted Expanse leva aos sonhos de Asala, Doryani e Tavakai, em qualquer ordem. Depois vêm Oriana's Dream e Domain of the Beast, e o ato termina com The Beast em Nexus of Nightmare.",
       "steps": [
         {
-          "text": "Oriana's Dream · derrote Oriana e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "text": "Oriana's Dream · derrote Oriana e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
           }
         },
         {
-          "text": "Nexus of Nightmare · The Edge of Oblivion: derrote The Beast e recolha os 2 pontos de passiva (segundo guias, a confirmar).",
+          "text": "Nexus of Nightmare · The Edge of Oblivion: derrote The Beast e recolha os 2 pontos de passiva · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2

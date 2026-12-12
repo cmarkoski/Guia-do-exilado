@@ -4,8 +4,7 @@ Leia antes de começar. Ao terminar, escreva na sua seção (data, o que fez, o 
 Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com uma linha.
 
 ## Em andamento
-- `equipe/atos` · acompanhamento de progresso da campanha (programa → aguarda revisa).
-- `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6 (programa → aguarda revisa). Base: `equipe/sem-interludios` (PR #9).
+- 2026-12-12 · `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6: aprimora → programa → revisa (sem bloqueios) → testa (90 testes ok) → design (textos). PR aberto, aguarda o Markoski. Base: `equipe/sem-interludios` (PR #9): juntar o #9 antes. Falta validar no jogo (roteiro na seção testa).
 
 ## Decisões em aberto (o Markoski decide)
 - Migrar a interface de Tkinter para Qt (PySide6)? Ganha transparência real e visual moderno; custa reescrever as telas.
@@ -56,8 +55,13 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   e as recompensas; escudos (Tower/Crest/Targe) e omens/essências não mexidos ("AFIXOS ABISSAIS" do Como_usar segue 0.5.5);
   o parágrafo "Atos 5 e 6" do CLAUDE.md ficou desatualizado (não editei o CLAUDE.md).
 ### revisa
+- 2026-12-12 · Revisão de `equipe/atualizacao-1.0` (1.1.0): sem bloqueios; 85 testes ok. Chaves antigas (`0.5.5h…|`) não colidem com `1.0 · Atos 1–6|`; nenhum `log` novo; política da GGG sem impacto. Sugestões: atualizar o parágrafo "Atos 5 e 6" do CLAUDE.md; trocar texto "AFIXOS ABISSAIS" do Como_usar; conferir G5/G6 no Client.txt.
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa
+- 2026-12-12 · `equipe/atualizacao-1.0`: +5 testes em `app/testes.py` (90 no total, todos passam): 24 áreas dos Atos 5/6 por nome
+  inglês e `pt` (SCENE + `Generating level` G5/G6 → zone/visit/act no ato certo); recompensas novas em `step_reward`
+  e no resumo (+100 espírito, passivas +8); opcionais (Blighted Crypt, Den of Pleasure) fora da barra; nomes únicos en/pt;
+  Atos 5 e 6 logo após o Ato 4. Sem bug achado. Sem cobertura: prefixo G5/G6 real, textos `has received` (sem `log`), tela.
 - Montar o teste automático no GitHub Actions: instalar, abrir, janela falsa "Path of Exile 2",
   copiar itens de exemplo, print de cada tela, conferir o log.
 - Quando houver acesso ao PC do Markoski: validar overlay por cima do jogo, Client.txt real e atualização pelo botão.
@@ -99,6 +103,7 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - Pendente: repetir com prints/uso real no PC do Markoski (monitor 1366x768 e 4K a 150%, cliente PT-BR).
 ### design
 - Validar nos prints: barra de título escura (Win 11), ilustrações largas, modo compacto transparente.
+- 2026-12-12 · Revisão de textos da 1.1.0: marcador "(segundo guias, a confirmar)" virou "· a confirmar" no fim dos steps (Atos.json, 7 steps); título "AFIXOS ABISSAIS" do Como_usar.txt passou a "(texto da 0.5.5, a confirmar na 1.0)". Rótulo "PoE2 1.0 · Atos 1–6" ok. Testes: 90 OK. Pendente: conferir em tela o tamanho da linha dos steps a 150%.
 
 ## Teste real no PC do Markoski (2026-12-09)
 - 1.0.6 instalada em F:\Markoski\Guia do Exilado (C: está cheio: download falhou e %APPDATA% pode não gravar — avaliar guardar dados ao lado do .exe quando o C: não tiver espaço).

@@ -149,7 +149,7 @@ Cada cartão mostra as habilidades do grupo e seus suportes vinculados.
 Nível e qualidade aparecem quando incluídos na exportação. O formato .build
 pode trazer somente o intervalo de nível do personagem.
 
-AFIXOS ABISSAIS (regras da série 0.5.5)
+AFIXOS ABISSAIS (texto da 0.5.5, a confirmar na 1.0)
 Copie com Ctrl + Alt + C para incluir os cabeçalhos avançados. Quando
 identificado como não revelado, o painel indica o Well of Souls. Compare
 as três opções no jogo com os seus alvos e copie a peça depois de escolher.
