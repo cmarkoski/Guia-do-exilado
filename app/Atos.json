@@ -4,28 +4,24 @@
   "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. Guia da 1.0, com os Atos 1–6 (a 1.0 removeu os Interlúdios). As áreas e recompensas dos Atos 5 e 6 vêm de guias de jogadores e ainda precisam ser confirmadas no jogo: o que diz \"a confirmar\" pode mudar.",
   "sources": [
     [
-      "Campanha e rota (Atos 1–4)",
+      "Rota",
       "https://slashkeys.com/guides/path-of-exile-2/walkthrough"
     ],
     [
-      "Bônus permanentes (Atos 1–4)",
+      "Bônus",
       "https://www.poe2forge.com/guides/path-of-exile-2-permanent-bonuses/"
     ],
     [
-      "Áreas do Ato 5 (poe2db)",
+      "Ato 5",
       "https://poe2db.tw/us/Act_5"
     ],
     [
-      "Áreas do Ato 6 (poe2db)",
+      "Ato 6",
       "https://poe2db.tw/us/Act_6"
     ],
     [
-      "Rota e recompensas da 1.0 (guia)",
+      "Guia 1.0",
       "https://metabot.gg/en/path-of-exile-2/leveling"
-    ],
-    [
-      "Anúncio da 1.0",
-      "https://store.steampowered.com/news/app/2694490/view/698783137904199598"
     ]
   ],
   "acts": [
