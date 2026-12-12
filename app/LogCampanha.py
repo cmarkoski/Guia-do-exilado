@@ -20,7 +20,7 @@ MARKUP = re.compile(r"^(?:<<set:\w+>>)+")  # gênero das palavras, no começo da
 AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G\d+)(?:_\w+)?"')
 # Prefixo interno da área gerada → nome do ato no Atos.json. G1–G4 vêm da campanha atual;
 # G5 e G6 são a suposição para os Atos 5 e 6 da 1.0 — conferir no Client.txt da 1.0.
-# Prefixo desconhecido não gera evento (os interlúdios usam outros códigos).
+# Prefixo desconhecido não gera evento.
 ACT_CODES = {"G1": "Ato 1", "G2": "Ato 2", "G3": "Ato 3", "G4": "Ato 4", "G5": "Ato 5", "G6": "Ato 6"}
 
 

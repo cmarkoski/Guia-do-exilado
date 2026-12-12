@@ -39,9 +39,10 @@ daquele guia), `notice`, `sources` e `acts`. Cada ato:
 `test_guia_bem_formado` confere o formato (`validate_guide`, em `app/Progresso.py`). As áreas e recompensas
 reconhecidas no log (`ACT_BY_NAME`, `REWARD_BY_TEXT`) são montadas do Atos.json; não há lista para repetir no código.
 
-**Atos 5 e 6:** acrescente os atos em `acts` com `name` "Ato 5" e "Ato 6" (logo depois do "Ato 4": a ordem da
-lista define o que "ficou para trás") e confira no Client.txt da 1.0 os prefixos em `ACT_CODES`
-(`app/LogCampanha.py`); G5 e G6 são suposição.
+**Atos 5 e 6** (desde a 1.1.0, guia "1.0 · Atos 1–6"): áreas e recompensas vieram de guias de jogadores
+(`equipe/pesquisa-1.0.md`); os steps marcados "· a confirmar" não têm `log`. Pendente no Client.txt da 1.0:
+prefixos G5/G6 em `ACT_CODES` (`app/LogCampanha.py`, ainda suposição), nomes exatos das áreas e textos "has received"
+(ao preencher `log`, atualize `test_atos_5_e_6_sem_texto_de_log`).
 
 Progresso salvo (`%APPDATA%\Guia do Exilado\Progresso_atos.json`), personagem em minúsculas:
 `{"markoski": ["versão|ato|posição"], "#campanha": {"markoski": {"areas": ["versão|ato|area:<nome normalizado>"], "level": 12}}}`.

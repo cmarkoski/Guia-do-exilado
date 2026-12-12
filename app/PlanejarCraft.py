@@ -1,4 +1,4 @@
-"""Explain 0.5.5h equipment crafting candidates without applying currency."""
+"""Explain PoE2 1.0 equipment crafting candidates without applying currency."""
 from decimal import Decimal, InvalidOperation
 import re
 
@@ -73,10 +73,18 @@ def evaluate(item, raw, operation, side, wanted, protect):
             return f"Exalted Orb + Omen of {omen} Exaltation adiciona apenas {side.lower()}. O roll depende do pool da base."
         return f"Exalted Orb adiciona em uma vaga livre. Prefixos livres: {free['Prefixo']}. Sufixos livres: {free['Sufixo']}."
     if operation == "Fracturing":
-        if len(mods) < 4 or any("Fraturado" in label for label, _ in mods):
-            return "Fracturing Orb requer um raro elegível com pelo menos quatro afixos e sem fratura atual."
-        return ("Fracturing Orb trava um modificador elegível ao acaso. Não trate o afixo selecionado como garantido. "
-                "Confirme a elegibilidade de mods abissais ou especiais antes de aplicar.")
+        if any("Fraturado" in label for label, _ in mods):
+            return "Fracturing Orb requer um raro sem afixo fraturado."
+        # 1.0: afixos abissais (Desecrated) não podem ser fraturados e não contam para o mínimo de quatro.
+        abyssal = sum("Abissal" in label for label, _ in mods)
+        if len(mods) - abyssal < 4:
+            return ("Fracturing Orb exige um raro com pelo menos quatro afixos fraturáveis. "
+                    "Afixos abissais (Desecrated) não contam: eles não podem ser fraturados.")
+        lines = ["Fracturing Orb trava um modificador elegível ao acaso. Não trate o afixo selecionado como garantido."]
+        if abyssal:
+            lines.append("Os afixos abissais (Desecrated) ficam de fora: não podem ser fraturados.")
+        lines.append("Confirme a elegibilidade de mods especiais antes de aplicar.")
+        return " ".join(lines)
     if operation == "Essência ou Alloy":
         if rarity in {"magic", "magico"}:
             return ("Compare uma Lesser/regular/Greater Essence com Regal. A Essence compatível pode tornar a "

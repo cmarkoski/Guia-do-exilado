@@ -1,5 +1,26 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.1.0 · Path of Exile 2 1.0
+• Guia de atos com os Atos 5 (Oriath) e 6 (os sonhos): todas as áreas da rota,
+  com o nome em português, e as recompensas permanentes (+5% de vida, +40 de
+  Espírito e pontos de passiva). Essas áreas e recompensas vêm de guias de
+  jogadores e ainda precisam ser confirmadas no jogo: as que dizem "a confirmar"
+  podem mudar. Nos Atos 5 e 6 o bônus é marcado à mão.
+• Como a 1.0 pede personagem novo, o guia recomeça do zero: as marcações do guia
+  antigo (0.5.5) não contam mais. Elas ficam guardadas no arquivo, sem uso.
+• Ato 4: saiu o livro da missão Siege of Oriath, desativada na 1.0. O livro de
+  Journey's End fica, mas ainda a confirmar.
+• Planejar etapa: regras da 1.0 para o Fracturing Orb. Afixos abissais
+  (Desecrated) não podem ser fraturados e não contam para os quatro afixos
+  exigidos.
+• A build de exemplo (Pathfinder · Poisonburst Arrow) virou "histórico": é da
+  0.5.5 e a árvore passiva mudou na 1.0.
+
+1.0.12
+• Guia de atos: os Interlúdios saíram do guia, porque a 1.0 do jogo os removeu.
+  As áreas e recompensas deles não são mais cobradas no progresso nem em "O que
+  falta". O que você marcou nos Atos 1–4 continua salvo.
+
 1.0.8
 • Corrigido: o botão "Atualizar" baixava a versão nova mas não instalava nem
   reabria o programa. Quem está na 1.0.7 ou anterior precisa instalar a 1.0.8

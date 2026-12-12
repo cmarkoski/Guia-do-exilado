@@ -252,7 +252,7 @@ class Campaign:
                         command=self.follow_current_zone).pack(side="right", padx=8)
         footer = tk.Frame(self.window, bg=BG, padx=20, pady=10)
         footer.pack(side="bottom", fill="x")
-        tk.Label(footer, text=guide["version"], bg=BG, fg=MUTED).pack(side="left")
+        tk.Label(footer, text=guide.get("label", guide["version"]), bg=BG, fg=MUTED).pack(side="left")
         for name, url in reversed(guide["sources"]):
             self.button(footer, name, lambda link=url: webbrowser.open(link)).pack(side="right", padx=3)
         illustration = tk.Frame(self.window, bg=BG, padx=20)

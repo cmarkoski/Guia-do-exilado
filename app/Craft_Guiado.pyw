@@ -602,7 +602,7 @@ class Overlay:
             return
         item, raw = self.item, self.raw
         window = tk.Toplevel(self.root)
-        window.title("Planejar etapa · PoE2 0.5.5h")
+        window.title("Planejar etapa · PoE2 1.0")
         fit_window(window, 675, 710)
         window.transient(self.root)
         panel = ttk.Frame(window, padding=13)

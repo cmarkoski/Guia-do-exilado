@@ -1,18 +1,27 @@
 {
-  "version": "0.5.5h · Atos 1–4 e Interlúdios",
-  "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. A GGG anunciou Atos 5 e 6 para 11/12/2026 na versão 1.0. A rota abaixo é da campanha anterior à 1.0.",
+  "version": "1.0 · Atos 1–6",
+  "label": "PoE2 1.0 · Atos 1–6",
+  "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. Guia da 1.0, com os Atos 1–6 (a 1.0 removeu os Interlúdios). As áreas e recompensas dos Atos 5 e 6 vêm de guias de jogadores e ainda precisam ser confirmadas no jogo: o que diz \"a confirmar\" pode mudar.",
   "sources": [
     [
-      "Campanha e rota",
+      "Rota",
       "https://slashkeys.com/guides/path-of-exile-2/walkthrough"
     ],
     [
-      "Bônus permanentes",
+      "Bônus",
       "https://www.poe2forge.com/guides/path-of-exile-2-permanent-bonuses/"
     ],
     [
-      "Anúncio da 1.0",
-      "https://store.steampowered.com/news/app/2694490/view/698783137904199598"
+      "Ato 5",
+      "https://poe2db.tw/us/Act_5"
+    ],
+    [
+      "Ato 6",
+      "https://poe2db.tw/us/Act_6"
+    ],
+    [
+      "Guia 1.0",
+      "https://metabot.gg/en/path-of-exile-2/leveling"
     ]
   ],
   "acts": [
@@ -51,7 +60,7 @@
             "value": 2
           }
         },
-        "Ogham Village · Finding the Forge, se precisar liberar a bancada de reciclagem.",
+        "Ogham Village · Finding the Forge libera a bancada de reciclagem. Na 1.0 a missão começa antes, com Renly.",
         {
           "text": "Ogham Manor · Candlemass: use a essência para +20 de vida máxima.",
           "reward": {
@@ -465,7 +474,7 @@
     },
     {
       "name": "Ato 4",
-      "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão.",
+      "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão e siga para o Ato 5.",
       "steps": [
         {
           "text": "Isle of Kin · Blind Beast: use a Sulphite Potion para +10% de resistência a raio.",
@@ -476,7 +485,7 @@
           "log": "+10% to Lightning Resistance"
         },
         {
-          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas.",
+          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas (2 pontos) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
@@ -505,13 +514,6 @@
             "value": 2
           },
           "log": "2 Passive Skill Points"
-        },
-        {
-          "text": "Kingsmarch · resgate o livro da missão Siege of Oriath (Book of Specialisation, 2 pontos de passiva).",
-          "reward": {
-            "type": "passive",
-            "value": 2
-          }
         }
       ],
       "tip": "Junte o objetivo principal e o bônus permanente de cada ilha na mesma visita.",
@@ -618,219 +620,217 @@
       ]
     },
     {
-      "name": "Holten",
-      "route": "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten. Siga a investigação da escuridão e termine em Holten Estate com Wulfric e Elswyth.",
+      "name": "Ato 5",
+      "route": "Oriath Harbour → Slums of Theopolis → The Cisterns → Plaza of Patrons. Siga por Grand Arena, Eternal Pantheon e Hallowed Tombs, depois Gardens of Cecilia e Fallen Estates. Passe por Estate of the High Templar, Undercroft, Cradle of the Nine, Procession Hall e Noble Terraces até Lumerius em Square of the Saviour.",
       "steps": [
         {
-          "text": "Wolvenhold · derrote Oswin e resgate os pontos de passiva.",
-          "reward": {
-            "type": "passive",
-            "value": 2
-          },
-          "log": "2 Passive Skill Points"
-        }
-      ],
-      "tip": "Entregue as missões antes de partir para outro interlúdio.",
-      "route_steps": [
-        "Refuge → Scorched Farmlands → Stones of Serle → Blackwood → Holten.",
-        "Siga a investigação da escuridão até Holten Estate. Derrote Wulfric e Elswyth."
-      ],
-      "zones": [
-        {
-          "name": "Refuge",
-          "pt": "O Refúgio",
-          "objective": "Início do interlúdio.",
-          "optional": false
-        },
-        {
-          "name": "Scorched Farmlands",
-          "pt": "Glebas Queimadas",
-          "objective": "Siga a investigação da escuridão.",
-          "optional": false
-        },
-        {
-          "name": "Stones of Serle",
-          "pt": "Pedras de Serle",
-          "objective": "Siga para Blackwood.",
-          "optional": false
-        },
-        {
-          "name": "Blackwood",
-          "pt": "O Bosque Sable",
-          "objective": "Siga para Holten.",
-          "optional": false
-        },
-        {
-          "name": "Holten",
-          "objective": "Siga para Holten Estate.",
-          "optional": false
-        },
-        {
-          "name": "Wolvenhold",
-          "pt": "Forte dos Lobos",
-          "objective": "Derrote Oswin (pontos de passiva).",
-          "optional": true
-        },
-        {
-          "name": "Holten Estate",
-          "pt": "Mansão Holten",
-          "objective": "Derrote Wulfric e Elswyth.",
-          "optional": false
-        }
-      ]
-    },
-    {
-      "name": "Barya",
-      "route": "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary → Galai Gates → Qimah → Qimah Reservoir. Termine com Azmadi.",
-      "steps": [
-        {
-          "text": "Khari Crossing · mate Akthi e Anundr para os pontos de passiva.",
-          "reward": {
-            "type": "passive",
-            "value": 2
-          },
-          "log": "2 Passive Skill Points"
-        },
-        {
-          "text": "Khari Crossing · use o Molten Shrine para +5% de vida máxima.",
+          "text": "The Cisterns · Restoring the Supply: desobstrua com o Mysterious Vial para +5% de vida máxima · a confirmar",
           "reward": {
             "type": "life_pct",
             "value": 5
-          },
-          "log": "5% increased maximum Life"
-        },
-        {
-          "text": "Qimah · escolha um bônus nos Seven Pillars que resolva uma necessidade da build.",
-          "reward": {
-            "type": "choice",
-            "value": 0
           }
-        }
-      ],
-      "tip": "Faça os dois objetivos de Khari Crossing na mesma passagem.",
-      "route_steps": [
-        "Khari Bazaar → Khari Crossing → Pools of Khatal → Sel Khari Sanctuary.",
-        "Passe por Galai Gates e Qimah. Enfrente Azmadi no Qimah Reservoir."
-      ],
-      "zones": [
-        {
-          "name": "Khari Bazaar",
-          "pt": "O Bazar Khari",
-          "objective": "Início do interlúdio.",
-          "optional": false
         },
         {
-          "name": "Khari Crossing",
-          "pt": "A Travessia Khari",
-          "objective": "Mate Akthi e Anundr (passivas) e use o Molten Shrine (+5% de vida).",
-          "optional": false
-        },
-        {
-          "name": "Pools of Khatal",
-          "pt": "Lagoas de Khatal",
-          "objective": "Siga para Sel Khari Sanctuary.",
-          "optional": false
-        },
-        {
-          "name": "Sel Khari Sanctuary",
-          "pt": "Santuário Sel Khari",
-          "objective": "Siga para Galai Gates.",
-          "optional": false
-        },
-        {
-          "name": "Galai Gates",
-          "pt": "Os Portões Galai",
-          "objective": "Siga para Qimah.",
-          "optional": false
-        },
-        {
-          "name": "Qimah",
-          "objective": "Escolha um bônus nos Seven Pillars.",
-          "optional": false
-        },
-        {
-          "name": "Qimah Reservoir",
-          "pt": "Reservatório Qimah",
-          "objective": "Derrote Azmadi.",
-          "optional": false
-        }
-      ]
-    },
-    {
-      "name": "Doryani",
-      "route": "Glade → Ashen Forest → Kriar Village → Glacial Tarn → Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault. Derrote Zolin e Zelina e termine os diálogos para liberar o Atlas.",
-      "steps": [
-        {
-          "text": "Kriar Village · derrote Lythara, use a recompensa e ganhe +40 de Espírito.",
-          "reward": {
-            "type": "spirit",
-            "value": 40
-          },
-          "log": "+40 to Spirit"
-        },
-        {
-          "text": "Howling Caves · derrote o Yeti e entregue a recompensa a Hilda para os pontos de passiva.",
+          "text": "The Grand Arena · Dear Veronica: derrote Thrax e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
           "reward": {
             "type": "passive",
             "value": 2
           }
         },
-        "Kriar Peaks · confira o único oferecido por Elder Madox se beneficiar sua build.",
-        "Após os interlúdios · finalize os diálogos e confira as recompensas pendentes antes do primeiro mapa."
+        {
+          "text": "Blighted Crypt · The Blighted: derrote o Heart of the Blight e use o Gemcrust Skull para +40 de Espírito · a confirmar",
+          "reward": {
+            "type": "spirit",
+            "value": 40
+          }
+        },
+        {
+          "text": "Den of Pleasure · Pleasure and Pain: derrote Armando e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        }
       ],
-      "tip": "Antes do Atlas, confira resistências, vida, velocidade de movimento e requisitos da habilidade principal.",
+      "tip": "Áreas e recompensas do Ato 5 vêm de guias da 1.0 e ainda não foram conferidas no jogo. Um guia cita também +5% de resistência a caos num livro da biblioteca de Estate of the High Templar e +1 ponto de passiva numa pescaria; confira no jogo antes de contar com eles.",
       "route_steps": [
-        "Glade → Ashen Forest → Kriar Village → Glacial Tarn.",
-        "Howling Caves → Kriar Peaks → Etched Ravine → Cuachic Vault.",
-        "Derrote Zolin e Zelina e conclua os diálogos que liberam o Atlas."
+        "Oriath Harbour → Slums of Theopolis → The Cisterns → Plaza of Patrons.",
+        "Siga por Grand Arena, Eternal Pantheon e Hallowed Tombs.",
+        "Passe por Gardens of Cecilia e Fallen Estates. Não pule Blighted Crypt: é desvio, mas dá +40 de Espírito.",
+        "Estate of the High Templar → Undercroft → Cradle of the Nine → Procession Hall.",
+        "Noble Terraces → Square of the Saviour: derrote Lumerius."
       ],
       "zones": [
         {
-          "name": "Glade",
-          "pt": "A Clareira",
-          "objective": "Início do interlúdio.",
+          "name": "Oriath Harbour",
+          "pt": "Porto de Oriath",
+          "objective": "Derrote Odyg, the Watch Sergeant.",
           "optional": false
         },
         {
-          "name": "Ashen Forest",
-          "pt": "Floresta das Cinzas",
-          "objective": "Siga para Kriar Village.",
+          "name": "Slums of Theopolis",
+          "pt": "Favelas de Teópolis",
+          "objective": "Derrote Ursea. A área não tem waypoint.",
           "optional": false
         },
         {
-          "name": "Kriar Village",
-          "pt": "Aldeia Kriar",
-          "objective": "Derrote Lythara e use a recompensa (+40 de Espírito).",
+          "name": "The Cisterns",
+          "pt": "As Cisternas",
+          "objective": "Derrote The Vermin Lord. Restoring the Supply: +5% de vida máxima.",
           "optional": false
         },
         {
-          "name": "Glacial Tarn",
-          "pt": "Lagoa Glacial",
-          "objective": "Siga para Howling Caves.",
+          "name": "Plaza of Patrons",
+          "pt": "Esplanada dos Mecenas",
+          "objective": "Derrote The Profane Colossus.",
           "optional": false
         },
         {
-          "name": "Howling Caves",
-          "pt": "Cavernas Uivantes",
-          "objective": "Derrote o Yeti e entregue a recompensa a Hilda (passivas).",
+          "name": "The Grand Arena",
+          "pt": "A Grande Arena",
+          "objective": "Dear Veronica: derrote Thrax (2 pontos de passiva).",
           "optional": false
         },
         {
-          "name": "Kriar Peaks",
-          "pt": "Picos Kriar",
-          "objective": "Confira o único de Elder Madox.",
+          "name": "Eternal Pantheon",
+          "pt": "Panteão Eterno",
+          "objective": "Derrote Phanos, Last Disciple of Auria.",
           "optional": false
         },
         {
-          "name": "Etched Ravine",
-          "pt": "Ravina Marcada",
-          "objective": "Siga para Cuachic Vault.",
+          "name": "The Hallowed Tombs",
+          "pt": "As Tumbas Santificadas",
+          "objective": "Derrote Caelus, Blighted Knight.",
           "optional": false
         },
         {
-          "name": "Cuachic Vault",
-          "pt": "O Cofre Cuachic",
-          "objective": "Derrote Zolin e Zelina e conclua os diálogos do Atlas.",
+          "name": "Gardens of Cecilia",
+          "pt": "Jardins de Cecilia",
+          "objective": "Siga para Fallen Estates.",
+          "optional": false
+        },
+        {
+          "name": "Fallen Estates",
+          "pt": "Propriedades Caídas",
+          "objective": "Siga para Blighted Crypt (desvio, +40 de Espírito) e Estate of the High Templar.",
+          "optional": false
+        },
+        {
+          "name": "Blighted Crypt",
+          "pt": "Cripta Infestada",
+          "objective": "The Blighted: derrote o Heart of the Blight (+40 de Espírito).",
+          "optional": true
+        },
+        {
+          "name": "Estate of the High Templar",
+          "pt": "Propriedade do Sumo Templário",
+          "objective": "Derrote Siro, the Tortured Beast.",
+          "optional": false
+        },
+        {
+          "name": "The Undercroft",
+          "pt": "A Cripta Subterrânea",
+          "objective": "Derrote Black Strider.",
+          "optional": false
+        },
+        {
+          "name": "Den of Pleasure",
+          "pt": "Antro dos Prazeres",
+          "objective": "Pleasure and Pain: derrote Armando (2 pontos de passiva).",
+          "optional": true
+        },
+        {
+          "name": "Cradle of the Nine",
+          "pt": "Berço dos Nove",
+          "objective": "Derrote Paulius, Protector of the Nine.",
+          "optional": false
+        },
+        {
+          "name": "The Procession Hall",
+          "pt": "O Salão da Procissão",
+          "objective": "Derrote Nero, Pontifex of Utopia.",
+          "optional": false
+        },
+        {
+          "name": "Noble Terraces",
+          "pt": "Esplanadas Nobres",
+          "objective": "Derrote Magnus, Gavel of the Saviour.",
+          "optional": false
+        },
+        {
+          "name": "Square of the Saviour",
+          "pt": "Praça do Salvador",
+          "objective": "Derrote Lumerius, the Saviour. Fim do ato.",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Ato 6",
+      "route": "Corrupted Expanse leva aos sonhos de Asala, Doryani e Tavakai, em qualquer ordem. Depois vêm Oriana's Dream e Domain of the Beast, e o ato termina com The Beast em Nexus of Nightmare.",
+      "steps": [
+        {
+          "text": "Oriana's Dream · derrote Oriana e use o Book of Specialisation (2 pontos de passiva) · a confirmar",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
+        {
+          "text": "Nexus of Nightmare · The Edge of Oblivion: derrote The Beast e recolha os 2 pontos de passiva · a confirmar",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        }
+      ],
+      "tip": "Os três sonhos (Asala, Doryani e Tavakai) podem ser feitos em qualquer ordem. Áreas e recompensas do Ato 6 vêm de guias da 1.0 e ainda não foram conferidas no jogo.",
+      "route_steps": [
+        "Atravesse Corrupted Expanse.",
+        "Salve Asala, Doryani e Tavakai nos sonhos deles, em qualquer ordem.",
+        "Oriana's Dream → Domain of the Beast → Nexus of Nightmare: derrote The Beast."
+      ],
+      "zones": [
+        {
+          "name": "Corrupted Expanse",
+          "pt": "Extensão Corrompida",
+          "objective": "Atravesse até os sonhos.",
+          "optional": false
+        },
+        {
+          "name": "Asala's Dream",
+          "pt": "Sonho de Asala",
+          "objective": "Saving the Sekhema: derrote Asala, the Divine Sekhema.",
+          "optional": false
+        },
+        {
+          "name": "Doryani's Dream",
+          "pt": "Sonho de Doryani",
+          "objective": "Saving the Thaumaturge: derrote Doryani, the Prodigium.",
+          "optional": false
+        },
+        {
+          "name": "Tavakai's Dream",
+          "pt": "Sonho de Tavakai",
+          "objective": "Saving the Chieftain: derrote Tavakai, the Ngakuramakoi.",
+          "optional": false
+        },
+        {
+          "name": "Oriana's Dream",
+          "pt": "Sonho de Oriana",
+          "objective": "Derrote Oriana, the Fractured (2 pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Domain of the Beast",
+          "pt": "Domínio da Besta",
+          "objective": "Siga para Nexus of Nightmare.",
+          "optional": false
+        },
+        {
+          "name": "Nexus of Nightmare",
+          "pt": "Nexus do Pesadelo",
+          "objective": "The Edge of Oblivion: derrote The Beast (2 pontos de passiva).",
           "optional": false
         }
       ]
