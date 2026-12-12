@@ -1,15 +1,27 @@
 {
-  "version": "0.5.5h · Atos 1–4 e Interlúdios",
-  "label": "0.5.5h · Atos 1–4",
-  "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. A versão 1.0 removeu os Interlúdios e traz os Atos 5 e 6, que ainda não estão neste guia. A rota abaixo é dos Atos 1–4 da campanha anterior à 1.0.",
+  "version": "1.0 · Atos 1–6",
+  "label": "PoE2 1.0 · Atos 1–6",
+  "notice": "Siga as missões principais e marque o bônus só depois de resgatá-lo. Guia da 1.0, com os Atos 1–6 (a 1.0 removeu os Interlúdios). As áreas e recompensas dos Atos 5 e 6 vêm de guias de jogadores e ainda precisam ser confirmadas no jogo: o que diz \"a confirmar\" pode mudar.",
   "sources": [
     [
-      "Campanha e rota",
+      "Campanha e rota (Atos 1–4)",
       "https://slashkeys.com/guides/path-of-exile-2/walkthrough"
     ],
     [
-      "Bônus permanentes",
+      "Bônus permanentes (Atos 1–4)",
       "https://www.poe2forge.com/guides/path-of-exile-2-permanent-bonuses/"
+    ],
+    [
+      "Áreas do Ato 5 (poe2db)",
+      "https://poe2db.tw/us/Act_5"
+    ],
+    [
+      "Áreas do Ato 6 (poe2db)",
+      "https://poe2db.tw/us/Act_6"
+    ],
+    [
+      "Rota e recompensas da 1.0 (guia)",
+      "https://metabot.gg/en/path-of-exile-2/leveling"
     ],
     [
       "Anúncio da 1.0",
@@ -52,7 +64,7 @@
             "value": 2
           }
         },
-        "Ogham Village · Finding the Forge, se precisar liberar a bancada de reciclagem.",
+        "Ogham Village · Finding the Forge libera a bancada de reciclagem. Na 1.0 a missão começa antes, com Renly.",
         {
           "text": "Ogham Manor · Candlemass: use a essência para +20 de vida máxima.",
           "reward": {
@@ -466,7 +478,7 @@
     },
     {
       "name": "Ato 4",
-      "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão.",
+      "route": "Em Kingsmarch, entregue o documento a Makoru e acesse as ilhas pelo navio. Termine os objetivos de The Search, depois siga por Arastas, Excavation e Ngakanu até Tavakai. Volte a Kingsmarch para entregar a missão e siga para o Ato 5.",
       "steps": [
         {
           "text": "Isle of Kin · Blind Beast: use a Sulphite Potion para +10% de resistência a raio.",
@@ -477,7 +489,7 @@
           "log": "+10% to Lightning Resistance"
         },
         {
-          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas.",
+          "text": "Kedge Bay / Journey’s End · Dark Mists e Omniphobia: recolha o livro de passivas (2 pontos; a confirmar na 1.0).",
           "reward": {
             "type": "passive",
             "value": 2
@@ -506,13 +518,6 @@
             "value": 2
           },
           "log": "2 Passive Skill Points"
-        },
-        {
-          "text": "Kingsmarch · resgate o livro da missão Siege of Oriath (Book of Specialisation, 2 pontos de passiva).",
-          "reward": {
-            "type": "passive",
-            "value": 2
-          }
         }
       ],
       "tip": "Junte o objetivo principal e o bônus permanente de cada ilha na mesma visita.",
@@ -614,6 +619,222 @@
           "name": "Heart of the Tribe",
           "pt": "Coração da Tribo",
           "objective": "Derrote Tavakai e volte a Kingsmarch.",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Ato 5",
+      "route": "Oriath Harbour → Slums of Theopolis → The Cisterns → Plaza of Patrons. Siga por Grand Arena, Eternal Pantheon e Hallowed Tombs, depois Gardens of Cecilia e Fallen Estates. Passe por Estate of the High Templar, Undercroft, Cradle of the Nine, Procession Hall e Noble Terraces até Lumerius em Square of the Saviour.",
+      "steps": [
+        {
+          "text": "The Cisterns · Restoring the Supply: desobstrua com o Mysterious Vial para +5% de vida máxima (segundo guias, a confirmar).",
+          "reward": {
+            "type": "life_pct",
+            "value": 5
+          }
+        },
+        {
+          "text": "The Grand Arena · Dear Veronica: derrote Thrax e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
+        {
+          "text": "Blighted Crypt · The Blighted: derrote o Heart of the Blight e use o Gemcrust Skull para +40 de Espírito (segundo guias, a confirmar).",
+          "reward": {
+            "type": "spirit",
+            "value": 40
+          }
+        },
+        {
+          "text": "Den of Pleasure · Pleasure and Pain: derrote Armando e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        }
+      ],
+      "tip": "Áreas e recompensas do Ato 5 vêm de guias da 1.0 e ainda não foram conferidas no jogo. Um guia cita também +5% de resistência a caos num livro da biblioteca de Estate of the High Templar e +1 ponto de passiva numa pescaria; confira no jogo antes de contar com eles.",
+      "route_steps": [
+        "Oriath Harbour → Slums of Theopolis → The Cisterns → Plaza of Patrons.",
+        "Siga por Grand Arena, Eternal Pantheon e Hallowed Tombs.",
+        "Passe por Gardens of Cecilia e Fallen Estates. Não pule Blighted Crypt: é desvio, mas dá +40 de Espírito.",
+        "Estate of the High Templar → Undercroft → Cradle of the Nine → Procession Hall.",
+        "Noble Terraces → Square of the Saviour: derrote Lumerius."
+      ],
+      "zones": [
+        {
+          "name": "Oriath Harbour",
+          "pt": "Porto de Oriath",
+          "objective": "Derrote Odyg, the Watch Sergeant.",
+          "optional": false
+        },
+        {
+          "name": "Slums of Theopolis",
+          "pt": "Favelas de Teópolis",
+          "objective": "Derrote Ursea. A área não tem waypoint.",
+          "optional": false
+        },
+        {
+          "name": "The Cisterns",
+          "pt": "As Cisternas",
+          "objective": "Derrote The Vermin Lord. Restoring the Supply: +5% de vida máxima.",
+          "optional": false
+        },
+        {
+          "name": "Plaza of Patrons",
+          "pt": "Esplanada dos Mecenas",
+          "objective": "Derrote The Profane Colossus.",
+          "optional": false
+        },
+        {
+          "name": "The Grand Arena",
+          "pt": "A Grande Arena",
+          "objective": "Dear Veronica: derrote Thrax (2 pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Eternal Pantheon",
+          "pt": "Panteão Eterno",
+          "objective": "Derrote Phanos, Last Disciple of Auria.",
+          "optional": false
+        },
+        {
+          "name": "The Hallowed Tombs",
+          "pt": "As Tumbas Santificadas",
+          "objective": "Derrote Caelus, Blighted Knight.",
+          "optional": false
+        },
+        {
+          "name": "Gardens of Cecilia",
+          "pt": "Jardins de Cecilia",
+          "objective": "Siga para Fallen Estates.",
+          "optional": false
+        },
+        {
+          "name": "Fallen Estates",
+          "pt": "Propriedades Caídas",
+          "objective": "Siga para Blighted Crypt (desvio, +40 de Espírito) e Estate of the High Templar.",
+          "optional": false
+        },
+        {
+          "name": "Blighted Crypt",
+          "pt": "Cripta Infestada",
+          "objective": "The Blighted: derrote o Heart of the Blight (+40 de Espírito).",
+          "optional": true
+        },
+        {
+          "name": "Estate of the High Templar",
+          "pt": "Propriedade do Sumo Templário",
+          "objective": "Derrote Siro, the Tortured Beast.",
+          "optional": false
+        },
+        {
+          "name": "The Undercroft",
+          "pt": "A Cripta Subterrânea",
+          "objective": "Derrote Black Strider.",
+          "optional": false
+        },
+        {
+          "name": "Den of Pleasure",
+          "pt": "Antro dos Prazeres",
+          "objective": "Pleasure and Pain: derrote Armando (2 pontos de passiva).",
+          "optional": true
+        },
+        {
+          "name": "Cradle of the Nine",
+          "pt": "Berço dos Nove",
+          "objective": "Derrote Paulius, Protector of the Nine.",
+          "optional": false
+        },
+        {
+          "name": "The Procession Hall",
+          "pt": "O Salão da Procissão",
+          "objective": "Derrote Nero, Pontifex of Utopia.",
+          "optional": false
+        },
+        {
+          "name": "Noble Terraces",
+          "pt": "Esplanadas Nobres",
+          "objective": "Derrote Magnus, Gavel of the Saviour.",
+          "optional": false
+        },
+        {
+          "name": "Square of the Saviour",
+          "pt": "Praça do Salvador",
+          "objective": "Derrote Lumerius, the Saviour. Fim do ato.",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Ato 6",
+      "route": "Corrupted Expanse leva aos sonhos de Asala, Doryani e Tavakai, em qualquer ordem. Depois vêm Oriana's Dream e Domain of the Beast, e o ato termina com The Beast em Nexus of Nightmare.",
+      "steps": [
+        {
+          "text": "Oriana's Dream · derrote Oriana e use o Book of Specialisation (2 pontos de passiva; segundo guias, a confirmar).",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        },
+        {
+          "text": "Nexus of Nightmare · The Edge of Oblivion: derrote The Beast e recolha os 2 pontos de passiva (segundo guias, a confirmar).",
+          "reward": {
+            "type": "passive",
+            "value": 2
+          }
+        }
+      ],
+      "tip": "Os três sonhos (Asala, Doryani e Tavakai) podem ser feitos em qualquer ordem. Áreas e recompensas do Ato 6 vêm de guias da 1.0 e ainda não foram conferidas no jogo.",
+      "route_steps": [
+        "Atravesse Corrupted Expanse.",
+        "Salve Asala, Doryani e Tavakai nos sonhos deles, em qualquer ordem.",
+        "Oriana's Dream → Domain of the Beast → Nexus of Nightmare: derrote The Beast."
+      ],
+      "zones": [
+        {
+          "name": "Corrupted Expanse",
+          "pt": "Extensão Corrompida",
+          "objective": "Atravesse até os sonhos.",
+          "optional": false
+        },
+        {
+          "name": "Asala's Dream",
+          "pt": "Sonho de Asala",
+          "objective": "Saving the Sekhema: derrote Asala, the Divine Sekhema.",
+          "optional": false
+        },
+        {
+          "name": "Doryani's Dream",
+          "pt": "Sonho de Doryani",
+          "objective": "Saving the Thaumaturge: derrote Doryani, the Prodigium.",
+          "optional": false
+        },
+        {
+          "name": "Tavakai's Dream",
+          "pt": "Sonho de Tavakai",
+          "objective": "Saving the Chieftain: derrote Tavakai, the Ngakuramakoi.",
+          "optional": false
+        },
+        {
+          "name": "Oriana's Dream",
+          "pt": "Sonho de Oriana",
+          "objective": "Derrote Oriana, the Fractured (2 pontos de passiva).",
+          "optional": false
+        },
+        {
+          "name": "Domain of the Beast",
+          "pt": "Domínio da Besta",
+          "objective": "Siga para Nexus of Nightmare.",
+          "optional": false
+        },
+        {
+          "name": "Nexus of Nightmare",
+          "pt": "Nexus do Pesadelo",
+          "objective": "The Edge of Oblivion: derrote The Beast (2 pontos de passiva).",
           "optional": false
         }
       ]

@@ -5,6 +5,7 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 
 ## Em andamento
 - `equipe/atos` · acompanhamento de progresso da campanha (programa → aguarda revisa).
+- `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6 (programa → aguarda revisa). Base: `equipe/sem-interludios` (PR #9).
 
 ## Decisões em aberto (o Markoski decide)
 - Migrar a interface de Tkinter para Qt (PySide6)? Ganha transparência real e visual moderno; custa reescrever as telas.
@@ -41,6 +42,19 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   jogador: botões escondidos na campanha, telas baixas, cores das barras, compacto opaco com posição salva, nomes PT na
   tela, rota na área atual, "Importar build" em Habilidades. `teste_telas.py` acusa botão ou texto cortado.
   Fica para depois: resumo de "O que falta" em lista, plural "(s)" e mensagem de erro no Preço.
+- 2026-12-12 · Branch `equipe/atualizacao-1.0` (**1.1.0**, a partir da 1.0.12 do PR #9). Atos.json: `version` "1.0 · Atos 1–6"
+  (zera as marcações do guia 0.5.5h; ficam no arquivo, ignoradas), Atos 5 (17 áreas) e 6 (7 áreas) com `pt` do poe2db,
+  6 steps com `reward` e "(segundo guias, a confirmar)", nenhum `log`. Decisões: Blighted Crypt e Den of Pleasure
+  `optional: true` (como Freythorn/Azak Bog: a recompensa continua como step e conta em "O que falta");
+  +5% caos do High Templar e +1 ponto da pescaria só citados na `tip` do Ato 5 (step em texto com "+5% de resistência"
+  exigiria `reward`); Ato 4: removido o step "Kingsmarch · Siege of Oriath" (missão do Interlúdio desativada; fecha
+  4 pontos por ato, 24 no guia + 1 da pescaria = 25 dos guias); Journey's End mantido "a confirmar".
+  `LogCampanha.py` sem mudança (áreas novas vêm do Atos.json; G5/G6 seguem suposição). Craft: regra nova do Fracturing
+  (abissais/Desecrated não contam nem fraturam) em `PlanejarCraft.py`; não há limite fixo de qualidade 40 no código.
+  Build de exemplo renomeada para "(0.5.5, histórico)". 85 testes ok.
+  Pendente: confirmar no Client.txt da 1.0 os códigos G5/G6, nomes das áreas, textos "has received" (para preencher `log`)
+  e as recompensas; escudos (Tower/Crest/Targe) e omens/essências não mexidos ("AFIXOS ABISSAIS" do Como_usar segue 0.5.5);
+  o parágrafo "Atos 5 e 6" do CLAUDE.md ficou desatualizado (não editei o CLAUDE.md).
 ### revisa
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 ### testa
@@ -66,6 +80,10 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
     e lista os stats desejados que se perdem; Exiled Exchange 2 não compara com equipamento (só preço/filtros).
   - Proposta leve: comparar o item copiado com a peça do mesmo slot no conjunto ativo da build (afixos
     por assinatura, vida/ES/res. somadas) e mostrar "+ ganha / − perde"; sem cálculo de DPS.
+- 2026-12-12 · Pesquisa PoE2 1.0 em `equipe/pesquisa-1.0.md`. Atos 5 (17 áreas, nível 54–60) e 6 (7 áreas, 61–64): nomes e níveis
+  confirmados no poe2db + 3 guias; nomes PT do poe2db. NÃO há código G5_x/G6_x por área em nenhuma fonte (só G5_WorldMap) e nenhum
+  texto "has received" do Ato 5/6. Recompensas do Ato 5/6 só em guias (+40 Spirit no Blighted Crypt, +5% vida Cisterns, +2 pontos
+  em Grand Arena/Den of Pleasure/Oriana/Nexus); o destino exato dos Interlúdios é inferência. Notas oficiais e exilesbase bloqueados.
 ### jogador
 - 2026-12-09 · Primeira avaliação da 1.0.3 (pelo código, sem uso real). Top 3:
   1. Painel 720x700 fixo em +24+90, sempre por cima: cobre o baú no esconderijo, não lembra posição,

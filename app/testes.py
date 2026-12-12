@@ -16,7 +16,7 @@ from ImportarBuild import build_link, download_build, import_build, mod_signatur
 from Perfis import (add_imported, delete_profile, headline, price_total, rename_profile, summary_cards,
                     summary_note)
 from Itens import compare_affixes, matches, normalize, read_item, recommendation, roll_gap
-from LogCampanha import ACT_BY_NAME, REWARD_BY_TEXT, CampaignLog, guide_indexes, normalized
+from LogCampanha import ACT_BY_NAME, REWARD_BY_TEXT, ZONE_ALIASES, CampaignLog, guide_indexes, normalized
 from Mercado import Market, listing_summary, trade_bounds, weapon_filters
 from PlanejarCraft import budget_summary, evaluate
 from Progresso import (CAMPAIGN_KEY, act_status, character_state, compact_info, dump_progress, load_progress,
@@ -127,6 +127,17 @@ class Mercado(unittest.TestCase):
 class Planejamento(unittest.TestCase):
     def test_exalted_sem_vaga_no_lado(self):
         self.assertIn("Sem vaga", evaluate(read_item(BOTAS), BOTAS, "Exalted", "Prefixo", None, set()))
+
+    def test_fratura_na_1_0_ignora_abissais(self):
+        normais = [("Prefixo", f"+{n} to maximum Life") for n in (10, 20, 30)]
+        com_abissal = ("Body Armours", "rare", False, (*normais, ("Sufixo · Abissal", "+10% to Cold Resistance")))
+        self.assertIn("quatro afixos fraturáveis", evaluate(com_abissal, "", "Fracturing", "Qualquer", None, set()))
+        cinco = ("Body Armours", "rare", False, (*com_abissal[3], ("Sufixo", "+10% to Fire Resistance")))
+        texto = evaluate(cinco, "", "Fracturing", "Qualquer", None, set())
+        self.assertIn("trava um modificador", texto)
+        self.assertIn("não podem ser fraturados", texto)
+        fraturado = ("Body Armours", "rare", False, (("Prefixo · Fraturado", "+5 to Strength"), *cinco[3]))
+        self.assertIn("sem afixo fraturado", evaluate(fraturado, "", "Fracturing", "Qualquer", None, set()))
 
     def test_orcamento_acima_do_teto(self):
         self.assertIn("ultrapassa", budget_summary("8", "3", "", "10", "Exalted"))
@@ -320,11 +331,41 @@ class ProgressoDaCampanha(unittest.TestCase):
         self.assertEqual(salvo[CAMPAIGN_KEY], {"markoski": {"areas": [], "level": 12}})
         self.assertEqual(character_state(salvo, "markoski")["level"], 12)
 
-    def test_guia_sem_interludios_mantem_a_chave_dos_atos(self):
-        self.assertEqual([ato["name"] for ato in GUIA["acts"]], ["Ato 1", "Ato 2", "Ato 3", "Ato 4"])
-        # Mudar "version" zeraria as marcações salvas; o rodapé usa "label".
-        self.assertEqual(GUIA["version"], "0.5.5h · Atos 1–4 e Interlúdios")
-        self.assertNotIn("Interlúdios", GUIA["label"])
+    def test_guia_da_versao_1_0(self):
+        self.assertEqual([ato["name"] for ato in GUIA["acts"]], [f"Ato {n}" for n in range(1, 7)])
+        # Mudar "version" zera as marcações salvas (a 1.0 pede personagem novo); o rodapé usa "label".
+        self.assertEqual(GUIA["version"], "1.0 · Atos 1–6")
+        self.assertIn("1.0", GUIA["label"])
+        self.assertNotIn("Siege of Oriath", json.dumps(GUIA["acts"][3], ensure_ascii=False))
+
+    def test_atos_5_e_6_sem_texto_de_log(self):
+        # Áreas e recompensas dos Atos 5 e 6 vêm de guias: nada é marcado sozinho pelo log.
+        for ato in GUIA["acts"][4:]:
+            for step in ato["steps"]:
+                self.assertNotIn("log", step)
+                self.assertIn("a confirmar", step_text(step))
+        self.assertEqual(ACT_BY_NAME[normalized("Oriath Harbour")], "Ato 5")
+        self.assertEqual(ACT_BY_NAME[normalized("The Cisterns")], "Ato 5")
+        self.assertEqual(ACT_BY_NAME[normalized("Nexus of Nightmare")], "Ato 6")
+        self.assertEqual(ZONE_ALIASES[normalized("Sonho de Oriana")], "Oriana's Dream")
+        self.assertEqual([len(ato["zones"]) for ato in GUIA["acts"][4:]], [17, 7])
+        self.assertEqual(step_reward(GUIA["acts"][4]["steps"][2]), {"type": "spirit", "value": 40})
+
+    def test_area_do_ato_5_indica_o_ato_atual(self):
+        area = visited_zone_key(GUIA, "Oriath Harbour")
+        estado = character_state(update_state({}, "x", areas_add=[area]), "x")
+        atual, relatorio = missing_report(GUIA, estado)
+        self.assertEqual(atual, 4)
+        self.assertTrue(relatorio[3]["behind"])
+        self.assertFalse(relatorio[5]["behind"])
+
+    def test_marcacoes_do_guia_antigo_nao_contam(self):
+        antiga = "0.5.5h · Atos 1–4 e Interlúdios|Ato 1|1"
+        estado = character_state(load_progress(json.dumps({"x": [antiga]})), "x")
+        atual, relatorio = missing_report(GUIA, estado)
+        self.assertEqual(sum(ato["done"] for ato in relatorio), 0)
+        salvo = character_state(update_state(load_progress(json.dumps({"x": [antiga]})), "x", level=2), "x")
+        self.assertEqual(salvo["rewards"], [antiga])
 
     def test_progresso_dos_interludios_e_ignorado_sem_ser_apagado(self):
         versao = GUIA["version"]
@@ -370,7 +411,7 @@ class ProgressoDaCampanha(unittest.TestCase):
         texto = missing_summary(GUIA, character_state({}, "x"))
         self.assertIn("+10% res. fogo", texto)
         self.assertIn("+20% res. raio", texto)
-        self.assertIn("+60 de espírito", texto)
+        self.assertIn("+100 de espírito", texto)
         coletou = update_state({}, "x", rewards_add=[step_key(GUIA["version"], GUIA["acts"][2], 3)])
         self.assertNotIn("fogo", missing_summary(GUIA, character_state(coletou, "x")))
 
