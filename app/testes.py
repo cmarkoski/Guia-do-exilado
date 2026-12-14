@@ -920,6 +920,31 @@ class TradeDaPecaDaBuild(unittest.TestCase):
         self.assertIn("Tabula", link)
         self.assertNotIn("stat_", link)
 
+    def test_abre_o_site_de_trade_do_poe2(self):
+        from Mercado import trade_link
+        origem = "https://pathofexile2.com/trade/search/poe2"
+        item = ("", "rare", False, ())
+        self.assertEqual(trade_link("", item, ""), origem)
+        self.assertEqual(trade_link("", item, "Runes of Aldur"), origem + "/Runes%20of%20Aldur")
+        link = trade_link("Rarity: Rare\nChimeric Ward\nSleek Jacket", item, "Standard")
+        self.assertTrue(link.startswith(origem + "/Standard?q="), link)
+
+
+class OssosAbissaisPorClasse(unittest.TestCase):
+    def test_nomes_de_classe_novos_e_antigos(self):
+        from Itens import abyss_advice
+        ossos = {
+            "Preserved Jawbone": ("One Hand Maces", "Two Hand Maces", "One Hand Swords", "Two Hand Swords",
+                                  "One Handed Maces", "Two Handed Swords"),
+            "Preserved Rib": ("Tower Shields", "Crest Shields", "Targes", "Shields"),
+        }
+        for osso, classes in ossos.items():
+            for classe in classes:
+                with self.subTest(classe=classe):
+                    item = (classe, "rare", False, [("Prefixo", "+50 to maximum Life")])
+                    conselho = abyss_advice(item, [], "Sufixo", "Chaos Resistance")
+                    self.assertIn(f"use {osso}.", conselho)
+
 
 class InstaladorDaAtualizacao(unittest.TestCase):
     def test_caminho_com_espacos_vai_inteiro(self):
