@@ -930,6 +930,62 @@ class TradeDaPecaDaBuild(unittest.TestCase):
         self.assertTrue(link.startswith(origem + "/Standard?q="), link)
 
 
+class TradeDoItemCopiado(unittest.TestCase):
+    """O mesmo caminho do botão "Pesquisar com N filtro(s) no Trade"."""
+
+    CAMINHO = "/trade/search/poe2/"
+
+    def link(self, liga, raw=BOTAS, **opcoes):
+        from Mercado import supported_filters, trade_bounds, trade_link
+        item = read_item(raw)
+        # mínimo sugerido pela tela: 90% do roll
+        filtros = [(chave, trade_bounds(f"{valor * .9:g}", "")) for chave, _, valor in supported_filters(item)]
+        return trade_link(raw, item, liga, filtros, **opcoes)
+
+    def abrir(self, link):
+        import json
+        from urllib.parse import parse_qs, unquote, urlsplit
+        partes = urlsplit(link)
+        self.assertEqual((partes.scheme, partes.netloc), ("https", "pathofexile2.com"))
+        self.assertTrue(partes.path.startswith(self.CAMINHO), link)
+        return unquote(partes.path[len(self.CAMINHO):]), json.loads(parse_qs(partes.query)["q"][0])
+
+    def test_raro_com_filtros(self):
+        liga, dados = self.abrir(self.link("Conquerors of Wraeclast"))
+        self.assertEqual(liga, "Conquerors of Wraeclast")
+        self.assertEqual(dados["sort"], {"price": "asc"})
+        consulta = dados["query"]
+        self.assertEqual(consulta["status"], {"option": "online"})
+        self.assertEqual(consulta["type"], "Rawhide Boots")
+        self.assertNotIn("name", consulta)  # nome de raro é sorteado: não filtra
+        self.assertEqual(consulta["stats"][0]["type"], "and")
+        minimos = {f["id"]: f["value"] for f in consulta["stats"][0]["filters"]}
+        self.assertEqual(minimos, {"explicit.stat_2250533757": {"min": 22.5},
+                                   "explicit.stat_3299347043": {"min": 40.5},
+                                   "explicit.stat_1050105434": {"min": 40.5},
+                                   "explicit.stat_3372524247": {"min": 25.2}})
+
+    def test_raro_sem_prender_a_base(self):
+        _, dados = self.abrir(self.link("Conquerors of Wraeclast", same_base=False))
+        self.assertNotIn("type", dados["query"])
+        self.assertEqual(len(dados["query"]["stats"][0]["filters"]), 4)
+
+    def test_liga_com_espacos_vai_codificada(self):
+        link = self.link("HC Conquerors of Wraeclast")
+        self.assertIn("/poe2/HC%20Conquerors%20of%20Wraeclast?q=", link)
+        self.assertNotIn(" ", link)
+        self.assertEqual(self.abrir(link)[0], "HC Conquerors of Wraeclast")
+
+    def test_sem_liga_abre_so_a_pagina_inicial_mesmo_com_filtros(self):
+        self.assertEqual(self.link(""), "https://pathofexile2.com/trade/search/poe2")
+
+    def test_unico_vai_por_nome_e_base(self):
+        unico = "Item Class: Boots\nRarity: Unique\nWanderlust\nWrapped Sandals\n--------\nItem Level: 12\n"
+        _, dados = self.abrir(self.link("Conquerors of Wraeclast", raw=unico))
+        self.assertEqual((dados["query"]["name"], dados["query"]["type"]), ("Wanderlust", "Wrapped Sandals"))
+        self.assertNotIn("stats", dados["query"])
+
+
 class OssosAbissaisPorClasse(unittest.TestCase):
     def test_nomes_de_classe_novos_e_antigos(self):
         from Itens import abyss_advice
