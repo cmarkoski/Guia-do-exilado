@@ -8,6 +8,7 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 - 2026-12-12 · `equipe/atualizacao-1.0` · 1.1.0 para o PoE2 1.0, Atos 5 e 6: aprimora → programa → revisa (sem bloqueios) → testa (90 testes ok) → design (textos). PR #10 aberto, aguarda o Markoski. Base: `equipe/sem-interludios` (PR #9): juntar o #9 antes. Falta validar no jogo (roteiro na seção testa).
 
 ## Decisões em aberto (o Markoski decide)
+- poe.ninja (https://poe.ninja/docs/api): a documentação pede intermediário próprio para programas de desktop e veda endpoints fora da economia a terceiros. Hoje o `Mercado.py` consulta direto e o `ImportarBuild.py` baixa de `poe.ninja/poe2/pob/raw/`. Manter, mudar ou perguntar a eles?
 - Migrar a interface de Tkinter para Qt (PySide6)? Ganha transparência real e visual moderno; custa reescrever as telas.
 
 ## Pendências por agente
@@ -58,7 +59,9 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 ### revisa
 - 2026-12-12 · Revisão de `equipe/atualizacao-1.0` (1.1.0): sem bloqueios; 85 testes ok. Chaves antigas (`0.5.5h…|`) não colidem com `1.0 · Atos 1–6|`; nenhum `log` novo; política da GGG sem impacto. Sugestões: atualizar o parágrafo "Atos 5 e 6" do CLAUDE.md; trocar texto "AFIXOS ABISSAIS" do Como_usar; conferir G5/G6 no Client.txt.
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
+- 2026-12-14 · `equipe/trade-1.0` (1.1.1, PR #11): bloqueio único é testar o link novo do Trade no navegador (único, raro com filtros, liga com espaço) antes de juntar.
 ### testa
+- 2026-12-14 · `equipe/trade-1.0`: 97 testes ok. Falta o Markoski validar Trade e `Item Class` de maça, espada e escudo (passos no PR #11). Visto: cliente em português envia o nome da base em português ao Trade em inglês; reproduzido no código, confirmar no site.
 - 2026-12-12 · `equipe/atualizacao-1.0`: +5 testes em `app/testes.py` (90 no total, todos passam): 24 áreas dos Atos 5/6 por nome
   inglês e `pt` (SCENE + `Generating level` G5/G6 → zone/visit/act no ato certo); recompensas novas em `step_reward`
   e no resumo (+100 espírito, passivas +8); opcionais (Blighted Crypt, Den of Pleasure) fora da barra; nomes únicos en/pt;
@@ -116,6 +119,12 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 
 ## Novidades do jogo
 Últimos 30 dias. Notas oficiais da 1.0.0 não puderam ser abertas na vigilância de 11/12: o conteúdo delas vem de terceiros.
+- 2026-12-14 · Site de Trade do PoE2 mudou para `pathofexile2.com/trade` (relatos de usuários, não oficiais; `?q=` e redirecionamento não testados) · Quebra algo: `Mercado.trade_link` · PR #11 (rascunho, testar antes de juntar) · https://github.com/Kvan7/Exiled-Exchange-2/issues/1104
+- 2026-12-14 · Classes da 1.0 "Tower/Crest Shields", "Targes", "One/Two Hand …" não casavam com os ossos abissais (lista de filtro, terceiro) · Quebra algo · corrigido no PR #11, conferir com item real · https://pathofexile.gg/full-release-item-filter-information
+- 2026-12-14 · Documentação do poe.ninja pede que programas de desktop usem um servidor próprio e não usem endpoints fora da economia (sem data; pode não ser novo) · Exige decisão (ver "Decisões em aberto") · https://poe.ninja/docs/api
+- 2026-12-14 · Hotfixes 1.0.0 #1 a #8 (11–13/12): crashes e balanceamento, nada sobre Client.txt, texto de item ou Trade · Só informativo (terceiro) · https://poe2k.com/db/patch-notes/hotfixes
+- 2026-12-14 · poe.ninja já lista "Conquerors of Wraeclast" e "HC Conquerors of Wraeclast"; encerra o lembrete de 10/12 sobre a liga · Só informativo · https://poe.ninja/poe2/economy/conquerorsofwraeclast/expedition
+- 2026-12-14 · +40 de Espírito: Gemcrust Skull na Blighted Crypt (Ato 5), como já está no `Atos.json`; falta confirmar no jogo · Só informativo (terceiro) · https://exiledb.com/guides/spirit-sources
 - 2026-12-07 · GGG publica as notas da 1.0.0 (Atos 5 e 6, liga Conquerors of Wraeclast, personagem novo na liga) · Exige atualização · https://www.pathofexile.com/forum/view-thread/4023062
 - 2026-12-07 · Interlúdios removidos, conteúdo "movido para outro lugar" (destino do +40 de Espírito não informado) · Quebra algo: `Atos.json` ainda cobra Holten, Barya e Doryani · https://www.poe2way.com/patch-notes/1.0.0
 - 2026-12-07 · Atos 5 e 6 (24 áreas): nomes, códigos G5/G6 e textos de recompensa só confirmáveis no Client.txt · Exige atualização · https://exilesbase.com/poe2/patch-notes/1.0.0
