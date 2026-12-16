@@ -18,6 +18,8 @@ SCENE = re.compile(r"\[(?:DEBUG|INFO) Client \d+\] \[SCENE\] Set Source \[([^\]]
 LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) (?:is now level|chegou (?:no|ao) nível) (\d+)")
 MARKUP = re.compile(r"^(?:<<set:\w+>>)+")  # gênero das palavras, no começo das mensagens em português
 AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G\d+)(?:_\w+)?"')
+# Cenas provisórias da tela de carregamento, a cada troca de área: não são áreas nem saída do personagem.
+LOADING_SCENE = re.compile(r"\(null\)|Act \d+")
 # Prefixo interno da área gerada → nome do ato no Atos.json. G1–G4 vêm da campanha atual;
 # G5 e G6 são a suposição para os Atos 5 e 6 da 1.0 — conferir no Client.txt da 1.0.
 # Prefixo desconhecido não gera evento.
@@ -158,8 +160,9 @@ class CampaignLog:
     ("reward", personagem, (nome do ato, posição da etapa)) e ("level", personagem, nível).
     "visit" só sai com dono confirmado desde o último login: pela linha "Character name is …"
     ou por um aviso de nível com o mesmo nome do personagem escolhido na janela (expected).
-    Áreas sem dono esperam a confirmação e são descartadas no próximo login (ou na volta a uma
-    cena sem nome, como "(null)"): na dúvida, deixa de marcar em vez de marcar no personagem errado.
+    O dono vale até o próximo login, a cena "(unknown)" ou a troca do arquivo de log; áreas ainda
+    sem dono são descartadas junto. "(null)" e "Act N" aparecem no carregamento e são ignorados.
+    Limite: se o jogo deixar trocar de personagem sem nenhum desses sinais, o anterior continua dono.
     """
     act_by_name = ACT_BY_NAME
     reward_by_text = REWARD_BY_TEXT
@@ -232,6 +235,8 @@ class CampaignLog:
 
     def parse(self, line):
         if scene := SCENE.search(line):
+            if LOADING_SCENE.fullmatch(scene[1]):
+                return None
             if scene[1].startswith("("):
                 self.zone = scene[1]
                 self.forget_character()
