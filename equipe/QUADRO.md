@@ -119,6 +119,9 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 
 ## Novidades do jogo
 Últimos 30 dias. Notas oficiais da 1.0.0 não puderam ser abertas na vigilância de 11/12: o conteúdo delas vem de terceiros.
+- 2026-12-15 · Client.txt da 1.0 grava `Set Source [(null)]` a cada troca de área; o programa esquecia o personagem e parava de marcar áreas (reproduzido no código) · Quebra algo · PR #12 (1.1.2, validar no jogo) · https://github.com/lifan-builds/poe2brain/issues/19
+- 2026-12-15 · Trade: além do domínio, o caminho mudou de `/trade2/` para `/trade/` (o PR #11 já usa); a API `/api/trade2/data/` de `Mercado.py` não tem confirmação: testar junto · Só informativo (terceiro) · https://github.com/exile-center/better-trading/issues/192
+- 2026-12-15 · Hotfix 1.0.0 #9, 1.0.0b e hotfixes #1–#3: skills, missões, liga e crashes, nada visto sobre Client.txt, itens ou Trade · Só informativo (terceiro) · https://pathofexile.gg/1-0-0b-patch-notes-restartless
 - 2026-12-14 · Site de Trade do PoE2 mudou para `pathofexile2.com/trade` (relatos de usuários, não oficiais; `?q=` e redirecionamento não testados) · Quebra algo: `Mercado.trade_link` · PR #11 (rascunho, testar antes de juntar) · https://github.com/Kvan7/Exiled-Exchange-2/issues/1104
 - 2026-12-14 · Classes da 1.0 "Tower/Crest Shields", "Targes", "One/Two Hand …" não casavam com os ossos abissais (lista de filtro, terceiro) · Quebra algo · corrigido no PR #11, conferir com item real · https://pathofexile.gg/full-release-item-filter-information
 - 2026-12-14 · Documentação do poe.ninja pede que programas de desktop usem um servidor próprio e não usem endpoints fora da economia (sem data; pode não ser novo) · Exige decisão (ver "Decisões em aberto") · https://poe.ninja/docs/api
