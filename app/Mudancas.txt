@@ -1,5 +1,12 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.1.2 · Áreas voltam a ser marcadas
+• Na 1.0, a tela de carregamento podia fazer o programa esquecer o personagem a
+  cada troca de área, e as áreas deixavam de ser marcadas. O programa agora
+  ignora essas telas.
+• Ao trocar de personagem, mude o nome no Guia de atos. Áreas visitadas com o
+  nome antigo na janela ainda podem ser marcadas nele: confira as marcações.
+
 1.1.0 · Path of Exile 2 1.0
 • Guia de atos com os Atos 5 (Oriath) e 6 (os sonhos): todas as áreas da rota,
   com o nome em português, e as recompensas permanentes (+5% de vida, +40 de

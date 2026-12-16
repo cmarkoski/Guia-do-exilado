@@ -242,6 +242,33 @@ class LogDoJogo(unittest.TestCase):
         self.assertIsNone(next_zone(GUIA, 0, zonas[-1]["name"], vazio))
         self.assertEqual(local_names(GUIA)["red vale"], "O Vale Vermelho")
 
+    def test_carregamento_nao_esquece_o_personagem(self):
+        # Sequência do Client.txt da 1.0 a cada troca de área.
+        cena = "2026/12/14 22:11:43 1 2 [INFO Client 1] [SCENE] Set Source [{}]\n".format
+        gerada = '2026/12/14 22:11:42 1 2 [DEBUG Client 1] Generating level 10 area "G1_11" with seed 1\n'
+        leitor = self.leitor()
+        self.escreve(LOGIN, eh("Markoski"), cena("Act 1"), gerada, cena("(null)"), cena("Hunting Grounds"))
+        eventos = leitor.poll()
+        self.assertEqual(self.visitas(eventos), [("Hunting Grounds", "Markoski")])
+        self.assertEqual([e[1] for e in eventos if e[0] == "zone"], ["Hunting Grounds"])
+        self.escreve(cena("Act 1"), cena("(null)"))
+        self.assertEqual(leitor.poll(), [])
+        self.assertEqual((leitor.character, leitor.zone), ("Markoski", "Hunting Grounds"))
+        self.escreve(cena("(unknown)"), cena("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+        self.assertEqual(leitor.character, "")
+
+    def test_abertura_do_jogo_esquece_o_personagem(self):
+        leitor = self.leitor()
+        self.escreve(eh("A"), "2026/12/14 22:00:00 ***** LOG FILE OPENING *****\n", entrou("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+        self.assertEqual(leitor.character, "")
+
+    def test_nivel_do_nome_escolhido_troca_o_dono(self):
+        leitor = self.leitor(expected="B")
+        self.escreve(eh("A"), nivel("B", 5), entrou("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [("Clearfell", "B")])
+
     def test_nome_do_personagem_confirma_as_areas(self):
         leitor = self.leitor(expected="Markoski")
         self.escreve(LOGIN, entrou("Clearfell"), eh("Alt"))

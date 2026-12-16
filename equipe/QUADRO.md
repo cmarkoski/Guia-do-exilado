@@ -56,10 +56,12 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
   Pendente: confirmar no Client.txt da 1.0 os códigos G5/G6, nomes das áreas, textos "has received" (para preencher `log`)
   e as recompensas; escudos (Tower/Crest/Targe) e omens/essências não mexidos ("AFIXOS ABISSAIS" do Como_usar segue 0.5.5);
   o parágrafo "Atos 5 e 6" do CLAUDE.md ficou desatualizado (não editei o CLAUDE.md).
+- 2026-12-16 · `equipe/cena-null` (1.1.2): `(null)` e `Act N` do carregamento não esquecem mais o personagem; 91 testes ok. Risco: troca de personagem sem login; conferir no Client.txt.
 ### revisa
 - 2026-12-12 · Revisão de `equipe/atualizacao-1.0` (1.1.0): sem bloqueios; 85 testes ok. Chaves antigas (`0.5.5h…|`) não colidem com `1.0 · Atos 1–6|`; nenhum `log` novo; política da GGG sem impacto. Sugestões: atualizar o parágrafo "Atos 5 e 6" do CLAUDE.md; trocar texto "AFIXOS ABISSAIS" do Como_usar; conferir G5/G6 no Client.txt.
 - Revisar o fluxo de atualização automática (`app/Atualizacao.py`) com olhar de segurança.
 - 2026-12-14 · `equipe/trade-1.0` (1.1.1, PR #11): bloqueio único é testar o link novo do Trade no navegador (único, raro com filtros, liga com espaço) antes de juntar.
+- 2026-12-16 · Revisão de equipe/cena-null (1.1.2): bloqueios de troca de personagem e texto do Mudancas corrigidos; falta conferir LOG FILE OPENING/login no Client.txt real.
 ### testa
 - 2026-12-14 · `equipe/trade-1.0`: 97 testes ok. Falta o Markoski validar Trade e `Item Class` de maça, espada e escudo (passos no PR #11). Visto: cliente em português envia o nome da base em português ao Trade em inglês; reproduzido no código, confirmar no site.
 - 2026-12-12 · `equipe/atualizacao-1.0`: +5 testes em `app/testes.py` (90 no total, todos passam): 24 áreas dos Atos 5/6 por nome
