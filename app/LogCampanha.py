@@ -18,8 +18,10 @@ SCENE = re.compile(r"\[(?:DEBUG|INFO) Client \d+\] \[SCENE\] Set Source \[([^\]]
 LEVEL = re.compile(r"([^\s:]+) \(([^()]+)\) (?:is now level|chegou (?:no|ao) nível) (\d+)")
 MARKUP = re.compile(r"^(?:<<set:\w+>>)+")  # gênero das palavras, no começo das mensagens em português
 AREA = re.compile(r'\[DEBUG Client \d+\] Generating level \d+ area "(G\d+)(?:_\w+)?"')
+# Início de uma execução do jogo. Linha conhecida do Path of Exile, ainda não confirmada no PoE2 1.0.
+GAME_START = re.compile(r"\d{4}/\d\d/\d\d \d\d:\d\d:\d\d \*{5} LOG FILE OPENING \*{5}")
 # Cenas provisórias da tela de carregamento, a cada troca de área: não são áreas nem saída do personagem.
-LOADING_SCENE = re.compile(r"\(null\)|Act \d+")
+LOADING_SCENE = re.compile(r"\(null\)|(?:Act|Ato) \d+")
 # Prefixo interno da área gerada → nome do ato no Atos.json. G1–G4 vêm da campanha atual;
 # G5 e G6 são a suposição para os Atos 5 e 6 da 1.0 — conferir no Client.txt da 1.0.
 # Prefixo desconhecido não gera evento.
@@ -159,10 +161,12 @@ class CampaignLog:
     Eventos: ("zone", área, nome do ato ou None, dono), ("visit", área, dono), ("act", nome do ato),
     ("reward", personagem, (nome do ato, posição da etapa)) e ("level", personagem, nível).
     "visit" só sai com dono confirmado desde o último login: pela linha "Character name is …"
-    ou por um aviso de nível com o mesmo nome do personagem escolhido na janela (expected).
-    O dono vale até o próximo login, a cena "(unknown)" ou a troca do arquivo de log; áreas ainda
-    sem dono são descartadas junto. "(null)" e "Act N" aparecem no carregamento e são ignorados.
-    Limite: se o jogo deixar trocar de personagem sem nenhum desses sinais, o anterior continua dono.
+    ou por um aviso de nível com o mesmo nome do personagem escolhido na janela (expected), que
+    também substitui um dono anterior.
+    O dono vale até a abertura do jogo, o login, a cena "(unknown)" ou a troca do arquivo de log;
+    áreas ainda sem dono são descartadas junto. "(null)" e "Act N"/"Ato N" são ignorados.
+    Limite: ao trocar de personagem sem nenhum desses sinais, o anterior continua dono até a
+    confirmação do novo.
     """
     act_by_name = ACT_BY_NAME
     reward_by_text = REWARD_BY_TEXT
@@ -234,6 +238,10 @@ class CampaignLog:
         return events
 
     def parse(self, line):
+        if GAME_START.match(line):
+            self.zone = ""
+            self.forget_character()
+            return None
         if scene := SCENE.search(line):
             if LOADING_SCENE.fullmatch(scene[1]):
                 return None
@@ -259,7 +267,8 @@ class CampaignLog:
             return self.entered(match[1])
         elif match := LEVEL.fullmatch(msg):
             name = match[1]
-            if not self.character and self.expected and name.casefold() == self.expected.strip().casefold():
+            chosen = self.expected.strip().casefold()
+            if name.casefold() == chosen and self.character.casefold() != chosen:
                 self.confirm(name)
             return "level", name, int(match[3])
         elif match := re.fullmatch(r"(?:(.+?) has received |You have received )(.+)", msg, re.I):

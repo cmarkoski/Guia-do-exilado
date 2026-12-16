@@ -258,6 +258,17 @@ class LogDoJogo(unittest.TestCase):
         self.assertEqual(self.visitas(leitor.poll()), [])
         self.assertEqual(leitor.character, "")
 
+    def test_abertura_do_jogo_esquece_o_personagem(self):
+        leitor = self.leitor()
+        self.escreve(eh("A"), "2026/12/14 22:00:00 ***** LOG FILE OPENING *****\n", entrou("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [])
+        self.assertEqual(leitor.character, "")
+
+    def test_nivel_do_nome_escolhido_troca_o_dono(self):
+        leitor = self.leitor(expected="B")
+        self.escreve(eh("A"), nivel("B", 5), entrou("Clearfell"))
+        self.assertEqual(self.visitas(leitor.poll()), [("Clearfell", "B")])
+
     def test_nome_do_personagem_confirma_as_areas(self):
         leitor = self.leitor(expected="Markoski")
         self.escreve(LOGIN, entrou("Clearfell"), eh("Alt"))
