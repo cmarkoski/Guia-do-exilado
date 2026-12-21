@@ -119,6 +119,8 @@ Mantenha curto: resumos, não logs. Itens resolvidos vão para "Histórico" com 
 
 ## Novidades do jogo
 Últimos 30 dias. Notas oficiais da 1.0.0 não puderam ser abertas na vigilância de 11/12: o conteúdo delas vem de terceiros.
+- 2026-12-21 · Patch 1.0.0c (17/12 segundo terceiro): moedas da liga renomeadas (Crimson Copper/Leather/Silver → Sanguar Resin/Thread/Oil); grep em `app/` não acha nenhum desses nomes · Só informativo · https://mein-mmo.de/path-of-exile-2-update-1-0-0-c-patch-notes/2/
+- 2026-12-21 · GGG trancou os fóruns de Early Access do PoE2 em 14/12 (bugs no site novo); sem nota oficial nem hotfix achados em 19–21/12; tentar o site novo do PoE2 na próxima vigilância · Só informativo · https://poedb.tw/news
 - 2026-12-18 · GGG "What We Are Working On" (15/12): 5 uniques reativados, 2 bases de amuleto exclusivas de Rogue Exile, essences com mods Vampiric; testar parser com item real de Rogue Exile · Só informativo (terceiro) · https://www.gamerfuzion.com/path-of-exile-2-what-we-are-working-on-army-gold-halved-veteran-elite-troops-shadow-traps-cyclone-buff/
 - 2026-12-18 · Patch 1.0.0c (exército, 10 mapas de endgame, Sevira's Castle mais fácil, chefes do Ato 5 com mecânica alterada) · Só informativo (terceiro, não confirmado em fonte oficial; a vigilância ainda não leu nota oficial da GGG, tentar view-forum/2212) · mesma fonte acima
 - 2026-12-15 · Client.txt da 1.0 grava `Set Source [(null)]` a cada troca de área; o programa esquecia o personagem e parava de marcar áreas (reproduzido no código) · Quebra algo · PR #12 (1.1.2, validar no jogo) · https://github.com/lifan-builds/poe2brain/issues/19
