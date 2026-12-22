@@ -1,5 +1,14 @@
 GUIA DO EXILADO · MUDANÇAS
 
+1.1.1
+• Os botões do Trade agora abrem o endereço novo (pathofexile2.com/trade),
+  porque relatos de terceiros dizem que o Trade do PoE2 mudou de site. Ainda
+  não testamos no navegador se a busca já vem preenchida lá.
+• Planejar etapa: o osso abissal agora é sugerido também para as classes
+  "One/Two Hand Maces", "One/Two Hand Swords", "Tower Shields", "Crest
+  Shields" e "Targes" (nomes tirados de uma lista de filtro de itens, a
+  confirmar no jogo).
+
 1.1.0 · Path of Exile 2 1.0
 • Guia de atos com os Atos 5 (Oriath) e 6 (os sonhos): todas as áreas da rota,
   com o nome em português, e as recompensas permanentes (+5% de vida, +40 de
