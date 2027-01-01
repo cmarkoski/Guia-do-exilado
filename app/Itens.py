@@ -38,10 +38,12 @@ ABYSS_OMENS = {
 ABYSS_BONES = {
     "Preserved Jawbone": ("bows", "crossbows", "quivers", "wands", "staves", "sceptres",
                           "quarterstaves", "spears", "one handed maces", "two handed maces",
-                          "one handed swords", "two handed swords", "daggers", "arcos",
+                          "one handed swords", "two handed swords", "daggers",
+                          "one hand maces", "two hand maces", "one hand swords", "two hand swords", "arcos",
                           "bestas", "aljavas", "varinhas", "cajados", "cetros", "lanças",
                           "maças de uma mão", "maças de duas mãos", "adagas"),
     "Preserved Rib": ("body armours", "boots", "gloves", "helmets", "shields",
+                      "tower shields", "crest shields", "targes",
                       "armaduras corporais", "peitorais", "botas", "luvas", "elmos",
                       "capacetes", "escudos"),
     "Preserved Collarbone": ("amulets", "rings", "belts", "amuletos", "anéis", "cintos"),

@@ -400,7 +400,7 @@ def trade_bounds(minimum, maximum):
 
 
 def trade_link(raw, item, league_name, filters=(), same_base=True):
-    origin = "https://www.pathofexile.com/trade2/search/poe2"
+    origin = "https://pathofexile2.com/trade/search/poe2"
     if not league_name:
         return origin
     title, base = item_names(raw, item[1])
